@@ -1950,7 +1950,7 @@ export function CheckoutPage({ settings = {} }) {
           ) : null}
           {pixDiscount > 0 ? (
             <div className="summary-line" style={{ color: 'var(--color-success)' }}>
-              <span>Desconto Pix (5%)</span>
+              <span>Desconto Pix</span>
               <span className="tabular-nums">- {formatBRL(pixDiscount)}</span>
             </div>
           ) : null}

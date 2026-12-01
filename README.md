@@ -1,78 +1,104 @@
-# clothStore — Moda Casual Urbana (Unaí-MG + Correios Brasil)
+# Farmácia Colatto — Loja Online e Gestão Farmacêutica (Unaí-MG)
 
-Loja online construída com arquitetura enxuta de produção para a **clothStore**, sediada em **Unaí - MG**, combinando **Pronta Entrega Local** (motoboy por bairro e retirada grátis) e **Dropshipping Nacional** com envio via **Correios** para todo o Brasil.
+Plataforma completa para a **Farmácia Colatto**, em **Unaí - MG**, unindo loja online, catálogo de fórmulas magistrais, envio de receitas para orçamento, retirada/entrega local, envio nacional e painel administrativo com PDV, curva ABC, NF-e, auditoria e conformidade LGPD.
 
-## Stack Técnica
-- **Front-end:** Vite + **React 19**, **HeroUI v3** (`@heroui/react` + `@heroui/styles` + Tailwind CSS v4), **Animate UI** (`motion` / `@animate-ui/react`), CSS modular com tokens (`Barlow Condensed` + `Inter`), skeletons + `MatrixLoader` (`src/components/PageLoaders.jsx`) com suporte a `prefers-reduced-motion`, imagens em WebP responsivo e PWA instalável (`/manifest.webmanifest`, `/sw.js`, `/offline.html`).
-- **Painel Admin (`/admin`):** Bundle separado (`admin.html`), protegido por hash `scrypt`, **2FA TOTP** (RFC 6238), cookie `HttpOnly` e log de auditoria.
-- **Back-end:** Funções serverless da Vercel em `/api` + camada de domínio em `/server`.
-- **Banco de Dados:** Postgres (**Neon** via `@neondatabase/serverless`) com 6 migrações SQL versionadas em `/db/migrations` e valores monetários estritamente em **centavos (`INTEGER`)**.
-- **Pagamentos:** Mercado Pago (Pix 5% OFF, Cartão parcelado e Boleto) com webhook validado por assinatura HMAC + idempotência e Vercel Cron Job para expiração automática.
+- **Farmácia:** Farmácia Colatto
+- **Razão social:** Floriano Antonio Ratkiewicz Ltda – ME
+- **CNPJ:** 15.515.874/0001-59
+- **Endereço:** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000
+- **Telefones:** (38) 3676-1498 / (38) 3676-7002
+- **WhatsApp:** (38) 99826-9950
+- **Instagram:** @farmaciacolatto
+- **Horário:** Seg–Sex 07h–19h · Sáb 07h–12h · Dom fechado
 
----
+## Principais fluxos
 
-## Como Rodar Localmente
+### Loja
+- Home editorial com fórmulas, dermocosméticos, protocolos, avaliações e FAQ.
+- Catálogo com 14 produtos, 8 categorias, filtros por apresentação, embalagem, modalidade e busca tolerante a acentos.
+- Protocolo com **10% de desconto em cada grupo de 3 fórmulas distintas**.
+- Produto com controle de estoque, prazo de manipulação, retirada em Unaí e cálculo de frete por CEP.
+- Checkout com Pix, cartão, boleto, dinheiro na retirada e pedido via WhatsApp.
+- Rastreamento de pedido, trocas/devoluções e solicitações LGPD.
 
-1. **Instalar dependências:**
-   ```bash
-   npm install
-   ```
+### Receita & orçamento
+- `/enviar-receita`: upload de até 3 arquivos (JPG, PNG, WebP ou PDF), consentimento LGPD e geração de protocolo `RX-XXXXXXXX`.
+- `/receita`: acompanhamento por protocolo + WhatsApp/CPF, com linha do tempo, orçamento e link de pagamento online.
+- Receitas controladas sinalizadas para conferência da prescrição física/digital.
+- CPF armazenado criptografado e receitas acessíveis apenas pela equipe farmacêutica autorizada.
 
-2. **Configurar variáveis (opcional para modo demo local):**
-   ```bash
-   cp .env.example .env
-   ```
-   > **Modo demonstração local:** se `DATABASE_URL` estiver vazia em desenvolvimento, a loja inicia automaticamente com os 12 produtos de exemplo, 16 bairros de Unaí-MG, cupons (`UNAI10`, `PRIMEIRA15`, `CLOTH20`) e sandbox local do Mercado Pago.
+### Painel administrativo (`/admin`)
+- Fila de receitas com filtros, visualização dos arquivos, montagem de orçamento (ativo, excipiente, cápsula, custo, margem e preço), prazo de manipulação e envio por WhatsApp.
+- Dashboard com vendas, margem, alertas de estoque e insumos.
+- Pedidos e logística, produtos e estoque, importação CSV, NF-e, integrações, PDV, curva ABC, bairros/frete, cupons, Q&A, trocas e auditoria.
+- Login com hash scrypt, 2FA TOTP, cookie `HttpOnly` e trilha de auditoria.
 
-3. **Iniciar servidor local (Front-end + API `/api/*` integrados no Vite):**
-   ```bash
-   npm run dev
-   ```
-   - Vitrine: `http://localhost:5173`
-   - Painel Admin: `http://localhost:5173/admin`
-   - Para obter o código 2FA TOTP atual no modo local:
-     ```bash
-     npm run dev:check
-     ```
+## Stack
 
-4. **Rodar banco Postgres (Neon) em homologação/produção:**
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
+- **Front-end:** Vite + React 19, HeroUI v3, Tailwind CSS v4, Animate UI, CSS modular com tokens, PWA instalável.
+- **Back-end:** funções serverless `/api` + camada de domínio em `/server`.
+- **Banco:** Postgres (Neon) com migrações SQL versionadas em `/db/migrations` (001–010) e valores monetários sempre em **centavos (`INTEGER`)**.
+- **Pagamentos:** Mercado Pago (Pix, cartão e boleto) com webhook HMAC e expiração automática por cron.
+- **Storage:** Vercel Blob para fotos/receitas; fallback local em desenvolvimento.
+- **Testes:** `node --test` (`npm test`).
 
-5. **Rodar testes automatizados e build de produção:**
-   ```bash
-   npm test
-   npm run build
-   ```
+## Como rodar localmente
 
----
+```bash
+npm ci
+cp .env.example .env   # opcional em modo demonstração
+npm run dev
+```
 
-## Passo a Passo de Deploy (Vercel + Neon + Mercado Pago)
+- Vitrine: `http://localhost:5230`
+- Admin: `http://localhost:5230/admin`
+- Código 2FA local: `npm run dev:check`
 
-1. **Banco Neon (Postgres):**
-   - Crie um projeto no Neon e copie a `DATABASE_URL`.
-   - Rode `DATABASE_URL="..." npm run db:migrate` e `DATABASE_URL="..." npm run db:seed`.
-2. **Mercado Pago:**
-   - Obtenha o `MERCADOPAGO_ACCESS_TOKEN`, `VITE_MERCADOPAGO_PUBLIC_KEY` e configure a URL de webhook `https://seu-dominio.com.br/api/webhooks/mercadopago` copiando o `MERCADOPAGO_WEBHOOK_SECRET`.
-3. **Frete Correios, Storage e E-mails:**
-   - Configure `MELHOR_ENVIO_TOKEN` (ou `SUPERFRETE_TOKEN`) para cotação oficial Correios (Mini Envios, PAC e SEDEX). Se indisponível, o sistema aplica a tabela de contingência por UF.
-   - Configure `BLOB_READ_WRITE_TOKEN` (Vercel Blob) para upload de fotos de produtos e solicitações de troca.
-   - Configure `RESEND_API_KEY` e `EMAIL_FROM` para envio real dos e-mails transacionais.
-4. **Segurança e Cron Job na Vercel:**
-   - Gere uma chave de 32 bytes hex para `DATA_ENCRYPTION_KEY` e uma string forte para `CRON_SECRET`.
-   - Altere `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD` e `ADMIN_INITIAL_TOTP_SECRET` antes de rodar o seed de produção.
-   - Cadastre o secret TOTP no Google Authenticator / Authy usando os dados do admin.
-   - Faça o deploy na Vercel; o `vercel.json` já ativa os cabeçalhos CSP/HSTS/X-Frame-Options e o Cron `/api/cron/expire-orders` a cada 10 minutos.
+Sem `DATABASE_URL`, o modo demonstração usa o seed em memória com 14 produtos, 8 categorias, 16 bairros de Unaí, cupons e dados de exemplo.
 
----
+## Banco de dados
 
-## Checklist Final de Publicação
+```bash
+npm run db:migrate
+npm run db:seed
+```
 
-- [ ] Atualizar razão social, CNPJ, endereço de retirada e WhatsApp real da clothStore no `.env` e em `/admin` -> Logística.
-- [ ] Confirmar faixa de CEP de Unaí-MG (`38610-000` a `38629-999`) e taxas dos 16 bairros no `/admin`.
-- [ ] Rodar `npm run db:migrate` e `npm run db:seed` no Postgres Neon de produção.
-- [ ] Validar recebimento de webhook HMAC em ambiente de teste do Mercado Pago.
-- [ ] Testar fluxo completo: vitrine -> produto -> CEP Unaí/Correios -> Pix/Cartão -> webhook -> `/rastrear` -> `/trocas`.
-- [ ] Validar Lighthouse Mobile >= 90 após publicação no domínio final.
+As migrações são aditivas e usam `IF NOT EXISTS`. A migração `010_prescriptions_and_quotes.sql` cria `prescriptions`, `prescription_files` e `prescription_events`.
+
+## Testes e build
+
+```bash
+npm test
+npm run build
+```
+
+## Variáveis de ambiente
+
+Consulte `.env.example`. Nunca versione segredos reais. Em produção, `DATA_ENCRYPTION_KEY` é obrigatória e o modo de armazenamento em memória é bloqueado.
+
+Principais grupos:
+- Identidade da farmácia (`STORE_*`)
+- Banco (`DATABASE_URL`)
+- Mercado Pago (`MERCADOPAGO_*`, `VITE_MERCADOPAGO_PUBLIC_KEY`)
+- Criptografia (`DATA_ENCRYPTION_KEY`)
+- Cron (`CRON_SECRET`)
+- E-mail (`RESEND_API_KEY`, `EMAIL_FROM`)
+- Storage e NF-e (`BLOB_READ_WRITE_TOKEN`, `NFE_*`)
+- Admin inicial (`ADMIN_INITIAL_*`)
+
+## Checklist antes de publicar
+
+- [ ] Revisar razão social, CNPJ, endereço, telefones e WhatsApp no `.env` e no painel.
+- [ ] Confirmar farmacêutico(a) responsável e CRF.
+- [ ] Conferir NCMs com o contador antes da primeira NF-e em produção.
+- [ ] Rodar migrações e seed no Postgres de produção.
+- [ ] Configurar chaves do Mercado Pago e validar webhook.
+- [ ] Testar: home → produto → receita → orçamento → pagamento → acompanhamento.
+- [ ] Validar acessibilidade e Lighthouse mobile no domínio final.
+
+## Segurança e privacidade
+
+- Dados sensíveis (CPF, receitas, TOTP) criptografados com AES-256-GCM.
+- Receitas acessadas apenas por administradores autenticados, com registro de auditoria.
+- Consentimento LGPD explícito no envio de receita e opt-in separado para marketing.
+- Cabeçalhos CSP/HSTS/X-Frame-Options configurados no `vercel.json`.

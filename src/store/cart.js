@@ -1,8 +1,8 @@
 import { apiClient } from '../api/client.js';
 
-const STORAGE_KEY = 'clothstore_cart_v1';
-const CEP_KEY = 'clothstore_cep_v1';
-const COUPON_KEY = 'clothstore_coupon_v1';
+const STORAGE_KEY = 'colatto_cart_v1';
+const CEP_KEY = 'colatto_cep_v1';
+const COUPON_KEY = 'colatto_coupon_v1';
 
 function readStorage(key, fallback) {
   try {

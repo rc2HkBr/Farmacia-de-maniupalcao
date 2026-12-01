@@ -156,7 +156,7 @@ export function CatalogPageSkeleton({ statusNode }) {
 /** 2-column PDP skeleton matching ProductPage gallery + options column. */
 export function ProductPageSkeleton({ statusNode }) {
   return (
-    <section className="container product-page-grid" aria-busy="true" aria-label="Carregando detalhes da peça">
+    <section className="container product-page-grid" aria-busy="true" aria-label="Carregando detalhes do produto">
       <div className="gallery-wrap" aria-hidden="true">
         <div className="skel-box skel-line" style={{ width: '240px', marginBottom: '0.5rem' }} />
         <div className="skel-box" style={{ aspectRatio: '3 / 4', width: '100%' }} />
@@ -170,7 +170,7 @@ export function ProductPageSkeleton({ statusNode }) {
       <div className="product-info-col">
         <div className="skel-status-pill" style={{ justifySelf: 'start', alignSelf: 'flex-start' }}>
           <MatrixLoader variant="orbit" />
-          <span>{statusNode || 'Carregando peça…'}</span>
+          <span>{statusNode || 'Carregando produto…'}</span>
         </div>
 
         <div style={{ display: 'grid', gap: '0.55rem' }} aria-hidden="true">
