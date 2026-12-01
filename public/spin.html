@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spin Product</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500&family=Tinos&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #e2e4e8;
+      --card: #fff;
+      --ink: #111;
+      --mute: #7b7e84;
+      --chip: #eceef1;
+      --line: #b9bcc2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #art {
+      position: absolute;
+      width: 1500px;
+      height: 1000px;
+      transform-origin: 0 0;
+    }
+
+    /* Header */
+    #logo {
+      position: absolute;
+      left: 28px;
+      top: 18px;
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 500;
+      font-size: 27px;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+
+    #crumb {
+      position: absolute;
+      left: 28px;
+      top: 54px;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .pill {
+      height: 35px;
+      padding: 0 17px;
+      background: var(--card);
+      border-radius: 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      transition: background 0.18s ease;
+    }
+
+    .pill:hover {
+      background: #f6f6f7;
+    }
+
+    #nav {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    #acct {
+      position: absolute;
+      top: 16px;
+      right: 28px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    #count {
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    #count.bump {
+      animation: bag-bump 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+    }
+
+    @keyframes bag-bump {
+      0% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-6px) scale(1.4); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Product Switcher Menu (opened from Shop pill or ?produto=) */
+    #switcher-menu {
+      position: absolute;
+      top: 57px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--card);
+      padding: 10px;
+      z-index: 40;
+      display: none;
+      box-shadow: 0 14px 36px rgba(17, 17, 17, 0.14);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    #switcher-menu.is-open {
+      display: grid;
+      gap: 4px;
+    }
+
+    .sw-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .sw-item:hover,
+    .sw-item.is-active {
+      background: var(--chip);
+    }
+
+    .sw-item span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sw-item span:last-child {
+      color: var(--mute);
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    /* Turntable Stage */
+    #stage {
+      position: absolute;
+      left: 480px;
+      top: 70px;
+      width: 540px;
+      height: 960px;
+      cursor: grab;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    #stage.dragging {
+      cursor: grabbing;
+    }
+
+    #vid, #cv {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    }
+
+    #vid {
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #vid.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Readout */
+    #deg {
+      position: absolute;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--mute);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    #deg-bar {
+      position: relative;
+      width: 120px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    #deg-dot {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+      transform: translate(-50%, -50%);
+    }
+
+    #deg-val {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      min-width: 30px;
+    }
+
+    /* Connector SVG */
+    #lines {
+      position: absolute;
+      inset: 0;
+      width: 1500px;
+      height: 1000px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    #lines path {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    #art.front #lines path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    /* Hotspots */
+    #hotspots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hs-wrap {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+    }
+
+    .hs {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 17, 0.14);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      line-height: 1;
+      color: var(--ink);
+      transform: scale(0);
+      transition: transform 0.25s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    #art.front .hs {
+      transform: scale(1);
+      transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    #art.front .hs-wrap:nth-child(2) .hs {
+      transition-delay: 0.08s;
+    }
+
+    #art.front .hs-wrap:nth-child(3) .hs {
+      transition-delay: 0.16s;
+    }
+
+    .hs::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      opacity: 0;
+      animation: ping 2.2s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes ping {
+      0% { transform: scale(0.6); opacity: 0.85; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .tip {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 210px;
+      background: var(--card);
+      padding: 12px 14px;
+      font-size: 11px;
+      line-height: 1.45;
+      box-shadow: 0 10px 26px rgba(17, 17, 17, 0.12);
+      pointer-events: none;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    .tip.is-right {
+      left: 30px;
+    }
+
+    .tip.is-left {
+      right: 30px;
+    }
+
+    .tip h4 {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .hs-wrap:hover .tip {
+      clip-path: inset(0);
+    }
+
+    /* Notched White Cards */
+    #info, #buy {
+      position: absolute;
+      background: var(--card);
+      z-index: 8;
+    }
+
+    #info {
+      left: 18px;
+      top: 300px;
+      width: 420px;
+      padding: 36px 28px 26px 38px;
+      clip-path: polygon(
+        0 0,
+        130px 0,
+        140px 8px,
+        100% 8px,
+        100% calc(100% - 8px),
+        calc(100% - 290px) calc(100% - 8px),
+        calc(100% - 300px) 100%,
+        10px 100%,
+        10px 120px,
+        0 112px
+      );
+    }
+
+    #buy {
+      left: 1105px;
+      top: 385px;
+      width: 375px;
+      padding: 30px 26px 26px;
+      clip-path: polygon(
+        0 8px,
+        265px 8px,
+        275px 0,
+        100% 0,
+        100% calc(100% - 8px),
+        300px calc(100% - 8px),
+        290px 100%,
+        10px 100%,
+        10px calc(100% - 40px),
+        0 calc(100% - 48px)
+      );
+    }
+
+    #pname {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    #ptag {
+      font-size: 11px;
+      background: var(--chip);
+      padding: 2px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Accordion */
+    #acc {
+      margin-top: 22px;
+      border-top: 1px solid #eceef1;
+    }
+
+    .acc-item {
+      border-bottom: 1px solid #eceef1;
+    }
+
+    .acc-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      text-transform: uppercase;
+      padding: 8px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .acc-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    .acc-item.is-open .acc-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .acc-inner {
+      overflow: hidden;
+    }
+
+    .acc-body {
+      font-family: "Tinos", serif;
+      font-size: 15.5px;
+      line-height: 1.38;
+      padding: 4px 0 12px;
+      color: var(--ink);
+    }
+
+    /* Buy Card */
+    .size-label {
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    #sizes {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    #hl {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      background: var(--ink);
+      transition: left 0.45s cubic-bezier(0.65, 0, 0.25, 1), width 0.45s cubic-bezier(0.65, 0, 0.25, 1);
+      z-index: 0;
+    }
+
+    .sz-btn {
+      position: relative;
+      z-index: 1;
+      height: 36px;
+      font-size: 13px;
+      background: var(--chip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.3s ease, background 0.3s ease;
+    }
+
+    .sz-btn.is-active {
+      background: transparent;
+      color: #fff;
+    }
+
+    .buy-note {
+      margin-top: 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--mute);
+      line-height: 1.4;
+    }
+
+    .buy-note button,
+    .buy-note a {
+      text-decoration: underline;
+      color: var(--ink);
+    }
+
+    .act-row {
+      margin-top: 22px;
+      display: flex;
+      gap: 6px;
+    }
+
+    #save-btn,
+    #order-btn {
+      height: 36px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+    }
+
+    #save-btn {
+      width: 62px;
+      flex-shrink: 0;
+    }
+
+    #save-btn.is-saved {
+      background: #3a3d44;
+    }
+
+    #order-btn {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #order-btn span {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    #order-btn .lbl-alt {
+      transform: translateY(100%);
+    }
+
+    #order-btn.is-added .lbl-main {
+      transform: translateY(-100%);
+    }
+
+    #order-btn.is-added .lbl-alt {
+      transform: translateY(0);
+    }
+
+    /* Looks */
+    #looks {
+      position: absolute;
+      left: 38px;
+      top: 790px;
+      display: flex;
+      gap: 10px;
+      z-index: 12;
+    }
+
+    .look-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .look-btn canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: grayscale(1);
+      opacity: 0.7;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .look-btn.is-active canvas {
+      filter: grayscale(0);
+      opacity: 1;
+    }
+
+    .look-brk {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-color: var(--ink);
+      border-style: solid;
+      border-width: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .look-btn.is-active .look-brk {
+      opacity: 1;
+    }
+
+    .look-brk.tl { top: -3px; left: -3px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .look-brk.tr { top: -3px; right: -3px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .look-brk.bl { bottom: -3px; left: -3px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .look-brk.br { bottom: -3px; right: -3px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    .fly-card {
+      position: absolute;
+      width: 60px;
+      height: 80px;
+      background: #fff;
+      padding: 3px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .fly-card img,
+    .fly-card canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="art" class="front">
+    <div id="logo">OKTA/9</div>
+    <div id="crumb">HOME &gt; SHOP &gt; COATS &amp; JACKETS</div>
+
+    <nav id="nav" aria-label="Primary">
+      <button type="button" class="pill" id="btn-shop">Shop</button>
+      <a href="/catalogo" class="pill">Collections</a>
+      <a href="/" class="pill">Explore</a>
+    </nav>
+
+    <div id="switcher-menu" role="menu" aria-label="Select product"></div>
+
+    <div id="acct">
+      <button type="button" class="pill" id="btn-search" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <circle cx="10" cy="10" r="7" />
+          <line x1="15.2" y1="15.2" x2="21" y2="21" />
+        </svg>
+      </button>
+      <a href="/admin" class="pill">Log in</a>
+      <a href="/checkout" class="pill" id="bag-pill">Bag/<b id="count">0</b></a>
+    </div>
+
+    <div id="stage">
+      <video
+        id="vid"
+        muted
+        playsinline
+        loop
+        autoplay
+        preload="auto"
+        crossorigin="anonymous"
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_112151_ae5c9a8f-07da-4b83-8dd8-47c762a5dfc0.mp4"
+      ></video>
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div id="hotspots"></div>
+    </div>
+
+    <svg id="lines" viewBox="0 0 1500 1000" aria-hidden="true">
+      <path d="M438 395H562L592 362H618" pathLength="1" />
+      <path d="M1105 600H962L937 478H900" pathLength="1" />
+    </svg>
+
+    <section id="info">
+      <h1 id="pname">The contour lines<br />metallic puffer</h1>
+      <div class="price-row">
+        <span id="pprice">&euro; 1.120</span>
+        <span id="ptag">PRE-ORDER</span>
+      </div>
+      <div id="acc"></div>
+    </section>
+
+    <section id="buy">
+      <div class="size-label">SIZE</div>
+      <div id="sizes">
+        <div id="hl"></div>
+      </div>
+      <p class="buy-note" id="size-note">
+        Model is 172 cm &amp; wears size M/L. <button type="button" id="open-size-guide">Size guide</button>
+      </p>
+      <div class="act-row">
+        <button type="button" id="save-btn">SAVE</button>
+        <button type="button" id="order-btn">
+          <span class="lbl-main">PRE-ORDER</span>
+          <span class="lbl-alt">Added to bag</span>
+        </button>
+      </div>
+      <p class="buy-note" style="margin-top: 10px" id="pay-note">
+        Pay in 3 instalments at checkout. <a href="/catalogo">Learn more</a>
+      </p>
+    </section>
+
+    <div id="looks">
+      <button type="button" class="look-btn is-active" data-ang="0" aria-label="Front view">
+        <canvas width="96" height="96"></canvas>
+        <i class="look-brk tl"></i><i class="look-brk tr"></i><i class="look-brk bl"></i><i class="look-brk br"></i>
+      </button>
+      <button type="button" class="look-btn" data-ang="0.5" aria-label="Back view">
+        <canvas width="96" height="96"></canvas>
+        <i class="look-brk tl"></i><i class="look-brk tr"></i><i class="look-brk bl"></i><i class="look-brk br"></i>
+      </button>
+    </div>
+
+    <div id="deg">
+      <span>DRAG TO ROTATE</span>
+      <div id="deg-bar"><div id="deg-dot"></div></div>
+      <span id="deg-val">000°</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const VIDEO_URL =
+        'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261107_112151_ae5c9a8f-07da-4b83-8dd8-47c762a5dfc0.mp4';
+
+      const DEFAULT_PRODUCT = {
+        mode: 'okta',
+        slug: 'okta-9-puffer',
+        brand: 'OKTA/9',
+        crumb: 'HOME > SHOP > COATS & JACKETS',
+        nameHtml: 'The contour lines<br>metallic puffer',
+        priceText: '€ 1.120',
+        tagText: 'PRE-ORDER',
+        sizes: ['XS/S', 'M/L', 'XL/2XL'],
+        defaultSizeIdx: 1,
+        sizeNoteHtml: 'Model is 172 cm &amp; wears size M/L. <button type="button" id="open-size-guide">Size guide</button>',
+        payNoteHtml: 'Pay in 3 instalments at checkout. <a href="/catalogo">Learn more</a>',
+        orderLabel: 'PRE-ORDER',
+        hotspots: [
+          { x: 0.47, y: 0.22, title: 'Two-way zip', text: 'Silver two-way zip with a sculpted pull, up to a tall stand collar.' },
+          { x: 0.38, y: 0.285, title: 'Contour print', text: 'A topographic map printed edge to edge, so every panel shows a different ridge.' },
+          { x: 0.63, y: 0.385, title: 'Hand-warmer pockets', text: 'Deep fleece-lined pockets set high for hands-in-pockets wear.' },
+        ],
+        accordion: [
+          {
+            key: 'Description',
+            text: 'Oversized puffer jacket in a liquid-silver ripstop, printed all over with a topographic contour map. Stand collar, two-way zip and deep hand-warmer pockets. Boxy, cropped fit.',
+          },
+          {
+            key: 'Materials',
+            text: 'Shell: 100% recycled nylon with a metallic coating. Fill: 80/20 recycled down. Lining: 100% recycled polyester.',
+          },
+          {
+            key: 'Size guide',
+            text: 'XS/S: chest 124 cm. M/L: chest 132 cm. XL/2XL: chest 140 cm. Cut wide; take your usual size for the intended volume.',
+          },
+          {
+            key: 'Packaging',
+            text: 'Folded into a reusable drawstring sack and shipped in a recycled card box. No plastic.',
+          },
+          {
+            key: 'Shipping & returns',
+            text: 'Pre-orders ship in 4–6 weeks. Free returns within 30 days of delivery.',
+          },
+        ],
+      };
+
+      const art = document.getElementById('art');
+      const stage = document.getElementById('stage');
+      const vid = document.getElementById('vid');
+      const cv = document.getElementById('cv');
+      const ctx = cv.getContext('2d');
+      const degDot = document.getElementById('deg-dot');
+      const degVal = document.getElementById('deg-val');
+      const accEl = document.getElementById('acc');
+      const sizesEl = document.getElementById('sizes');
+      const hlEl = document.getElementById('hl');
+      const hotspotsEl = document.getElementById('hotspots');
+      const looksBtns = Array.from(document.querySelectorAll('.look-btn'));
+      const saveBtn = document.getElementById('save-btn');
+      const orderBtn = document.getElementById('order-btn');
+      const countEl = document.getElementById('count');
+      const bagPill = document.getElementById('bag-pill');
+      const switcherMenu = document.getElementById('switcher-menu');
+      const shopBtn = document.getElementById('btn-shop');
+
+      let K = 1;
+      function layout() {
+        K = Math.min(window.innerWidth / 1500, window.innerHeight / 1000);
+        art.style.left = window.innerWidth / 2 + 'px';
+        art.style.top = window.innerHeight / 2 + 'px';
+        art.style.transform = `scale(${K}) translate(-750px,-500px)`;
+        syncSizeHighlight();
+      }
+      window.addEventListener('resize', layout);
+
+      // Turntable state
+      let ang = 0;
+      let vel = 0;
+      let idle = 0;
+      let dragging = false;
+      let lastX = 0;
+      let lastT = 0;
+      let dragV = 0;
+      let tween = null;
+
+      // Frame cache (video mode) or image frames (clothStore mode)
+      let NF = 0;
+      let frames = [];
+      let storeImages = [];
+      let decoding = false;
+      let wantedFrame = -1;
+      let currentMode = 'okta';
+      let activeProduct = DEFAULT_PRODUCT;
+      let storeCatalog = [];
+      let rawStoreProduct = null;
+      let selectedSizeValue = 'M/L';
+      let localBagCount = 0;
+
+      function normAng(a) {
+        return ((a % 1) + 1) % 1;
+      }
+
+      function drawCover(source) {
+        const cw = cv.width;
+        const ch = cv.height;
+        const sw = source.width || source.videoWidth || cw;
+        const sh = source.height || source.videoHeight || ch;
+        const scale = Math.max(cw / sw, ch / sh);
+        const dw = sw * scale;
+        const dh = sh * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(source, dx, dy, dw, dh);
+      }
+
+      async function showFrame(idx) {
+        if (!frames.length) return;
+        wantedFrame = idx;
+        if (decoding) return;
+        decoding = true;
+        while (wantedFrame !== -1) {
+          const target = wantedFrame;
+          wantedFrame = -1;
+          const entry = frames[target];
+          if (!entry) continue;
+          try {
+            if (entry instanceof Blob) {
+              const bmp = await createImageBitmap(entry);
+              drawCover(bmp);
+              bmp.close?.();
+            } else {
+              drawCover(entry);
+            }
+          } catch {
+            // ignore decode race
+          }
+        }
+        decoding = false;
+      }
+
+      function drawStoreTurntable(a) {
+        if (!storeImages.length) return;
+        const n = storeImages.length;
+        const idx = Math.floor(normAng(a) * n) % n;
+        const img = storeImages[idx];
+        if (img && img.complete && img.naturalWidth) {
+          drawCover(img);
+        }
+      }
+
+      function drawLookThumb(canvas, source) {
+        if (!source) return;
+        const tctx = canvas.getContext('2d');
+        const sw = source.width || source.videoWidth || 720;
+        const sh = source.height || source.videoHeight || 1280;
+        const size = sw * 0.62;
+        const sx = (sw - size) / 2;
+        const sy = sh * 0.07;
+        tctx.clearRect(0, 0, canvas.width, canvas.height);
+        tctx.drawImage(source, sx, sy, size, size, 0, 0, canvas.width, canvas.height);
+      }
+
+      async function drawOktaLooks() {
+        if (!frames.length) return;
+        const frontBlob = frames[0];
+        const backBlob = frames[Math.floor(frames.length / 2)] || frontBlob;
+        for (const [idx, blob] of [[0, frontBlob], [1, backBlob]]) {
+          if (!blob) continue;
+          const bmp = await createImageBitmap(blob);
+          drawLookThumb(looksBtns[idx].querySelector('canvas'), bmp);
+          bmp.close?.();
+        }
+      }
+
+      function drawStoreLooks() {
+        const frontImg = storeImages[0];
+        const backImg = storeImages[Math.min(storeImages.length - 1, Math.floor(storeImages.length / 2))] || frontImg;
+        if (frontImg) drawLookThumb(looksBtns[0].querySelector('canvas'), frontImg);
+        if (backImg) drawLookThumb(looksBtns[1].querySelector('canvas'), backImg);
+      }
+
+      function updateReadout() {
+        const a = normAng(ang);
+        const deg = Math.round(a * 360) % 360;
+        degVal.textContent = String(deg).padStart(3, '0') + '°';
+        degDot.style.left = (a * 100).toFixed(2) + '%';
+
+        const distFront = Math.min(a, 1 - a);
+        const isFront = distFront <= 0.035 && !dragging && !tween && Math.abs(vel) < 0.02;
+        art.classList.toggle('front', isFront);
+
+        looksBtns[0].classList.toggle('is-active', distFront <= 0.25);
+        looksBtns[1].classList.toggle('is-active', distFront > 0.25);
+      }
+
+      function spinTo(targetAng) {
+        const start = normAng(ang);
+        let delta = normAng(targetAng) - start;
+        if (delta > 0.5) delta -= 1;
+        if (delta < -0.5) delta += 1;
+        const dur = 900 + Math.abs(delta) * 900;
+        vel = 0;
+        idle = 0;
+        tween = { start, delta, dur, t0: performance.now() };
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      let lastLoopT = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastLoopT) / 1000);
+        lastLoopT = now;
+
+        if (tween) {
+          const p = Math.min(1, (now - tween.t0) / tween.dur);
+          ang = normAng(tween.start + tween.delta * easeInOutCubic(p));
+          if (p >= 1) tween = null;
+        } else if (!dragging) {
+          idle += dt;
+          const targetVel = idle > 3 ? 0.045 : 0;
+          const rate = idle > 3 ? dt * 0.8 : dt * 2.2;
+          vel += (targetVel - vel) * Math.min(1, rate);
+          ang = normAng(ang + vel * dt);
+        }
+
+        if (currentMode === 'okta') {
+          if (frames.length) {
+            const idx = Math.round(normAng(ang) * frames.length) % frames.length;
+            showFrame(idx);
+          }
+        } else {
+          drawStoreTurntable(ang);
+        }
+
+        updateReadout();
+        requestAnimationFrame(tick);
+      }
+
+      // Pointer drag
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        tween = null;
+        idle = 0;
+        vel = 0;
+        dragV = 0;
+        lastX = e.clientX;
+        lastT = performance.now();
+        stage.classList.add('dragging');
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dx = e.clientX - lastX;
+        const dtMs = Math.max(8, now - lastT);
+        const dAng = -dx / K / 900;
+        ang = normAng(ang + dAng);
+        const instantV = (dAng / dtMs) * 1000;
+        dragV = instantV * 0.6 + dragV * 0.4;
+        lastX = e.clientX;
+        lastT = now;
+        idle = 0;
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove('dragging');
+        vel = Math.max(-2.5, Math.min(2.5, dragV));
+        idle = 0;
+      }
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+      document.addEventListener('pointermove', () => {
+        if (!dragging) idle = 0;
+      });
+
+      looksBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          spinTo(Number(btn.dataset.ang));
+        });
+      });
+
+      // Video frame cache for OKTA/9
+      let videoCached = false;
+      function startVideoCaching() {
+        if (videoCached || currentMode !== 'okta') return;
+        videoCached = true;
+        NF = Math.max(24, Math.round((vid.duration || 10.04) * 24));
+        const offW = Math.min(720, vid.videoWidth || 720);
+        const offH = Math.round(offW * ((vid.videoHeight || 1296) / (vid.videoWidth || 732)));
+        const off = document.createElement('canvas');
+        off.width = offW;
+        off.height = offH;
+        const octx = off.getContext('2d');
+
+        // Sample pixel at (6, 6) for --bg
+        try {
+          octx.drawImage(vid, 0, 0, offW, offH);
+          const px = octx.getImageData(6, 6, 1, 1).data;
+          if (px[3] > 0) {
+            document.documentElement.style.setProperty('--bg', `rgb(${px[0]}, ${px[1]}, ${px[2]})`);
+          }
+        } catch {
+          // CORS fallback keeps #e2e4e8
+        }
+
+        const rawFrames = new Array(NF);
+        const finishCache = () => {
+          for (let i = 0; i < NF; i++) {
+            if (!rawFrames[i]) {
+              rawFrames[i] = rawFrames[i - 1] || rawFrames.find(Boolean);
+            }
+          }
+          // Drop last frame because it equals frame 0
+          frames = rawFrames.slice(0, Math.max(1, NF - 1)).filter(Boolean);
+          if (frames.length) {
+            vid.classList.add('is-hidden');
+            drawOktaLooks();
+          }
+        };
+
+        if ('requestVideoFrameCallback' in vid) {
+          vid.loop = false;
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+          const grab = (_now, meta) => {
+            if (currentMode !== 'okta') return;
+            const idx = Math.min(NF - 1, Math.max(0, Math.round(meta.mediaTime * 24)));
+            if (!rawFrames[idx]) {
+              octx.drawImage(vid, 0, 0, offW, offH);
+              off.toBlob((blob) => {
+                if (blob) rawFrames[idx] = blob;
+              }, 'image/jpeg', 0.88);
+            }
+            if (!vid.ended && meta.mediaTime < (vid.duration || 10) - 0.05) {
+              vid.requestVideoFrameCallback(grab);
+            } else {
+              setTimeout(finishCache, 150);
+            }
+          };
+          vid.requestVideoFrameCallback(grab);
+        } else {
+          vid.pause();
+          let i = 0;
+          const seekNext = () => {
+            if (i >= NF || currentMode !== 'okta') {
+              setTimeout(finishCache, 150);
+              return;
+            }
+            vid.currentTime = i / 24;
+          };
+          vid.addEventListener('seeked', () => {
+            if (currentMode !== 'okta') return;
+            octx.drawImage(vid, 0, 0, offW, offH);
+            off.toBlob((blob) => {
+              if (blob) rawFrames[i] = blob;
+              i++;
+              seekNext();
+            }, 'image/jpeg', 0.88);
+          });
+          seekNext();
+        }
+      }
+
+      vid.addEventListener('loadeddata', startVideoCaching);
+
+      // UI Rendering helpers
+      function renderHotspots(list) {
+        hotspotsEl.innerHTML = '';
+        list.forEach((h) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'hs-wrap';
+          wrap.style.left = h.x * 100 + '%';
+          wrap.style.top = h.y * 100 + '%';
+          const sideClass = h.x > 0.5 ? 'is-right' : 'is-left';
+          wrap.innerHTML = `
+            <button type="button" class="hs" aria-label="${h.title}">+</button>
+            <div class="tip ${sideClass}">
+              <h4>${h.title}</h4>
+              <p>${h.text}</p>
+            </div>
+          `;
+          hotspotsEl.appendChild(wrap);
+        });
+      }
+
+      function renderAccordion(rows) {
+        accEl.innerHTML = '';
+        rows.forEach((row, idx) => {
+          const item = document.createElement('div');
+          item.className = 'acc-item' + (idx === 0 ? ' is-open' : '');
+          item.innerHTML = `
+            <button type="button" class="acc-btn" aria-expanded="${idx === 0}">
+              <span>${row.key}</span>
+              <span class="acc-sign">${idx === 0 ? '[−]' : '[+]'}</span>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div class="acc-body">${row.text}</div>
+              </div>
+            </div>
+          `;
+          const btn = item.querySelector('.acc-btn');
+          btn.addEventListener('click', () => {
+            const wasOpen = item.classList.contains('is-open');
+            accEl.querySelectorAll('.acc-item').forEach((other) => {
+              other.classList.remove('is-open');
+              other.querySelector('.acc-btn').setAttribute('aria-expanded', 'false');
+              other.querySelector('.acc-sign').textContent = '[+]';
+            });
+            if (!wasOpen) {
+              item.classList.add('is-open');
+              btn.setAttribute('aria-expanded', 'true');
+              btn.querySelector('.acc-sign').textContent = '[−]';
+            }
+          });
+          accEl.appendChild(item);
+        });
+      }
+
+      function syncSizeHighlight() {
+        const activeBtn = sizesEl.querySelector('.sz-btn.is-active');
+        if (!activeBtn) return;
+        hlEl.style.left = activeBtn.offsetLeft + 'px';
+        hlEl.style.width = activeBtn.offsetWidth + 'px';
+      }
+
+      function renderSizes(sizes, defaultIdx) {
+        sizesEl.querySelectorAll('.sz-btn').forEach((b) => b.remove());
+        sizesEl.style.gridTemplateColumns = `repeat(${Math.min(4, Math.max(1, sizes.length))}, 1fr)`;
+        const safeIdx = Math.min(defaultIdx, sizes.length - 1);
+        sizes.forEach((sz, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sz-btn' + (idx === safeIdx ? ' is-active' : '');
+          btn.textContent = sz;
+          if (idx === safeIdx) selectedSizeValue = sz;
+          btn.addEventListener('click', () => {
+            sizesEl.querySelectorAll('.sz-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            selectedSizeValue = sz;
+            syncSizeHighlight();
+          });
+          sizesEl.appendChild(btn);
+        });
+        requestAnimationFrame(syncSizeHighlight);
+      }
+
+      // Save toggle
+      saveBtn.addEventListener('click', () => {
+        const saved = saveBtn.classList.toggle('is-saved');
+        saveBtn.textContent = saved ? 'Saved' : 'SAVE';
+      });
+
+      // Flying bag animation
+      function getBagCount() {
+        if (currentMode === 'store') {
+          try {
+            const raw = JSON.parse(localStorage.getItem('clothstore_cart_v1') || '[]');
+            return Array.isArray(raw) ? raw.reduce((s, i) => s + Number(i.quantity || 0), 0) : 0;
+          } catch {
+            return localBagCount;
+          }
+        }
+        return localBagCount;
+      }
+
+      function refreshBagCounter(bump = false) {
+        countEl.textContent = String(getBagCount());
+        if (bump) {
+          countEl.classList.remove('bump');
+          void countEl.offsetWidth;
+          countEl.classList.add('bump');
+        }
+      }
+
+      function addCurrentStoreVariantToBag() {
+        if (!rawStoreProduct) return;
+        const variant =
+          (rawStoreProduct.variants || []).find(
+            (v) => v.size === selectedSizeValue && v.status === 'disponivel' && v.stock_qty > 0
+          ) ||
+          (rawStoreProduct.variants || []).find((v) => v.size === selectedSizeValue) ||
+          rawStoreProduct.variants?.[0];
+        if (!variant) return;
+
+        let items = [];
+        try {
+          items = JSON.parse(localStorage.getItem('clothstore_cart_v1') || '[]');
+          if (!Array.isArray(items)) items = [];
+        } catch {
+          items = [];
+        }
+        const existing = items.find((i) => Number(i.variant_id) === Number(variant.id));
+        if (existing) {
+          existing.quantity = Number(existing.quantity || 1) + 1;
+        } else {
+          items.push({
+            variant_id: variant.id,
+            product_id: rawStoreProduct.id,
+            category_id: rawStoreProduct.category_id,
+            category_slug: rawStoreProduct.category_slug,
+            slug: rawStoreProduct.slug,
+            sku: variant.sku,
+            name: rawStoreProduct.name,
+            color_name: variant.color_name,
+            color_hex: variant.color_hex,
+            size: variant.size,
+            stock_mode: variant.stock_mode,
+            stock_qty: variant.stock_qty,
+            price_cents: variant.price_cents,
+            lead_time_min_days: variant.lead_time_min_days,
+            lead_time_max_days: variant.lead_time_max_days,
+            thumb_url: rawStoreProduct.images?.[0]?.url_thumb || '',
+            quantity: 1,
+          });
+        }
+        try {
+          localStorage.setItem('clothstore_cart_v1', JSON.stringify(items));
+        } catch {
+          // ignore
+        }
+      }
+
+      let orderTimer = null;
+      orderBtn.addEventListener('click', () => {
+        orderBtn.classList.add('is-added');
+        clearTimeout(orderTimer);
+        orderTimer = setTimeout(() => orderBtn.classList.remove('is-added'), 1800);
+
+        if (currentMode === 'store') {
+          addCurrentStoreVariantToBag();
+        } else {
+          localBagCount += 1;
+        }
+
+        // Fly card in an arc from button to bag pill
+        const btnRect = orderBtn.getBoundingClientRect();
+        const bagRect = bagPill.getBoundingClientRect();
+        const artRect = art.getBoundingClientRect();
+
+        const startX = (btnRect.left - artRect.left) / K + btnRect.width / K / 2 - 30;
+        const startY = (btnRect.top - artRect.top) / K + btnRect.height / K / 2 - 40;
+        const endX = (bagRect.left - artRect.left) / K + bagRect.width / K / 2 - 30;
+        const endY = (bagRect.top - artRect.top) / K + bagRect.height / K / 2 - 40;
+        const midX = (startX + endX) / 2;
+        const midY = Math.min(startY, endY) - 180;
+
+        const card = document.createElement('div');
+        card.className = 'fly-card';
+        card.style.left = startX + 'px';
+        card.style.top = startY + 'px';
+
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 96;
+        thumbCanvas.height = 96;
+        const srcCanvas = looksBtns[0].querySelector('canvas');
+        thumbCanvas.getContext('2d').drawImage(srcCanvas, 0, 0);
+        card.appendChild(thumbCanvas);
+        art.appendChild(card);
+
+        card.animate(
+          [
+            { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1 },
+            {
+              transform: `translate(${midX - startX}px, ${midY - startY}px) scale(0.8) rotate(-8deg)`,
+              opacity: 1,
+              offset: 0.48,
+            },
+            {
+              transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.18) rotate(-14deg)`,
+              opacity: 0.85,
+            },
+          ],
+          { duration: 900, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' }
+        );
+
+        setTimeout(() => {
+          card.remove();
+          refreshBagCounter(true);
+        }, 900);
+      });
+
+      function applyProductConfig(cfg) {
+        activeProduct = cfg;
+        currentMode = cfg.mode;
+        document.getElementById('logo').textContent = cfg.brand;
+        document.getElementById('crumb').textContent = cfg.crumb;
+        document.getElementById('pname').innerHTML = cfg.nameHtml;
+        document.getElementById('pprice').textContent = cfg.priceText;
+        document.getElementById('ptag').textContent = cfg.tagText;
+        document.getElementById('size-note').innerHTML = cfg.sizeNoteHtml;
+        document.getElementById('pay-note').innerHTML = cfg.payNoteHtml;
+        orderBtn.querySelector('.lbl-main').textContent = cfg.orderLabel;
+        saveBtn.classList.remove('is-saved');
+        saveBtn.textContent = 'SAVE';
+
+        renderHotspots(cfg.hotspots);
+        renderAccordion(cfg.accordion);
+        renderSizes(cfg.sizes, cfg.defaultSizeIdx);
+        refreshBagCounter(false);
+
+        document.getElementById('open-size-guide')?.addEventListener('click', () => {
+          const items = Array.from(accEl.querySelectorAll('.acc-item'));
+          const guide = items.find((it) => /size/i.test(it.textContent));
+          if (guide && !guide.classList.contains('is-open')) {
+            guide.querySelector('.acc-btn').click();
+          }
+        });
+      }
+
+      async function loadStoreProduct(slug) {
+        try {
+          const res = await fetch(`/api/storefront/product?slug=${encodeURIComponent(slug)}`);
+          if (!res.ok) throw new Error('Produto não encontrado');
+          const p = await res.json();
+          rawStoreProduct = p;
+
+          const uniqueSizes = Array.from(new Set((p.variants || []).map((v) => v.size)));
+          const priceBRL = (Number(p.min_price_cents || 0) / 100).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+          });
+          const hasUnai = (p.variants || []).some((v) => v.stock_mode === 'pronta_entrega_unai' && v.stock_qty > 0);
+          const sizeSummary = (p.size_chart || [])
+            .map((r) => `${r.tamanho || r.size}: ${Object.entries(r).filter(([k]) => k !== 'tamanho' && k !== 'size').map(([k, v]) => `${k} ${v}`).join(', ')}`)
+            .join(' • ') || 'Modelagem urbana fiel ao tamanho padrão.';
+
+          const imgs = (p.images || []).map((im) => im.url_full || im.url_card).filter(Boolean);
+          storeImages = imgs.map((src) => {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.src = src;
+            return im;
+          });
+
+          if (storeImages[0]) {
+            storeImages[0].onload = () => {
+              drawStoreLooks();
+              drawStoreTurntable(ang);
+            };
+          }
+
+          vid.classList.add('is-hidden');
+          document.documentElement.style.setProperty('--bg', '#e2e4e8');
+
+          applyProductConfig({
+            mode: 'store',
+            slug: p.slug,
+            brand: 'clothStore',
+            crumb: `HOME > ${(p.category_name || 'CATÁLOGO').toUpperCase()} > ${p.name.toUpperCase()}`,
+            nameHtml: p.name,
+            priceText: priceBRL,
+            tagText: hasUnai ? 'PRONTA ENTREGA' : 'SOB ENCOMENDA',
+            sizes: uniqueSizes.length ? uniqueSizes : ['P', 'M', 'G'],
+            defaultSizeIdx: Math.min(1, Math.max(0, uniqueSizes.length - 1)),
+            sizeNoteHtml: `Peça oficial clothStore • <button type="button" id="open-size-guide">Guia de medidas</button>`,
+            payNoteHtml: `5% OFF no Pix ou até 3x sem juros. <a href="/produto/${encodeURIComponent(p.slug)}">Ver página completa</a>`,
+            orderLabel: 'ADD TO BAG',
+            hotspots: [
+              { x: 0.47, y: 0.25, title: 'Acabamento', text: p.fabric_composition || 'Costura reforçada e caimento estruturado.' },
+              { x: 0.39, y: 0.35, title: 'Tecido', text: p.description?.slice(0, 95) || 'Algodão premium de alta gramatura.' },
+              { x: 0.61, y: 0.45, title: 'Envio', text: hasUnai ? 'Pronta entrega em Unaí-MG ou envio nacional Correios.' : 'Envio nacional via Correios com rastreio.' },
+            ],
+            accordion: [
+              { key: 'Description', text: p.description || 'Peça exclusiva clothStore.' },
+              { key: 'Materials', text: p.fabric_composition || '100% Algodão Premium.' },
+              { key: 'Size guide', text: sizeSummary },
+              { key: 'Packaging', text: 'Embalagem reciclável clothStore com conferência manual antes do despacho.' },
+              { key: 'Shipping & returns', text: 'Motoboy em Unaí-MG, Retirada Grátis ou Correios Brasil. Troca em até 7 dias corridos.' },
+            ],
+          });
+          spinTo(0);
+        } catch {
+          switchToOkta();
+        }
+      }
+
+      function switchToOkta() {
+        rawStoreProduct = null;
+        storeImages = [];
+        vid.classList.remove('is-hidden');
+        if (frames.length) {
+          vid.classList.add('is-hidden');
+          drawOktaLooks();
+        }
+        applyProductConfig(DEFAULT_PRODUCT);
+        spinTo(0);
+      }
+
+      function renderSwitcherMenu() {
+        switcherMenu.innerHTML = '';
+        const oktaBtn = document.createElement('button');
+        oktaBtn.type = 'button';
+        oktaBtn.className = 'sw-item' + (currentMode === 'okta' ? ' is-active' : '');
+        oktaBtn.innerHTML = '<span>OKTA/9 — Metallic Puffer (360° Video)</span><span>EXEMPLO</span>';
+        oktaBtn.addEventListener('click', () => {
+          switcherMenu.classList.remove('is-open');
+          window.history.replaceState({}, '', '/spin.html');
+          switchToOkta();
+        });
+        switcherMenu.appendChild(oktaBtn);
+
+        storeCatalog.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = currentMode === 'store' && activeProduct.slug === item.slug;
+          btn.className = 'sw-item' + (isCurrent ? ' is-active' : '');
+          const price = (Number(item.min_price_cents || 0) / 100).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+          });
+          btn.innerHTML = `<span>${item.name}</span><span>${price}</span>`;
+          btn.addEventListener('click', () => {
+            switcherMenu.classList.remove('is-open');
+            window.history.replaceState({}, '', `/spin.html?produto=${encodeURIComponent(item.slug)}`);
+            loadStoreProduct(item.slug);
+          });
+          switcherMenu.appendChild(btn);
+        });
+      }
+
+      shopBtn.addEventListener('click', async () => {
+        if (!storeCatalog.length) {
+          try {
+            const res = await fetch('/api/storefront/products');
+            if (res.ok) {
+              const data = await res.json();
+              storeCatalog = data.products || [];
+            }
+          } catch {
+            // ignore
+          }
+        }
+        renderSwitcherMenu();
+        switcherMenu.classList.toggle('is-open');
+      });
+
+      document.getElementById('btn-search').addEventListener('click', () => {
+        shopBtn.click();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!switcherMenu.contains(e.target) && e.target !== shopBtn && !e.target.closest('#btn-search')) {
+          switcherMenu.classList.remove('is-open');
+        }
+      });
+
+      // Boot
+      layout();
+      const params = new URLSearchParams(window.location.search);
+      const initialSlug = params.get('produto');
+      if (initialSlug) {
+        loadStoreProduct(initialSlug);
+      } else {
+        applyProductConfig(DEFAULT_PRODUCT);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

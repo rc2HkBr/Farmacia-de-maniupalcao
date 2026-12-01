@@ -1,0 +1,422 @@
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  padding-block: 2rem 4rem;
+}
+
+@media (min-width: 960px) {
+  .checkout-grid {
+    grid-template-columns: 1.35fr 0.85fr;
+    align-items: start;
+  }
+}
+
+.checkout-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.checkout-step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 600px) {
+  .field-grid.cols-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field-grid.cols-3 {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.field-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+}
+
+.radio-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  cursor: pointer;
+  margin-bottom: 0.6rem;
+}
+
+.radio-option.is-selected {
+  border-color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.summary-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 1.25rem;
+  position: sticky;
+  top: 84px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  padding-block: 0.35rem;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.pix-panel {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.pix-panel img {
+  background: #ffffff;
+  padding: 6px;
+}
+
+.checkout-think-box {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.checkout-closing-think {
+  --think-hold: 700ms;
+}
+
+.pix-think-wrap {
+  margin: 0 auto 1.25rem;
+  max-width: 340px;
+}
+
+.think-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+/* Preview 3D do cartão processado pelo Mercado Pago (Mercado Livre) */
+.mp-card-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.mp-tilt-wrap {
+  width: min(360px, 100%);
+  cursor: grab;
+}
+
+.mp-tilt-wrap:active {
+  cursor: grabbing;
+}
+
+.mp-credit-card {
+  width: 100%;
+  min-height: 204px;
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  background:
+    radial-gradient(circle at 85% 18%, rgba(0, 158, 227, 0.24), transparent 48%),
+    linear-gradient(135deg, #16181d 0%, #242731 55%, #101216 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.26);
+  user-select: none;
+}
+
+.mp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mp-card-chip {
+  width: 38px;
+  height: 28px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f3d27a 0%, #c89d3c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.mp-processor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(0, 158, 227, 0.16);
+  border: 1px solid rgba(0, 158, 227, 0.45);
+  color: #7dd3fc;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.mp-card-number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(1rem, 3.2vw, 1.22rem);
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
+.mp-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.mp-card-meta-label {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mp-card-meta-val {
+  font-weight: 600;
+  color: #f8fafc;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Checkout — visual no padrão do nutrishop: indicador de etapas com barra
+   superior, cartões claros, campos de 52px, botão principal grande e resumo fixo.
+   ========================================================================== */
+.co-steps {
+  display: flex;
+  gap: 6px;
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.co-steps li {
+  flex: 1;
+  min-width: 0;
+  border-top: 3px solid var(--border-subtle);
+  transition: border-color 250ms ease;
+}
+
+.co-steps li[data-state='current'],
+.co-steps li[data-state='done'] {
+  border-color: var(--accent-primary, #B6543A);
+}
+
+.co-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: 600 0.8rem/1.2 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.co-step-btn span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--bg-surface, #efeae2);
+  font-size: 0.72rem;
+  transition: background 250ms ease, color 250ms ease;
+}
+
+.co-steps li[data-state='current'] .co-step-btn,
+.co-steps li[data-state='done'] .co-step-btn {
+  color: var(--text-primary);
+}
+
+.co-steps li[data-state='current'] .co-step-btn span,
+.co-steps li[data-state='done'] .co-step-btn span {
+  background: var(--accent-primary, #B6543A);
+  color: #ffffff;
+}
+
+.co-step-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-primary, #B6543A) 45%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.checkout-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-elevated, #ffffff);
+  padding: clamp(1.1rem, 2.6vw, 1.6rem);
+  box-shadow: 0 1px 2px rgba(27, 23, 20, 0.04), 0 14px 36px -22px rgba(27, 23, 20, 0.22);
+}
+
+.checkout-grid .field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.checkout-grid .field-control {
+  min-height: 52px;
+  padding: 0.8rem 0.95rem;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  font-size: 16px; /* evita zoom automático no iPhone */
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.checkout-grid .field-control:focus {
+  outline: none;
+  border-color: var(--accent-primary, #B6543A);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary, #B6543A) 18%, transparent);
+}
+
+.checkout-grid .btn-primary {
+  min-height: 54px;
+  padding-inline: 1.5rem;
+  border-radius: 14px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  box-shadow: 0 12px 26px -12px var(--accent-primary, #B6543A);
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.checkout-grid .btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.checkout-grid .btn-primary:active {
+  transform: scale(0.98);
+}
+
+.summary-box {
+  position: sticky;
+  top: 96px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-elevated, #ffffff);
+  padding: 1.25rem;
+  box-shadow: 0 14px 36px -22px rgba(27, 23, 20, 0.22);
+}
+
+.summary-total {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 960px) {
+  .summary-box {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .co-step-btn {
+    font-size: 0.7rem;
+    gap: 5px;
+  }
+  .checkout-card {
+    border-radius: 18px;
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-steps li,
+  .co-step-btn span,
+  .checkout-grid .btn-primary {
+    transition: none;
+  }
+}
+
+/* Celular estreito: mostra o nome só no passo atual; os outros ficam só com o número */
+@media (max-width: 420px) {
+  .co-step-btn {
+    font-size: 0;
+    gap: 0;
+  }
+  .co-steps li[data-state='current'] {
+    flex: 1.8;
+  }
+  .co-steps li[data-state='current'] .co-step-btn {
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+}

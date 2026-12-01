@@ -1,0 +1,38 @@
+{
+  "name": "farmacia-colatto",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Farmácia Colatto — loja online e gestão de farmácia de manipulação em Unaí-MG",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "check": "node --test tests/*.test.js && npm run build",
+    "dev:check": "node scripts/local-dev-check.mjs",
+    "assets": "node scripts/generate-brand-assets.mjs",
+    "db:migrate": "node db/migrate.js",
+    "db:seed": "node db/seed.js"
+  },
+  "dependencies": {
+    "@animate-ui/react": "^2.4.6",
+    "@heroui/react": "^3.2.8",
+    "@heroui/styles": "^3.2.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^4.7.0",
+    "motion": "^14.14.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

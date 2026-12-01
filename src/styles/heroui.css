@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@source "../";
+
+/* Tokens do HeroUI v3 alinhados à identidade editorial da Farmácia Colatto. */
+:root,
+.light,
+[data-theme="light"] {
+  --accent: #2F5D46;
+  --accent-foreground: #FFFDF8;
+  --background: #F7F4EC;
+  --foreground: #18251D;
+  --surface: #FFFDF8;
+  --surface-foreground: #18251D;
+  --surface-secondary: #EDE8DC;
+  --surface-secondary-foreground: #18251D;
+  --border: #DDD7C9;
+  --muted: #5C6B61;
+  --success: #2F6B4F;
+  --success-foreground: #FFFDF8;
+  --danger: #9B2C2C;
+  --danger-foreground: #FFFDF8;
+  --warning: #8A5A1E;
+  --warning-foreground: #FFFDF8;
+  --radius: 0.25rem;
+}
+
+.dark,
+[data-theme="dark"] {
+  --accent: #8FBF9F;
+  --accent-foreground: #111714;
+  --background: #111714;
+  --foreground: #F2EDE3;
+  --surface: #202A24;
+  --surface-foreground: #F2EDE3;
+  --surface-secondary: #19211C;
+  --surface-secondary-foreground: #F2EDE3;
+  --border: #334038;
+  --muted: #B9C2B8;
+  --success: #7BCB9B;
+  --success-foreground: #111714;
+  --danger: #F08A83;
+  --danger-foreground: #111714;
+  --warning: #E6B86A;
+  --warning-foreground: #111714;
+  --radius: 0.25rem;
+}
+
+/* Paletas selecionáveis no perfil (todas com contraste AA). */
+html[data-palette="botanico"] {
+  --accent: #2F5D46;
+  --accent-hover: #244836;
+}
+html[data-theme="dark"][data-palette="botanico"] {
+  --accent: #8FBF9F;
+  --accent-hover: #A9D4B6;
+}
+
+html[data-palette="terracota"] {
+  --accent: #A9563B;
+  --accent-hover: #8F4630;
+}
+html[data-theme="dark"][data-palette="terracota"] {
+  --accent: #D18A6D;
+  --accent-hover: #E09D82;
+}
+
+html[data-palette="areia"] {
+  --accent: #80613F;
+  --accent-hover: #6B5034;
+}
+html[data-theme="dark"][data-palette="areia"] {
+  --accent: #D8A566;
+  --accent-hover: #E5B97F;
+}
+
+html[data-palette="grafite"] {
+  --accent: #2C3B31;
+  --accent-hover: #1D2A23;
+}
+html[data-theme="dark"][data-palette="grafite"] {
+  --accent: #B9C2B8;
+  --accent-hover: #D5DDD4;
+}
+
+html[data-palette="oceano"] {
+  --accent: #2A5A73;
+  --accent-hover: #1F4659;
+}
+html[data-theme="dark"][data-palette="oceano"] {
+  --accent: #8FBFD4;
+  --accent-hover: #A9D2E4;
+}

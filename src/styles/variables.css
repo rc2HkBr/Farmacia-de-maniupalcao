@@ -1,0 +1,266 @@
+:root {
+  /* Paleta editorial Farmácia Colatto (ivory + verde botânico + âmbar) */
+  --bg-primary: #F7F4EC;
+  --bg-surface: #EDE8DC;
+  --bg-elevated: #FFFDF8;
+  --text-primary: #18251D;
+  --text-secondary: #5C6B61;
+  --text-muted: #869188;
+  --text-inverse: #FFFDF8;
+  --border-subtle: #DDD7C9;
+  --border-strong: #18251D;
+
+  --accent-primary: #2F5D46;
+  --accent-primary-hover: #244836;
+  --accent-soft: #E4EDE6;
+  --accent-terracotta: #B56243;
+  --accent-amber: #C58B4A;
+  --color-success: #2F6B4F;
+  --color-success-soft: #E6F2EB;
+  --color-warning: #8A5A1E;
+  --color-warning-soft: #F8EEDB;
+  --color-danger: #9B2C2C;
+  --color-danger-soft: #F8E5E2;
+
+  /* Tipografia */
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-body: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+
+  /* Escala de espaçamento */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --section-y: clamp(3rem, 6vw, 5rem);
+
+  /* Grid Real E-commerce D2C */
+  --container-max: 1440px;
+  --container-narrow: 880px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-subtle: 0 4px 16px rgba(22, 21, 15, 0.07);
+  --shadow-raised: 0 10px 32px rgba(22, 21, 15, 0.1);
+  --shadow-drawer: -12px 0 36px rgba(22, 21, 15, 0.14);
+  --surface-inverse: #18251D;
+  --text-on-inverse: #FFFDF8;
+  --text-on-accent: #FFFDF8;
+  --btn-dark-hover: #2C3B31;
+  --header-bg: rgba(247, 244, 236, 0.9);
+  --quick-add-bg: rgba(24, 37, 29, 0.94);
+  --quick-add-border: rgba(24, 37, 29, 0.12);
+  --sticky-cta-bg: rgba(247, 244, 236, 0.97);
+  --swatch-border: rgba(24, 37, 29, 0.22);
+  --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Notification badge (transitions.dev) */
+  --badge-slide-dur: 260ms;
+  --badge-pop-dur: 500ms;
+  --badge-pop-close-dur: 180ms;
+  --badge-fade-dur: 400ms;
+  --badge-fade-close-dur: 180ms;
+  --badge-blur: 2px;
+  --badge-offset-x: -8.2px;
+  --badge-offset-y: 12.4px;
+  --badge-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --badge-pop-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --badge-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Text states swap (transitions.dev) */
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+
+  /* Modal open/close (transitions.dev) */
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Success check (transitions.dev) */
+  --check-opacity-dur: 500ms;
+  --check-rotate-dur: 500ms;
+  --check-rotate-from: 80deg;
+  --check-bob-dur: 500ms;
+  --check-y-amount: 40px;
+  --check-blur-dur: 500ms;
+  --check-blur-from: 10px;
+  --check-path-dur: 500ms;
+  --check-path-delay: 80ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-opacity: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-rotate: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Error state shake (transitions.dev) */
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --revert-hold: 3000ms;
+  --revert-dur: 280ms;
+
+  /* Tabs sliding (transitions.dev) */
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-text-muted: #57534E;
+  --tabs-text-active: #111111;
+  --tabs-bar-bg: #EFECE6;
+  --tabs-pill-bg: #FFFFFF;
+
+  /* Shimmer text (transitions.dev) */
+  --shimmer-dur: 2000ms;
+  --shimmer-base: #7c7c7c;
+  --shimmer-highlight: #0d0d0d;
+  --shimmer-band: 400%;
+  --shimmer-ease: linear;
+
+  /* Menu dropdown (transitions.dev) */
+  --dropdown-open-dur: 250ms;
+  --dropdown-close-dur: 150ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Toast open/close (transitions.dev) */
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Toggle (transitions.dev) */
+  --toggle-dur: 350ms;
+  --toggle-travel: 14.66px;
+  --toggle-ov1: 1px;
+  --toggle-ov2: 0px;
+  --toggle-track: 0ms;
+  --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  /* Thinking states (transitions.dev) */
+  --think-hold: 2000ms;
+  --think-swap: 150ms;
+  --think-gap: 50ms;
+  --think-distance: 8px;
+  --think-blur: 2px;
+  --think-shimmer: 2000ms;
+  --think-base: #7c7c7c;
+  --think-highlight: #0d0d0d;
+  --think-ease: ease-in-out;
+
+  /* Reasoning stream (transitions.dev) */
+  --reason-hold: 840ms;
+  --reason-step: 500ms;
+  --reason-lines: 2;
+  --reason-fade: 28px;
+  --reason-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Avatar group hover (transitions.dev) */
+  --avatar-lift: -4px;
+  --avatar-dur: 320ms;
+  --avatar-scale: 1.05;
+  --avatar-falloff: 0.45;
+  --avatar-ease-in: cubic-bezier(0.22, 1, 0.36, 1);
+  --avatar-ease-out: cubic-bezier(0.34, 3.85, 0.64, 1);
+
+  /* Card hover tilt / 3D tilt (transitions.dev) */
+  --tilt-perspective: 1000px;
+  --tilt-return: 1000ms;
+  --tilt-return-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tilt-follow: 400ms;
+  --tilt-follow-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tilt-glare-opacity: 0.32;
+  --tilt-glare-fade: 300ms;
+  --tilt-glare-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Skeleton loader and reveal (transitions.dev) */
+  --pulse-dur: 1000ms;
+  --pulse-count: 1;
+  --pulse-min: 0.5;
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --reveal-ease: ease-in-out;
+  --skel-bg: #E6E1D7;
+  --skel-sheen: rgba(255, 255, 255, 0.65);
+
+  /* Matrix dot loader (transitions.dev) */
+  --matrix-cycle: 1200ms;
+  --matrix-base: #D6D0C4;
+  --matrix-active: #2F5D46;
+  --matrix-ease: ease-in-out;
+}
+
+html[data-theme="dark"] {
+  --bg-primary: #111714;
+  --bg-surface: #19211C;
+  --bg-elevated: #202A24;
+  --text-primary: #F2EDE3;
+  --text-secondary: #B9C2B8;
+  --text-muted: #8E9A91;
+  --text-inverse: #111714;
+  --border-subtle: #334038;
+  --border-strong: #F2EDE3;
+
+  --accent-primary: #8FBF9F;
+  --accent-primary-hover: #A9D4B6;
+  --accent-soft: rgba(143, 191, 159, 0.18);
+  --accent-terracotta: #D18A6D;
+  --accent-amber: #D8A566;
+  --color-success: #7BCB9B;
+  --color-success-soft: rgba(123, 203, 155, 0.16);
+  --color-warning: #E6B86A;
+  --color-warning-soft: rgba(230, 184, 106, 0.16);
+  --color-danger: #F08A83;
+  --color-danger-soft: rgba(240, 138, 131, 0.16);
+
+  --surface-inverse: #F2EDE3;
+  --text-on-inverse: #111714;
+  --text-on-accent: #111714;
+  --btn-dark-hover: #E4E0D6;
+  --header-bg: rgba(17, 23, 20, 0.9);
+  --quick-add-bg: rgba(24, 37, 29, 0.94);
+  --quick-add-border: rgba(242, 237, 227, 0.16);
+  --sticky-cta-bg: rgba(17, 23, 20, 0.96);
+  --swatch-border: rgba(242, 237, 227, 0.34);
+
+  --shadow-subtle: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-raised: 0 14px 40px rgba(0, 0, 0, 0.5);
+  --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.56);
+
+  /* Tabs sliding (transitions.dev dark) */
+  --tabs-text-muted: #ABA59C;
+  --tabs-text-active: #F3F1EC;
+  --tabs-bar-bg: #1B1A18;
+  --tabs-pill-bg: #2E2C28;
+
+  /* Shimmer text (transitions.dev dark) */
+  --shimmer-base: #9C968D;
+  --shimmer-highlight: #F8F7F4;
+
+  /* Thinking states (transitions.dev dark) */
+  --think-base: #9C968D;
+  --think-highlight: #F8F7F4;
+
+  /* Skeleton & Matrix loader (dark) */
+  --skel-bg: #26302A;
+  --skel-sheen: rgba(255, 255, 255, 0.08);
+  --matrix-base: #3F4A42;
+  --matrix-active: #8FBF9F;
+}

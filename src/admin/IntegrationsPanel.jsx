@@ -1,0 +1,125 @@
+import React, { useEffect, useState } from 'react';
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Erro ${res.status}`);
+  return data;
+}
+
+/**
+ * Integrações. Hoje: Mercado Livre. As chaves são gravadas criptografadas e não aparecem de volta.
+ * Campo vazio = mantém o valor atual.
+ */
+export function IntegrationsPanel() {
+  const [keys, setKeys] = useState(null);
+  const [values, setValues] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState({ type: '', text: '' });
+  const [connection, setConnection] = useState(null);
+
+  const load = async () => {
+    try {
+      const res = await api('GET', '/api/admin/integrations?provider=mercadolivre');
+      setKeys(res.keys);
+      const conn = await api('GET', '/api/admin/mercadolivre');
+      setConnection(conn);
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const connect = async () => {
+    setBusy(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await api('POST', '/api/admin/mercadolivre', { action: 'connect_url' });
+      window.location.href = res.url;
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+      setBusy(false);
+    }
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await api('POST', '/api/admin/integrations', { provider: 'mercadolivre', values });
+      setKeys(res.keys);
+      setValues({});
+      setMsg({ type: 'success', text: res.changed.length ? 'Chaves salvas com segurança.' : 'Nada novo para salvar.' });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="admin-panel" aria-labelledby="ml-title">
+      <h2 id="ml-title" className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
+        Mercado Livre
+      </h2>
+      <p style={{ margin: '0 0 0.9rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+        Cole as chaves do aplicativo criado no painel de desenvolvedores do Mercado Livre. Depois de salvas, a chave
+        secreta não aparece mais na tela: só mostramos se está configurada e os últimos 4 caracteres.
+      </p>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', margin: '0 0 1rem' }}>
+        <strong style={{ color: connection?.connected ? 'var(--color-success, #1f7a4d)' : 'var(--text-secondary)' }}>
+          {connection?.connected ? 'Conta conectada' : 'Conta não conectada'}
+        </strong>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={connect}>
+          {connection?.connected ? 'Reconectar conta' : 'Conectar conta do Mercado Livre'}
+        </button>
+      </div>
+
+      {!keys ? (
+        <p>Carregando…</p>
+      ) : (
+        <form onSubmit={save} style={{ display: 'grid', gap: '0.8rem', maxWidth: '640px' }}>
+          {keys.map((k) => (
+            <label key={k.key} style={{ display: 'grid', gap: '0.25rem' }}>
+              <span style={{ fontWeight: 600 }}>
+                {k.label}{' '}
+                <small style={{ fontWeight: 400, color: k.configured ? 'var(--color-success, #1f7a4d)' : 'var(--text-secondary)' }}>
+                  {k.configured ? `· configurada (…${k.last4})` : '· não configurada'}
+                </small>
+              </span>
+              <input
+                className="admin-input"
+                type={k.secret ? 'password' : 'text'}
+                autoComplete="off"
+                placeholder={k.configured ? 'Deixe vazio para manter' : ''}
+                value={values[k.key] || ''}
+                onChange={(e) => setValues({ ...values, [k.key]: e.target.value })}
+              />
+            </label>
+          ))}
+          <div>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? 'Salvando…' : 'Salvar chaves'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {msg.text ? (
+        <p role="status" style={{ marginTop: '0.8rem', color: msg.type === 'error' ? 'var(--color-danger, #b4152b)' : 'var(--color-success, #1f7a4d)' }}>
+          {msg.text}
+        </p>
+      ) : null}
+    </section>
+  );
+}
