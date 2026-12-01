@@ -1349,7 +1349,7 @@ export function AdminApp() {
                       name="pix_discount_bps"
                       type="number"
                       className="admin-input"
-                      defaultValue={Number(tabData.settings.pix_discount_bps || 500)}
+                      defaultValue={Number(tabData.settings.pix_discount_bps || 0)}
                     />
                   </div>
                 </div>

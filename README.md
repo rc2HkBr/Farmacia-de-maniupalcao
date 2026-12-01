@@ -11,6 +11,19 @@ Plataforma completa para a **Farmácia Colatto**, em **Unaí - MG**, unindo loja
 - **Instagram:** @farmaciacolatto
 - **Horário:** Seg–Sex 07h–19h · Sáb 07h–12h · Dom fechado
 
+## Ambiente publicado
+
+- **Loja:** https://farmacia-one-sable.vercel.app
+- **Painel:** https://farmacia-one-sable.vercel.app/admin
+- **Banco:** Neon Postgres provisionado pelo Vercel Marketplace (projeto `farmacia`, recurso `farmacia-db`)
+- **Migrações aplicadas:** `001` a `011`, com seed de 14 fórmulas, 8 categorias, 16 bairros e 5 insumos.
+
+Pendências para operação completa (variáveis de ambiente na Vercel):
+- `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` e `VITE_MERCADOPAGO_PUBLIC_KEY` para Pix, cartão e boleto.
+- `RESEND_API_KEY` e `EMAIL_FROM` para e-mails transacionais.
+- `BLOB_READ_WRITE_TOKEN` para armazenar arquivos de receita no Vercel Blob (sem ele, ficam no Postgres).
+- Domínio próprio, se desejado, em **Vercel → Domains**.
+
 ## Principais fluxos
 
 ### Loja

@@ -107,16 +107,15 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
     );
   }
 
-  const pixBps = Number(settings.pix_discount_bps ?? 500);
+  const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxInstallments = Number(settings.max_installments ?? 3);
   const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
-  const quoteText = encodeURIComponent(
-    `Olá Farmácia Colatto! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
-  );
-
   const selectedVariant =
     product.variants.find((v) => Number(v.id) === Number(selectedVariantId)) ||
     product.variants[0];
+  const quoteText = encodeURIComponent(
+    `Olá Farmácia Colatto! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
+  );
 
   const isAvailable =
     selectedVariant?.status === 'disponivel' && Number(selectedVariant?.stock_qty) > 0;

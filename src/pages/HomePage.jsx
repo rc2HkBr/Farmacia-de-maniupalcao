@@ -279,7 +279,7 @@ export function HomePage({ onOpenCart }) {
     image_mobile_url: '/assets/banners/hero-mobile.webp',
   };
 
-  const pixBps = Number(data.settings?.pix_discount_bps ?? 500);
+  const pixBps = Number(data.settings?.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(data.settings?.max_installments ?? 3));
   const bestsellers = data.sections?.bestsellers || [];
   const launches = data.sections?.launches || [];

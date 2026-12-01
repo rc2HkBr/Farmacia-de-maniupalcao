@@ -206,7 +206,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
 
   const colors = data.facets?.colors || [];
   const sizes = data.facets?.sizes || [];
-  const pixBps = settings?.pix_discount_bps ?? 500;
+  const pixBps = settings?.pix_discount_bps ?? 0;
   const allItems = data.items || [];
   const totalPages = Math.max(1, Math.ceil(allItems.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);

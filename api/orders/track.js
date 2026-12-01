@@ -1,4 +1,4 @@
-import { trackOrderPublic } from '../../server/services/postSale.js';
+import { trackPublicOrder } from '../../server/services/postSale.js';
 import { checkRateLimit, getClientIp } from '../../server/services/rateLimit.js';
 import { sendJson, methodNotAllowed, getQuery, readJsonBody } from '../../server/utils/http.js';
 
@@ -15,15 +15,18 @@ export default async function handler(req, res) {
 
   try {
     const params = req.method === 'POST' ? readJsonBody(req) : getQuery(req);
-    const result = await trackOrderPublic({
-      orderNumber: params.pedido || params.order_number,
-      identity: params.identidade || params.identity || params.cpf || params.email,
+    const result = await trackPublicOrder({
+      orderNumber: params.pedido || params.order_number || params.orderNumber,
+      verification:
+        params.verificacao ||
+        params.verification ||
+        params.identidade ||
+        params.identity ||
+        params.cpf ||
+        params.email,
     });
-    if (!result) {
-      return sendJson(res, 404, { error: 'Pedido não encontrado para os dados informados.' });
-    }
-    return sendJson(res, 200, { order: result });
+    return sendJson(res, 200, { ok: true, order: result });
   } catch (err) {
-    return sendJson(res, 400, { error: err.message || 'Dados inválidos para rastreio.' });
+    return sendJson(res, err.status || 400, { error: err.message || 'Dados inválidos para rastreio.' });
   }
 }

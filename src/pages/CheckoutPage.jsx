@@ -286,7 +286,7 @@ export function CheckoutPage({ settings = {} }) {
   const pixThinkRef = useRef(null);
   const copyPixLabelRef = useRef(null);
 
-  const pixDiscountBps = Number(settings.pix_discount_bps ?? 500);
+  const pixDiscountBps = Number(settings.pix_discount_bps ?? 0);
   const maxInstallments = Number(settings.max_installments ?? 6);
   const noInterestInstallments = Number(settings.no_interest_installments ?? 3);
   const hasMpPublicKey = Boolean(import.meta.env.VITE_MERCADOPAGO_PUBLIC_KEY);

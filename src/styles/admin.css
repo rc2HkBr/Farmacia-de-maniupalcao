@@ -26,6 +26,14 @@
   --ad-radius-sm: 10px;
   --ad-shadow: 0 1px 2px rgba(27, 23, 20, 0.05), 0 8px 24px rgba(27, 23, 20, 0.06);
 
+  /* O painel tem paleta clara fixa. Sem estes overrides, o tema escuro da
+     vitrine (data-theme="dark") deixa textos secundários e botões claros
+     sobre o fundo creme, comprometendo o contraste (WCAG AA). */
+  --text-primary: var(--ad-ink);
+  --text-secondary: var(--ad-muted);
+  --text-tertiary: var(--ad-muted);
+  --foreground: var(--ad-ink);
+
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -154,6 +162,90 @@
   letter-spacing: -0.02em;
   color: var(--ad-ink);
   margin: 0 0 1.25rem;
+}
+
+.admin-main .display-heading {
+  color: var(--ad-ink);
+}
+
+/* Botões outline/ghost dentro do conteúdo herdam o tema escuro da vitrine;
+   no painel claro precisam de texto e borda escuros. */
+.admin-main .button--outline,
+.admin-main .button--ghost {
+  color: var(--ad-ink);
+  border-color: var(--ad-line);
+  background-color: var(--ad-surface);
+}
+
+.admin-main .button--outline:hover,
+.admin-main .button--ghost:hover {
+  background-color: var(--ad-surface-2);
+}
+
+/* Componentes internos do painel (fila de receitas, orçamento, PDV) usam os
+   tokens da vitrine. No painel claro eles precisam dos tokens do admin para
+   inputs, cards e textos legíveis. */
+.admin-main {
+  --bg-primary: var(--ad-surface);
+  --bg-base: var(--ad-bg);
+  --bg-elevated: var(--ad-surface);
+  --bg-surface: var(--ad-surface-2);
+  --border-subtle: var(--ad-line);
+  --text-primary: var(--ad-ink);
+  --text-secondary: var(--ad-muted);
+  --accent-primary: var(--ad-accent);
+  --color-danger: var(--ad-danger);
+}
+
+.admin-main .rx-admin-toolbar input,
+.admin-main .rx-admin-toolbar select,
+.admin-main .rx-admin-toolbar textarea {
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  border-color: var(--ad-line);
+}
+
+.admin-main .rx-admin-toolbar input::placeholder,
+.admin-main .rx-admin-toolbar textarea::placeholder {
+  color: var(--ad-muted);
+}
+
+/* Chips "soft" do HeroUI herdam cores claras do tema escuro; no painel claro
+   precisam de texto escuro sobre o fundo suave para manter contraste AA. */
+.admin-main .chip--soft.chip--danger,
+.admin-main .chip--soft.chip--danger .chip__label {
+  color: var(--ad-danger);
+}
+
+.admin-main .chip--soft.chip--danger {
+  background-color: var(--ad-danger-soft);
+}
+
+.admin-main .chip--soft.chip--warning,
+.admin-main .chip--soft.chip--warning .chip__label {
+  color: var(--ad-warn);
+}
+
+.admin-main .chip--soft.chip--warning {
+  background-color: var(--ad-warn-soft);
+}
+
+.admin-main .chip--soft.chip--success,
+.admin-main .chip--soft.chip--success .chip__label {
+  color: var(--ad-success);
+}
+
+.admin-main .chip--soft.chip--success {
+  background-color: var(--ad-success-soft);
+}
+
+.admin-main .chip--soft.chip--accent,
+.admin-main .chip--soft.chip--accent .chip__label {
+  color: var(--ad-accent);
+}
+
+.admin-main .chip--soft.chip--accent {
+  background-color: var(--ad-accent-soft);
 }
 
 /* Título da página em faixa escura de destaque (padrão de visão geral) */
