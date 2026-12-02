@@ -1,5 +1,5 @@
 /**
- * Gera a identidade visual editorial da Farmácia Colatto:
+ * Gera a identidade visual editorial da Pharma Flora:
  * ícones, imagem Open Graph, hero e fotos ilustrativas dos produtos.
  *
  * Uso: node scripts/generate-brand-assets.mjs
@@ -68,7 +68,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M238 300c0-11 9-20 20-20h26v390h-8c-21 0-38-17-38-38z" fill="#FFFFFF" opacity=".18"/>
         <rect x="232" y="${kind === 'jar' ? 340 : 360}" width="136" height="${kind === 'jar' ? 176 : 210}" rx="7" fill="${PALETTE.ivory}" opacity=".97"/>
         <rect x="244" y="${kind === 'jar' ? 352 : 372}" width="112" height="1.5" fill="${accent}" opacity=".55"/>
-        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">PHARMA FLORA</text>
         <text x="300" y="${kind === 'jar' ? 405 : 417}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing="1.2" fill="${PALETTE.ink}" opacity=".62">FARMÁCIA DE MANIPULAÇÃO</text>
         ${lines
           .map(
@@ -88,7 +88,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M224 264c0-12 10-22 22-22h108c12 0 22 10 22 22v382c0 28-22 50-50 50h-52c-28 0-50-22-50-50z" fill="${base}"/>
         <path d="M238 274c0-7 6-13 13-13h18v386h-5c-14 0-26-12-26-26z" fill="#FFFFFF" opacity=".16"/>
         <rect x="238" y="344" width="124" height="220" rx="6" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">PHARMA FLORA</text>
         ${lines
           .map(
             (line, i) =>
@@ -106,7 +106,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M228 304c0-12 10-22 22-22h100c12 0 22 10 22 22v334c0 24-19 43-43 43h-58c-24 0-43-19-43-43z" fill="${base}"/>
         <path d="M242 316c0-7 6-13 13-13h22v366h-2c-18 0-33-15-33-33z" fill="#FFFFFF" opacity=".2"/>
         <rect x="240" y="386" width="120" height="190" rx="4" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="422" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="2.8" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="422" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="2.8" fill="${PALETTE.botanical}">PHARMA FLORA</text>
         ${lines
           .map(
             (line, i) =>
@@ -121,7 +121,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <rect x="186" y="228" width="228" height="438" rx="10" fill="${base}"/>
         <rect x="186" y="228" width="228" height="34" rx="10" fill="${PALETTE.botanicalDark}" opacity=".82"/>
         <rect x="204" y="286" width="192" height="170" rx="4" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="326" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="326" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="3" fill="${PALETTE.botanical}">PHARMA FLORA</text>
         ${lines
           .map(
             (line, i) =>
@@ -178,16 +178,6 @@ const PRODUCT_ART = [
   { slug: 'homeopatia-ansiedade', name: 'Homeopatia Calma', kind: 'dropper', base: '#496A72', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#E9EEED', bgB: '#D7E0DF', badge: 'GOTAS 30 ML' },
 ];
 
-function logoSvg(size = 512, background = PALETTE.botanical) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-    <rect width="512" height="512" rx="112" fill="${background}"/>
-    <path d="M156 344c0-94 62-160 200-172-12 126-82 184-200 172Z" fill="${PALETTE.ivory}" opacity=".16"/>
-    <path d="M164 352c54-72 118-124 190-178" stroke="${PALETTE.ivory}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".9"/>
-    <text x="256" y="318" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="190" fill="${PALETTE.ivory}">C</text>
-    <text x="256" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" letter-spacing="9" fill="${PALETTE.ivory}" opacity=".92">COLATTO</text>
-  </svg>`;
-}
-
 function heroSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
     <defs>
@@ -212,7 +202,7 @@ function heroSvg() {
       <path d="M112 322c0-18 14-32 32-32h98c18 0 32 14 32 32v292c0 24-19 43-43 43h-76c-24 0-43-19-43-43z" fill="#B96E3F"/>
       <path d="M126 334c0-10 8-18 18-18h20v360h-4c-19 0-34-15-34-34z" fill="#FFF" opacity=".18"/>
       <rect x="126" y="398" width="134" height="180" rx="6" fill="#F7F3EA"/>
-      <text x="193" y="438" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#2F5D46">COLATTO</text>
+      <text x="193" y="438" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#2F5D46">PHARMA FLORA</text>
       <text x="193" y="476" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">METABOLISMO</text>
       <text x="193" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">ATIVO</text>
       <text x="193" y="542" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="#2F5D46">CÁPSULAS VEGETAIS</text>
@@ -223,7 +213,7 @@ function heroSvg() {
       <rect x="118" y="220" width="56" height="16" rx="5" fill="#1E3B2C"/>
       <path d="M86 254c0-10 8-18 18-18h132c10 0 18 8 18 18v254c0 22-18 40-40 40H126c-22 0-40-18-40-40z" fill="#78906E"/>
       <rect x="96" y="318" width="140" height="176" rx="4" fill="#F7F3EA"/>
-      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">COLATTO</text>
+      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">PHARMA FLORA</text>
       <text x="166" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">RELAX</text>
       <text x="166" y="407" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">PASSIFLORA</text>
     </g>
@@ -231,7 +221,7 @@ function heroSvg() {
       <rect x="1700" y="690" width="96" height="150" rx="8" fill="#2F5D46" transform="rotate(8 1748 765)"/>
       <rect x="1700" y="690" width="96" height="24" rx="8" fill="#1E3B2C" transform="rotate(8 1748 765)"/>
       <rect x="1714" y="730" width="68" height="68" rx="4" fill="#F7F3EA" transform="rotate(8 1748 765)"/>
-      <text x="1748" y="770" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="#2F5D46" transform="rotate(8 1748 765)">COLATTO</text>
+      <text x="1748" y="770" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="#2F5D46" transform="rotate(8 1748 765)">PHARMA FLORA</text>
     </g>
     <g fill="#C58B4A" opacity=".8">
       <circle cx="1590" cy="836" r="4"/><circle cx="1624" cy="862" r="2.2"/><circle cx="1558" cy="870" r="2.6"/>
@@ -255,7 +245,7 @@ function mobileHeroSvg() {
       <path d="M94 218c0-16 13-29 29-29h114c16 0 29 13 29 29v318c0 23-19 42-42 42h-88c-23 0-42-19-42-42z" fill="#B96E3F"/>
       <path d="M106 230c0-9 7-16 16-16h22v380h-6c-18 0-32-14-32-32z" fill="#FFF" opacity=".18"/>
       <rect x="108" y="300" width="144" height="192" rx="6" fill="#F7F3EA"/>
-      <text x="180" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="19" letter-spacing="4" fill="#2F5D46">COLATTO</text>
+      <text x="180" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="19" letter-spacing="4" fill="#2F5D46">PHARMA FLORA</text>
       <text x="180" y="380" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">METABOLISMO</text>
       <text x="180" y="404" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">ATIVO</text>
       <text x="180" y="452" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="#2F5D46">CÁPSULAS VEGETAIS</text>
@@ -266,7 +256,7 @@ function mobileHeroSvg() {
       <rect x="118" y="220" width="56" height="16" rx="5" fill="#1E3B2C"/>
       <path d="M86 254c0-10 8-18 18-18h132c10 0 18 8 18 18v254c0 22-18 40-40 40H126c-22 0-40-18-40-40z" fill="#78906E"/>
       <rect x="96" y="318" width="140" height="176" rx="4" fill="#F7F3EA"/>
-      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">COLATTO</text>
+      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">PHARMA FLORA</text>
       <text x="166" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">RELAX</text>
       <text x="166" y="407" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">PASSIFLORA</text>
     </g>
@@ -282,7 +272,7 @@ function ogSvg() {
     <rect width="1200" height="630" fill="#F7F3EA"/>
     <circle cx="950" cy="300" r="300" fill="#E6EBDD"/>
     <path d="M70 560c240-62 480-62 700 0" stroke="#D5DCCB" stroke-width="2" fill="none"/>
-    <text x="80" y="200" font-family="Georgia, serif" font-size="78" fill="#18251D">Farmácia <tspan font-style="italic" fill="#2F5D46">Colatto</tspan></text>
+    <text x="80" y="200" font-family="Georgia, serif" font-size="78" fill="#18251D">Pharma <tspan font-style="italic" fill="#2F5D46">Flora</tspan></text>
     <text x="84" y="256" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" fill="#5C6B61">MANIPULAÇÃO · UNAÍ, MG</text>
     <text x="84" y="340" font-family="Georgia, serif" font-size="34" fill="#2F5D46">Fórmulas feitas para o seu corpo.</text>
     <text x="84" y="386" font-family="Arial, sans-serif" font-size="20" fill="#5C6B61">Envie sua receita, receba o orçamento e retire na farmácia.</text>
@@ -292,7 +282,7 @@ function ogSvg() {
       <rect x="68" y="94" width="70" height="18" rx="5" fill="#2F5D46"/>
       <path d="M48 122c0-14 12-26 26-26h82c14 0 26 12 26 26v204c0 20-16 36-36 36h-62c-20 0-36-16-36-36z" fill="#B96E3F"/>
       <rect x="58" y="178" width="104" height="112" rx="4" fill="#F7F3EA"/>
-      <text x="110" y="210" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#2F5D46">COLATTO</text>
+      <text x="110" y="210" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#2F5D46">PHARMA FLORA</text>
       <text x="110" y="240" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#18251D">FÓRMULA</text>
       <text x="110" y="258" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#18251D">MAGISTRAL</text>
     </g>
@@ -305,8 +295,10 @@ async function renderSvg(svg, outPath, { width, height, quality = 88 } = {}) {
   await img.webp({ quality }).toFile(outPath);
 }
 
-async function renderPng(svg, outPath, size) {
-  await sharp(Buffer.from(svg)).resize(size, size).png().toFile(outPath);
+async function renderPng(logo, outPath, size) {
+  const mark = await sharp(logo).resize(Math.round(size * 0.76)).png().toBuffer();
+  await sharp({ create: { width: size, height: size, channels: 4, background: '#FFFFFF' } })
+    .composite([{ input: mark, gravity: 'centre' }]).png().toFile(outPath);
 }
 
 async function main() {
@@ -327,8 +319,7 @@ async function main() {
     sharp(Buffer.from(ogSvg())).resize(1200, 630).jpeg({ quality: 90 }).toFile(path.join(BRAND_DIR, 'og-image.jpg')),
   ]);
 
-  const logo = logoSvg(512);
-  await fs.writeFile(path.join(ROOT, 'public/favicon.svg'), logoSvg(64), 'utf8');
+  const logo = await fs.readFile(path.join(BRAND_DIR, 'pharma-flora-logo.png'));
   await Promise.all([
     renderPng(logo, path.join(ICONS_DIR, 'icon-192.png'), 192),
     renderPng(logo, path.join(ICONS_DIR, 'icon-512.png'), 512),

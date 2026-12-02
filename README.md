@@ -1,28 +1,22 @@
-# Farmácia Colatto — Loja Online e Gestão Farmacêutica (Unaí-MG)
+# Pharma Flora — Loja Online e Gestão Farmacêutica (Unaí-MG)
 
-Plataforma completa para a **Farmácia Colatto**, em **Unaí - MG**, unindo loja online, catálogo de fórmulas magistrais, envio de receitas para orçamento, retirada/entrega local, envio nacional e painel administrativo com PDV, curva ABC, NF-e, auditoria e conformidade LGPD.
+Plataforma completa para a **Pharma Flora**, em **Unaí - MG**, unindo loja online, catálogo de fórmulas magistrais, envio de receitas para orçamento, retirada/entrega local, envio nacional e painel administrativo com PDV, curva ABC, NF-e, auditoria e conformidade LGPD.
 
-- **Farmácia:** Farmácia Colatto
-- **Razão social:** Floriano Antônio Ratkiewicz Ltda
-- **CNPJ:** 15.515.874/0001-59
-- **Endereço:** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026
-- **Telefones:** (38) 3676-1498 / (38) 3676-7002
-- **WhatsApp:** (38) 99826-9950
-- **Instagram:** @farmaciacolatto
-- **Horário:** Seg–Sex 07h–19h · Sáb 07h–12h · Dom fechado
+- **Farmácia:** Pharma Flora
+- **Razão social:** Pharma Flora Unaí Ltda
+- **CNPJ:** 04.612.448/0001-17
+- **Endereço:** Rua Djalma Torres, 436 — Centro, Unaí - MG, CEP 38610-036
+- **Telefones:** (38) 3676-5970
+- **WhatsApp:** (38) 99813-9401
+- **Instagram:** @pharmafloraunai
+- **Horário:** consulte a loja pelo WhatsApp
 
-## Ambiente publicado
+## Ambiente da Pharma Flora
 
-- **Loja:** https://farmacia-one-sable.vercel.app
-- **Painel:** https://farmacia-one-sable.vercel.app/admin
-- **Banco:** Neon Postgres provisionado pelo Vercel Marketplace (projeto `farmacia`, recurso `farmacia-db`)
-- **Migrações aplicadas:** `001` a `011`, com seed de 14 fórmulas, 8 categorias, 16 bairros e 5 insumos.
-
-Pendências para operação completa (variáveis de ambiente na Vercel):
-- `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` e `VITE_MERCADOPAGO_PUBLIC_KEY` para Pix, cartão e boleto.
-- `RESEND_API_KEY` e `EMAIL_FROM` para e-mails transacionais.
-- `BLOB_READ_WRITE_TOKEN` para armazenar arquivos de receita no Vercel Blob (sem ele, ficam no Postgres).
-- Domínio próprio, se desejado, em **Vercel → Domains**.
+- Site institucional atual e fonte da marca: [Pharma Flora](https://www.pharmafloraunai.com.br/).
+- Contato: pharmaflora.unai@hotmail.com · [Facebook](https://www.facebook.com/pharmaflora/?locale=pt_BR).
+- Esta versão está na branch `codex/pharma-flora`. O ambiente publicado da Colatto é independente.
+- Configure `PHARMA_FLORA_DATABASE_URL` com um banco exclusivo antes de aplicar as migrações e cadastrar o catálogo real. O seed inclui produtos demonstrativos. Use o e-mail do operador e um remetente verificado nos ambientes reais.
 
 ## Principais fluxos
 
@@ -59,20 +53,21 @@ Pendências para operação completa (variáveis de ambiente na Vercel):
 
 ```bash
 npm ci
-cp .env.example .env   # opcional em modo demonstração
-npm run dev
+ADMIN_OPEN_ACCESS=true npm run dev
 ```
 
 - Vitrine: `http://localhost:5230`
 - Admin: `http://localhost:5230/admin`
-- Código 2FA local: `npm run dev:check`
+- Com Postgres, o painel exige uma conta cadastrada e suas credenciais.
 
-Sem `DATABASE_URL`, o modo demonstração usa o seed em memória com 14 produtos, 8 categorias, 16 bairros de Unaí, cupons e dados de exemplo.
+Sem `PHARMA_FLORA_DATABASE_URL`, o modo demonstração usa o seed em memória com 14 produtos, 8 categorias, 16 bairros de Unaí, cupons e dados de exemplo.
 
 ## Banco de dados
 
 ```bash
+export PHARMA_FLORA_DATABASE_URL="postgres://..."
 npm run db:migrate
+# Use apenas em um banco de demonstração
 npm run db:seed
 ```
 
@@ -91,7 +86,7 @@ Consulte `.env.example`. Nunca versione segredos reais. Em produção, `DATA_ENC
 
 Principais grupos:
 - Identidade da farmácia (`STORE_*`)
-- Banco (`DATABASE_URL`)
+- Banco (`PHARMA_FLORA_DATABASE_URL`)
 - Mercado Pago (`MERCADOPAGO_*`, `VITE_MERCADOPAGO_PUBLIC_KEY`)
 - Criptografia (`DATA_ENCRYPTION_KEY`)
 - Cron (`CRON_SECRET`)

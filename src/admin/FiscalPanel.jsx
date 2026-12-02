@@ -121,7 +121,7 @@ export function FiscalPanel() {
               e copie o <em>token</em> de homologação na área de integração da conta.
             </li>
             <li>
-              <strong>Guarde o token na Vercel</strong>, não aqui: projeto Farmácia Colatto → Settings → Environment Variables,
+              <strong>Guarde o token na Vercel</strong>, não aqui: projeto Pharma Flora → Settings → Environment Variables,
               nome <code>NFE_API_TOKEN</code>. Depois faça um novo deploy.
             </li>
             <li>

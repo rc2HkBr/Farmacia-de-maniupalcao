@@ -15,9 +15,9 @@ for (const envFile of ['.env', '.env.local']) {
 }
 
 async function runMigrations() {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.PHARMA_FLORA_DATABASE_URL;
   if (!databaseUrl) {
-    console.error('Erro: defina DATABASE_URL no ambiente ou arquivo .env antes de rodar db:migrate.');
+    console.error('Erro: defina PHARMA_FLORA_DATABASE_URL no ambiente ou arquivo .env antes de rodar db:migrate.');
     process.exit(1);
   }
 

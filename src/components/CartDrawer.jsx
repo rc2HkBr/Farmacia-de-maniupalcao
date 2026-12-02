@@ -115,10 +115,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
     (v) => v.status === 'disponivel' && v.stock_qty > 0
   );
 
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || '5538998139401').replace(/\D+/g, '');
   const waText = encodeURIComponent(
     [
-      'Olá Farmácia Colatto! Gostaria de fechar este pedido pelo WhatsApp:',
+      'Olá Pharma Flora! Gostaria de fechar este pedido pelo WhatsApp:',
       ...items.map(
         (i) =>
           `• ${i.quantity}x ${i.name} (${i.size}) — ${formatBRL(
@@ -191,11 +191,11 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         customer: {
           name: waName.trim(),
           cpf: '52998224725',
-          email: 'whatsapp@farmaciacolatto.com.br',
+          email: 'whatsapp@pharma-flora.test',
           phone: phoneDigits,
         },
         shipping: {
-          cep: settings.origin_cep || '38610026',
+          cep: settings.origin_cep || '38610036',
           street: waDelivery === 'unai_retirada' ? 'Retirada na Loja' : waAddress.trim(),
           number: waDelivery === 'unai_retirada' ? 'S/N' : '1',
           neighborhood: waNeighborhood.trim() || 'Centro',
@@ -206,7 +206,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
 
       const order = res.order;
       const msg = [
-        `*Pedido ${order.order_number}* — Farmácia Colatto`,
+        `*Pedido ${order.order_number}* — Pharma Flora`,
         '',
         `*Cliente:* ${waName.trim()}`,
         `*WhatsApp:* ${waPhone.trim()}`,
@@ -269,7 +269,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
               <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>
                 <strong>Prazo de manipulação:</strong> fórmulas manipuladas ficam prontas em até{' '}
                 <strong>{maxManipulationDays} dia(s) útil(eis)</strong> após a confirmação do pedido,
-                antes do envio ou retirada na Rua São José, 768.
+                antes do envio ou retirada na Rua Djalma Torres, 436.
               </div>
             ) : null}
 

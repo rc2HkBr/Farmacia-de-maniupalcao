@@ -7,7 +7,7 @@ let cachedPool = null;
 let localState = null;
 
 export function hasDatabaseUrl() {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim());
+  return Boolean(process.env.PHARMA_FLORA_DATABASE_URL && process.env.PHARMA_FLORA_DATABASE_URL.trim());
 }
 
 export function isProductionRuntime() {
@@ -17,13 +17,13 @@ export function isProductionRuntime() {
 export function getSql() {
   if (!hasDatabaseUrl()) {
     if (isProductionRuntime()) {
-      throw new Error('DATABASE_URL não configurada em ambiente de produção.');
+      throw new Error('PHARMA_FLORA_DATABASE_URL não configurada em ambiente de produção.');
     }
     return null;
   }
 
   if (!cachedPool) {
-    const connectionString = process.env.DATABASE_URL.trim();
+    const connectionString = process.env.PHARMA_FLORA_DATABASE_URL.trim();
     const isLocalhost = /localhost|127\.0\.0\.1/i.test(connectionString);
     cachedPool = new Pool({
       connectionString,
@@ -38,7 +38,7 @@ export function getSql() {
 
 /**
  * Executa uma query SQL parametrizada no Postgres (Supabase).
- * Requer DATABASE_URL configurada.
+ * Requer PHARMA_FLORA_DATABASE_URL configurada.
  */
 export async function query(text, params = []) {
   const pool = getSql();
@@ -50,7 +50,7 @@ export async function query(text, params = []) {
 }
 
 /**
- * Retorna o estado em memória para desenvolvimento local sem DATABASE_URL configurado
+ * Retorna o estado em memória para desenvolvimento local sem PHARMA_FLORA_DATABASE_URL configurado
  * ou para suítes de testes isolados. Nunca utilizado em produção.
  */
 export function getLocalStore() {

@@ -124,7 +124,11 @@ test('Etapa 2 — Validação da sacola bloqueia variação esgotada e limita ao
 });
 
 test('Etapa 2 — Produto por slug inclui avaliações, Q&A e cadastro de Avise-me', async () => {
-  resetLocalStore();
+  const store = resetLocalStore();
+  store.product_reviews.push({
+    id: 1, product_id: 1, customer_name: 'Cliente teste', rating: 5,
+    approved: true, verified_purchase: true, created_at: new Date().toISOString(),
+  });
   const product = await getProductBySlug('metabolismo-ativo');
   assert.ok(product);
   assert.equal(product.reviews.length, 1);
@@ -133,7 +137,7 @@ test('Etapa 2 — Produto por slug inclui avaliações, Q&A e cadastro de Avise-
   const notify = await registerStockNotification({
     variant_id: 102,
     contact_type: 'whatsapp',
-    contact_value: '38998269950',
+    contact_value: '38998139401',
   });
   assert.equal(notify.variant_id, 102);
 

@@ -341,8 +341,8 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   </button>
                   <a
                     className="btn btn-outline"
-                    href={`https://wa.me/5538998269950?text=${encodeURIComponent(
-                      `Olá Farmácia Colatto! Enviei a receita pelo site. Protocolo ${result.protocol}${
+                    href={`https://wa.me/5538998139401?text=${encodeURIComponent(
+                      `Olá Pharma Flora! Enviei a receita pelo site. Protocolo ${result.protocol}${
                         result.is_controlled ? ' (possui medicamento controlado/antimicrobiano)' : ''
                       }.`
                     )}`}
@@ -424,7 +424,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       <label htmlFor="rx-delivery">Como prefere receber?</label>
                       <select id="rx-delivery" name="delivery_preference" defaultValue="whatsapp">
                         <option value="whatsapp">Orçamento pelo WhatsApp</option>
-                        <option value="retirada">Retirar na Farmácia Colatto (Rua São José, 768)</option>
+                        <option value="retirada">Retirar na Pharma Flora (Rua Djalma Torres, 436)</option>
                         <option value="entrega">Entrega por motoboy em Unaí / Correios</option>
                       </select>
                     </div>
@@ -557,7 +557,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               <ul className="rx-side-list">
                 <li><IconShield /> Receita e dados pessoais tratados conforme a LGPD.</li>
                 <li><IconClock /> Resposta em até 1 dia útil, de segunda a sábado.</li>
-                <li><IconTruck /> Retirada na Rua São José, 768, ou entrega em Unaí e Brasil.</li>
+                <li><IconTruck /> Retirada na Rua Djalma Torres, 436, ou entrega em Unaí e Brasil.</li>
               </ul>
             </div>
           </aside>
@@ -677,7 +677,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               </p>
               <a
                 className="btn btn-primary"
-                href="https://wa.me/5538998269950"
+                href="https://wa.me/5538998139401"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ display: 'inline-flex', marginTop: '0.6rem' }}

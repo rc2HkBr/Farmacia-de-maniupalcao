@@ -15,7 +15,7 @@ test('cadastro de modelo e NCM é aplicado a todos os produtos do site', async (
   assert.deepEqual(result.missing, []);
   const store = getLocalStore();
   const met = store.products.find((p) => p.slug === 'metabolismo-ativo');
-  assert.equal(met.model, 'Linha Metabólica Colatto');
+  assert.equal(met.model, 'Linha Metabólica Pharma Flora');
   assert.equal(met.ncm, '21069030');
   for (const p of store.products) {
     assert.match(p.ncm, /^\d{8}$/, `${p.slug} precisa de NCM de 8 dígitos`);

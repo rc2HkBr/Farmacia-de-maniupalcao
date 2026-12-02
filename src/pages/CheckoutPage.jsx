@@ -542,14 +542,14 @@ export function CheckoutPage({ settings = {} }) {
   ]);
 
   if (createdOrder) {
-    const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+    const whatsappDigits = String(settings.whatsapp || '5538998139401').replace(/\D+/g, '');
     const cashLineText =
       createdOrder.payment_method === 'cash'
         ? createdOrder.cash_line || formatCashLine(createdOrder.cash)
         : '';
 
     const waLines = [
-      `*Pedido ${createdOrder.order_number}* — Farmácia Colatto`,
+      `*Pedido ${createdOrder.order_number}* — Pharma Flora`,
       '',
       `*Cliente:* ${createdOrder.customer_name || draft.name}`,
       `*WhatsApp:* ${draft.phone || createdOrder.customer_phone || ''}`,
@@ -652,7 +652,7 @@ export function CheckoutPage({ settings = {} }) {
                 {createdOrder.mp_qr_code_base64 ? (
                   <img
                     src={`data:${createdOrder.qr_mime || 'image/png'};base64,${createdOrder.mp_qr_code_base64}`}
-                    alt="QR Code Pix Farmácia Colatto"
+                    alt="QR Code Pix Pharma Flora"
                     width="210"
                     height="210"
                     style={{ border: '1px solid var(--border-subtle)' }}
@@ -1126,7 +1126,7 @@ export function CheckoutPage({ settings = {} }) {
                 checked={Boolean(draft.marketing_opt_in)}
                 onChange={(e) => updateDraft({ marketing_opt_in: e.target.checked })}
               />
-              Quero receber lançamentos e cupons da Farmácia Colatto por e-mail (LGPD — você pode cancelar quando quiser).
+              Quero receber lançamentos e cupons da Pharma Flora por e-mail (LGPD — você pode cancelar quando quiser).
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
               <Button type="button" variant="primary" size="sm" onPress={() => setStep(2)}>

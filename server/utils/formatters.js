@@ -131,7 +131,7 @@ export function formatCashLine(cash) {
  * Cada trio de camisetas elegíveis (categoria camisetas) tem preço fechado de R$ 219,00 (21900 centavos).
  */
 /**
- * Protocolo Colatto: a cada 3 fórmulas diferentes na sacola, aplica 10% de
+ * Protocolo Pharma Flora: a cada 3 fórmulas diferentes na sacola, aplica 10% de
  * desconto sobre a soma das 3 fórmulas de menor valor do grupo.
  * O cálculo é sempre refeito no servidor a partir dos preços do catálogo —
  * nunca confia no total enviado pelo navegador.

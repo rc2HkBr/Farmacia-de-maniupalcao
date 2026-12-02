@@ -1,5 +1,5 @@
 /**
- * Conteúdo da Ajuda do painel admin da Farmácia Colatto: um guia por aba e um glossário.
+ * Conteúdo da Ajuda do painel admin da Pharma Flora: um guia por aba e um glossário.
  * Mantenha uma entrada por aba. O teste etapa35 falha se uma aba ficar sem guia.
  */
 
@@ -61,7 +61,7 @@ export const HELP_SECTIONS = {
     title: 'Nota Fiscal (NF-e)',
     what: 'Emissão opcional de NF-e pela Focus NFe. Fica desligada até você ativar.',
     how: [
-      'Preencha razão social (Floriano Antonio Ratkiewicz Ltda – ME), CNPJ (15.515.874/0001-59), inscrição estadual, UF (MG) e série.',
+      'Preencha razão social (Pharma Flora Unaí Ltda), CNPJ (04.612.448/0001-17), inscrição estadual, UF (MG) e série.',
       'Comece no ambiente de homologação (testes). A nota de homologação não tem valor fiscal.',
       'Marque "Ativar emissão" e salve. Na lista de pedidos pagos, clique em "Conferir" antes de emitir.',
     ],

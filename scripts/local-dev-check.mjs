@@ -13,8 +13,8 @@ const seed = createInitialLocalState();
 const secret = process.env.ADMIN_INITIAL_TOTP_SECRET || 'JBSWY3DPEHPK3PXP';
 const code = generateTotpCode(secret);
 
-console.log('=== Farmácia Colatto — Verificação de Ambiente Local ===');
+console.log('=== Pharma Flora — Verificação de Ambiente Local ===');
 console.log(`Produtos carregados: ${seed.products.length}`);
 console.log(`Bairros de Unaí-MG: ${seed.unai_neighborhoods.length}`);
-console.log(`Admin inicial: ${process.env.ADMIN_INITIAL_EMAIL || 'admin@farmaciacolatto.com.br'}`);
+console.log(`Admin inicial: ${process.env.ADMIN_INITIAL_EMAIL || 'admin@pharma-flora.test'}`);
 console.log(`Código 2FA (TOTP) atual para teste local: ${code}`);

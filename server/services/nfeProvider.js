@@ -1,6 +1,6 @@
 /**
  * Camada de integração fiscal (NF-e / NFC-e) preparada para Focus NFe / Bling / Tiny
- * usando o CNPJ da Farmácia Colatto (Floriano Antonio Ratkiewicz Ltda – ME).
+ * usando o CNPJ da Pharma Flora (Pharma Flora Unaí Ltda).
  */
 export async function issueNfeForOrder(order, items = []) {
   const provider = process.env.NFE_PROVIDER?.trim() || 'manual';

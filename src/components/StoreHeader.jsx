@@ -63,7 +63,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
 
   const announcementText =
     settings?.announcement_text ||
-    'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Rua São José, 768';
+    'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Rua Djalma Torres, 436';
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -147,8 +147,8 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                   )}
                 </svg>
               </Button>
-              <a href="/" className="brand-wordmark" aria-label="Farmácia Colatto — página inicial">
-                Farmácia <span>Colatto</span>
+              <a href="/" className="brand-wordmark" aria-label="Pharma Flora — página inicial">
+                <img className="pharma-flora-logo" src="/brand/pharma-flora-logo.png" width="249" height="70" alt="Pharma Flora" />
               </a>
             </div>
 

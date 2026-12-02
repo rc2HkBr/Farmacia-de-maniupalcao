@@ -584,7 +584,7 @@ export function buildWhatsAppTriageMessage({
   pagePath = '/',
 }) {
   const lines = [
-    'Olá *Farmácia Colatto*! Vim pelo site e gostaria de atendimento:',
+    'Olá *Pharma Flora*! Vim pelo site e gostaria de atendimento:',
     '',
     `*Assunto:* ${topicLabel}`,
     ...(customerName.trim() ? [`*Nome:* ${customerName.trim()}`] : []),

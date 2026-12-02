@@ -87,7 +87,7 @@ test('Etapa 1 — Cálculos monetários em centavos e formatação BRL', () => {
 test('Etapa 1 — Home retorna seções de Pronta Entrega Unaí, Lançamentos, Destaques e Mais Vendidos', async () => {
   resetLocalStore();
   const home = await getHomeData();
-  assert.equal(home.settings.store_name, 'Farmácia Colatto');
+  assert.equal(home.settings.store_name, 'Pharma Flora');
   assert.equal(home.categories.length, 8);
   assert.ok(home.sections.unaiReady.length > 0);
   assert.ok(home.sections.launches.length > 0);
@@ -104,7 +104,7 @@ test('Etapa 1 — Migração SQL 001 existe e usa INTEGER para valores monetári
 });
 
 test('Etapa 1 — normalizeText remove acentos corretamente', () => {
-  assert.equal(normalizeText('Unaí — Farmácia Colatto & Cápsulas'), 'unai — farmacia colatto & capsulas');
+  assert.equal(normalizeText('Unaí — Pharma Flora & Cápsulas'), 'unai — pharma flora & capsulas');
 });
 
 test('Etapa 1 — Todos os arquivos WebP referenciados no catálogo existem em public/', () => {

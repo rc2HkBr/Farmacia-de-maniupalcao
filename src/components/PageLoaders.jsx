@@ -77,13 +77,13 @@ export function ProductCardSkeleton({ count = 4 }) {
 /** Full-bleed hero + trust strip + product grid skeleton matching HomePage. */
 export function HomePageSkeleton({ statusNode }) {
   return (
-    <div aria-busy="true" aria-label="Carregando vitrine Farmácia Colatto">
+    <div aria-busy="true" aria-label="Carregando vitrine Pharma Flora">
       <section className="skel-hero-wrap">
         <div className="skel-hero-scrim" aria-hidden="true" />
         <div className="container hero-overlay-content" style={{ display: 'grid', gap: '0.9rem', maxWidth: '720px', marginInline: 0 }}>
           <div className="skel-status-pill" style={{ justifySelf: 'start', background: 'rgba(17,17,17,0.72)', borderColor: 'rgba(255,255,255,0.2)', color: '#F5E6DF' }}>
             <MatrixLoader variant="scan" />
-            <span>{statusNode || 'Carregando vitrine Farmácia Colatto…'}</span>
+            <span>{statusNode || 'Carregando vitrine Pharma Flora…'}</span>
           </div>
           <div className="skel-box" style={{ width: 'min(420px, 85%)', height: 'clamp(42px, 6vw, 68px)' }} />
           <div className="skel-box" style={{ width: 'min(340px, 70%)', height: '16px' }} />

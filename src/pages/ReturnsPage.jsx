@@ -53,7 +53,7 @@ export function ReturnsPage() {
   return (
     <section className="container" style={{ paddingBlock: '2.5rem 4rem', maxWidth: '740px' }}>
       <h1 className="display-heading" style={{ fontSize: '2.2rem' }}>
-        Troca, Devolução &amp; Ocorrências — Farmácia Colatto
+        Troca, Devolução &amp; Ocorrências — Pharma Flora
       </h1>
       <p style={{ color: 'var(--text-secondary)', margin: '0.4rem 0 0.85rem' }}>
         Conforme a legislação sanitária (<strong>ANVISA RDC 67/2007</strong>) e o{' '}

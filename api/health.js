@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 
   return sendJson(res, 200, {
     ok: true,
-    service: 'Farmácia Colatto',
+    service: 'Pharma Flora',
     mode,
     database: dbOk ? 'ok' : 'error',
     timestamp: new Date().toISOString(),

@@ -105,34 +105,34 @@ export function App() {
     if (pathname === '/' || pathname === '') {
       applySeo({ settings });
     } else if (pathname === '/catalogo') {
-      applySeo({ title: 'Catálogo de Fórmulas — Farmácia Colatto', settings });
+      applySeo({ title: 'Catálogo de Fórmulas — Pharma Flora', settings });
     } else if (pathname === '/enviar-receita') {
-      applySeo({ title: 'Enviar Receita para Orçamento — Farmácia Colatto', settings });
+      applySeo({ title: 'Enviar Receita para Orçamento — Pharma Flora', settings });
     } else if (pathname === '/receita') {
-      applySeo({ title: 'Acompanhar Receita — Farmácia Colatto', settings });
+      applySeo({ title: 'Acompanhar Receita — Pharma Flora', settings });
     } else if (pathname === '/perfil') {
-      applySeo({ title: 'Perfil & Tema do Site — Farmácia Colatto', settings });
+      applySeo({ title: 'Perfil & Tema do Site — Pharma Flora', settings });
     } else if (pathname.startsWith('/categoria/')) {
       const slug = decodeURIComponent(pathname.replace('/categoria/', '').split('/')[0]);
-      applySeo({ title: `Categoria ${slug} — Farmácia Colatto`, settings });
+      applySeo({ title: `Categoria ${slug} — Pharma Flora`, settings });
     } else if (pathname === '/checkout') {
-      applySeo({ title: 'Finalizar Compra — Farmácia Colatto', settings });
+      applySeo({ title: 'Finalizar Compra — Pharma Flora', settings });
     } else if (pathname === '/rastrear') {
-      applySeo({ title: 'Rastrear Pedido — Farmácia Colatto', settings });
+      applySeo({ title: 'Rastrear Pedido — Pharma Flora', settings });
     } else if (pathname === '/trocas') {
-      applySeo({ title: 'Solicitar Troca ou Devolução — Farmácia Colatto', settings });
+      applySeo({ title: 'Solicitar Troca ou Devolução — Pharma Flora', settings });
     } else if (
       pathname === '/privacidade' ||
       pathname === '/termos' ||
       pathname === '/politica-de-trocas'
     ) {
-      applySeo({ title: 'Informações Legais — Farmácia Colatto', settings });
+      applySeo({ title: 'Informações Legais — Pharma Flora', settings });
     }
   }, [pathname, settings]);
 
   const handleProductLoaded = (p) => {
     applySeo({
-      title: `${p.name} — Farmácia Colatto`,
+      title: `${p.name} — Pharma Flora`,
       description: p.description,
       image: p.images?.[0]?.url_card,
       product: p,

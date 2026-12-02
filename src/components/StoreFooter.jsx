@@ -1,16 +1,16 @@
 import React from 'react';
 
 export function StoreFooter({ settings = {} }) {
-  const storeName = settings.store_name || 'Farmácia Colatto';
-  const legalName = settings.legal_name || 'Floriano Antônio Ratkiewicz Ltda';
-  const cnpj = settings.cnpj || '15.515.874/0001-59';
-  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
-  const whatsappRaw = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
-  const instagram = settings.instagram || '@farmaciacolatto';
-  const hours = settings.support_hours || 'Seg a sex, 07h às 19h | Sáb, 07h às 12h';
-  const phonePrimary = settings.phone_primary || '(38) 3676-1498';
-  const phoneSecondary = settings.phone_secondary || '(38) 3676-7002';
+  const storeName = settings.store_name || 'Pharma Flora';
+  const legalName = settings.legal_name || 'Pharma Flora Unaí Ltda';
+  const cnpj = settings.cnpj || '04.612.448/0001-17';
+  const address = settings.address || 'Rua Djalma Torres, 436 — Centro, Unaí - MG, CEP 38610-036';
+  const email = settings.email || 'pharmaflora.unai@hotmail.com';
+  const whatsappRaw = String(settings.whatsapp || '5538998139401').replace(/\D+/g, '');
+  const instagram = settings.instagram || '@pharmafloraunai';
+  const hours = settings.support_hours || 'Consulte o horário pelo WhatsApp';
+  const phonePrimary = settings.phone_primary || '(38) 3676-5970';
+  const phoneSecondary = settings.phone_secondary || '(38) 3676-5970';
   const pharmacist = settings.pharmacist_name || 'Farmacêutica Responsável';
   const crf = settings.pharmacist_crf === 'CRF-MG 00000' ? '' : settings.pharmacist_crf;
   const anvisaNotice =
@@ -24,11 +24,12 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-grid footer-grid--compact">
             <div className="footer-col footer-col--brand">
               <div className="footer-brand">
-                Farmácia <span>Colatto</span>
+                <img className="pharma-flora-logo" src="/brand/pharma-flora-logo.png" width="249" height="70" alt="Pharma Flora" />
               </div>
-              <p>Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em Unaí-MG.</p>
+              <p>Farmácia de manipulação, homeopatia e drogaria em Unaí-MG.</p>
               {crf && <p style={{ marginTop: '0.5rem' }}><strong>{pharmacist}</strong> · {crf}</p>}
               <p style={{ marginTop: '0.4rem' }}><a href={`https://www.instagram.com/${instagram.replace(/^@/, '')}/`} target="_blank" rel="noopener noreferrer">{instagram}</a></p>
+              <p><a href="https://www.facebook.com/pharmaflora/?locale=pt_BR" target="_blank" rel="noopener noreferrer">Facebook</a></p>
             </div>
 
             <div className="footer-col">

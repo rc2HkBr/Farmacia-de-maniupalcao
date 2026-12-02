@@ -5,11 +5,11 @@ import { navigate } from '../router.js';
 import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.js';
 
 export function LegalPage({ pageType = 'privacidade', settings = {} }) {
-  const storeName = settings.store_name || 'Farmácia Colatto';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
-  const legalName = settings.legal_name || 'Floriano Antônio Ratkiewicz Ltda';
-  const cnpj = settings.cnpj || '15.515.874/0001-59';
-  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026';
+  const storeName = settings.store_name || 'Pharma Flora';
+  const email = settings.email || 'pharmaflora.unai@hotmail.com';
+  const legalName = settings.legal_name || 'Pharma Flora Unaí Ltda';
+  const cnpj = settings.cnpj || '04.612.448/0001-17';
+  const address = settings.address || 'Rua Djalma Torres, 436 — Centro, Unaí - MG, CEP 38610-036';
   const pharmacist = settings.pharmacist_name || 'Farmacêutica Responsável';
   const crf = settings.pharmacist_crf || 'CRF-MG 00000';
 
@@ -101,8 +101,8 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           <a href={`mailto:${email}`} style={{ textDecoration: 'underline' }}>
             {email}
           </a>
-          , telefone <a href={`tel:+55${(settings.phone_primary || '(38) 3676-1498').replace(/\D/g, '')}`}>{settings.phone_primary || '(38) 3676-1498'}</a>
-          {' '}ou <a href={`https://wa.me/${String(settings.whatsapp || '5538998269950').replace(/\D/g, '')}`}>WhatsApp</a>.
+          , telefone <a href={`tel:+55${(settings.phone_primary || '(38) 3676-5970').replace(/\D/g, '')}`}>{settings.phone_primary || '(38) 3676-5970'}</a>
+          {' '}ou <a href={`https://wa.me/${String(settings.whatsapp || '5538998139401').replace(/\D/g, '')}`}>WhatsApp</a>.
         </p>
       </section>
     );

@@ -473,7 +473,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                 Nenhum produto combinou com esses filtros
               </h2>
               <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.25rem' }}>
-                Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da Farmácia Colatto.
+                Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da Pharma Flora.
               </p>
               <Button
                 type="button"

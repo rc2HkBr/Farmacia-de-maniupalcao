@@ -57,7 +57,7 @@ test('Etapa 3 — Checkout recalcula preços no servidor (ignora valores adulter
     },
     shipping: {
       cep: '38610-000',
-      street: 'Rua São José',
+      street: 'Rua Djalma Torres',
       number: '768',
       neighborhood: 'Centro',
       method: 'unai_motoboy',

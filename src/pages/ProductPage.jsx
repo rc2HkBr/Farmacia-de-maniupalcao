@@ -109,12 +109,12 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
 
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxInstallments = Number(settings.max_installments ?? 3);
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || '5538998139401').replace(/\D+/g, '');
   const selectedVariant =
     product.variants.find((v) => Number(v.id) === Number(selectedVariantId)) ||
     product.variants[0];
   const quoteText = encodeURIComponent(
-    `Olá Farmácia Colatto! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
+    `Olá Pharma Flora! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
   );
 
   const isAvailable =
@@ -440,7 +440,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
             <div className="colatto-fact">
               <strong>Registro</strong>
-              <span>{product.regulatory_note ? 'Conferido pela farmácia' : 'Farmácia Colatto'}</span>
+              <span>{product.regulatory_note ? 'Conferido pela farmácia' : 'Pharma Flora'}</span>
             </div>
           </div>
 
@@ -577,7 +577,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 <AnimatedAccordionPanel>
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>Unaí-MG:</strong> retirada na Rua São José, 768, Centro, ou entrega por
+                      <strong>Unaí-MG:</strong> retirada na Rua Djalma Torres, 436, Centro, ou entrega por
                       motoboy após a manipulação.
                     </p>
                     <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
@@ -652,7 +652,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   </div>
                   {q.answer ? (
                     <div style={{ marginTop: '0.4rem', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Farmácia Colatto:</strong> {q.answer}
+                      <strong>Pharma Flora:</strong> {q.answer}
                     </div>
                   ) : null}
                 </Card>

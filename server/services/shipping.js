@@ -209,7 +209,7 @@ async function queryExternalCorreiosProvider({ originCep, destCep, pkg }) {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'FarmaciaColatto/1.0 (atendimento@farmaciacolatto.com.br)',
+        'User-Agent': 'PharmaFlora/1.0 (pharmaflora.unai@hotmail.com)',
       },
       body: JSON.stringify(body),
       signal: controller.signal,
@@ -354,8 +354,8 @@ export async function calculateShippingQuote({
       if (settings.local_pickup_enabled) {
         options.push({
           code: 'unai_retirada',
-          carrier: 'Farmácia Colatto Unaí',
-          label: 'Retirada na Farmácia Colatto (Grátis)',
+          carrier: 'Pharma Flora Unaí',
+          label: 'Retirada na Pharma Flora (Grátis)',
           description: `${settings.local_pickup_address} • ${settings.local_pickup_hours}`,
           price_cents: 0,
           original_price_cents: 0,

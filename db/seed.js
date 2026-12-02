@@ -14,9 +14,9 @@ for (const envFile of ['.env', '.env.local']) {
 }
 
 async function runSeed() {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.PHARMA_FLORA_DATABASE_URL;
   if (!databaseUrl) {
-    console.error('Erro: defina DATABASE_URL no ambiente ou .env para executar db:seed.');
+    console.error('Erro: defina PHARMA_FLORA_DATABASE_URL no ambiente ou .env para executar db:seed.');
     process.exit(1);
   }
 
@@ -31,8 +31,13 @@ async function runSeed() {
   };
   const data = createInitialLocalState();
   const s = data.store_settings;
+  const [existingStore] = await sql('SELECT cnpj FROM store_settings WHERE id = 1');
+  if (existingStore?.cnpj && existingStore.cnpj.replace(/\D/g, '') !== s.cnpj.replace(/\D/g, '')) {
+    await pool.end();
+    throw new Error('O banco já pertence a outra farmácia.');
+  }
 
-  console.log('Populando configurações da Farmácia Colatto...');
+  console.log('Populando configurações da Pharma Flora...');
   await sql(
     `INSERT INTO store_settings (
       id, store_name, legal_name, cnpj, city, state, origin_cep, unai_cep_start, unai_cep_end,
@@ -220,7 +225,7 @@ async function runSeed() {
   await sql(`SELECT setval(pg_get_serial_sequence('categories', 'id'), COALESCE((SELECT MAX(id) FROM categories), 1))`);
   await sql(`SELECT setval(pg_get_serial_sequence('suppliers', 'id'), COALESCE((SELECT MAX(id) FROM suppliers), 1))`);
   await pool.end();
-  console.log(`Seed da Farmácia Colatto concluído com ${data.products.length} fórmulas/produtos, ${(data.raw_materials || []).length} insumos e ${data.unai_neighborhoods.length} bairros de Unaí-MG.`);
+  console.log(`Seed da Pharma Flora concluído com ${data.products.length} fórmulas/produtos, ${(data.raw_materials || []).length} insumos e ${data.unai_neighborhoods.length} bairros de Unaí-MG.`);
 }
 
 runSeed().catch((err) => {

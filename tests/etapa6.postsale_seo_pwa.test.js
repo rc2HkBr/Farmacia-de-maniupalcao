@@ -90,13 +90,13 @@ test('Etapa 6 — Solicitação LGPD de revogação desativa marketing_opt_in im
 
 test('Etapa 6 — Sitemap XML, PWA manifest, sw.js e offline.html existem e são válidos', async () => {
   resetLocalStore();
-  const xml = await generateSitemapXml('https://farmaciacolatto.com.br');
-  assert.match(xml, /https:\/\/farmaciacolatto\.com\.br\/produto\/metabolismo-ativo/);
-  assert.match(xml, /https:\/\/farmaciacolatto\.com\.br\/enviar-receita/);
+  const xml = await generateSitemapXml('https://www.pharmafloraunai.com.br');
+  assert.match(xml, /https:\/\/www\.pharmafloraunai\.com\.br\/produto\/metabolismo-ativo/);
+  assert.match(xml, /https:\/\/www\.pharmafloraunai\.com\.br\/enviar-receita/);
 
   const manifest = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'public/manifest.webmanifest'), 'utf8'));
-  assert.equal(manifest.name, 'Farmácia Colatto');
-  assert.equal(manifest.short_name, 'Colatto');
+  assert.equal(manifest.name, 'Pharma Flora');
+  assert.equal(manifest.short_name, 'Pharma Flora');
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/sw.js')));
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/offline.html')));
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/robots.txt')));

@@ -194,7 +194,7 @@ export async function authenticateAdminRequest(req) {
     return {
       id: owner?.id ?? null,
       name: owner?.name || 'Acesso aberto',
-      email: owner?.email || 'open-access@farmaciacolatto.local',
+      email: owner?.email || 'open-access@pharma-flora.test',
       role: owner?.role || 'owner',
       totp_enabled: Boolean(owner?.totp_enabled),
       sessionId: null,
@@ -276,7 +276,7 @@ export async function revokeAllAdminSessions(adminUserId) {
 export async function setupAdminTotp(adminUserId) {
   const secret = generateBase32Secret(20);
   const encrypted = encryptSensitive(secret);
-  let email = 'admin@farmaciacolatto.com.br';
+  let email = 'admin@pharma-flora.test';
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
@@ -293,7 +293,7 @@ export async function setupAdminTotp(adminUserId) {
     email = rows[0].email;
   }
 
-  const otpauthUrl = `otpauth://totp/${encodeURIComponent(`FarmaciaColatto:${email}`)}?secret=${secret}&issuer=${encodeURIComponent('Farmacia Colatto')}`;
+  const otpauthUrl = `otpauth://totp/${encodeURIComponent(`FarmaciaPharma Flora:${email}`)}?secret=${secret}&issuer=${encodeURIComponent('Farmacia Pharma Flora')}`;
   return { secret, otpauthUrl };
 }
 

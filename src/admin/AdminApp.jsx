@@ -117,8 +117,8 @@ function openWeighingSheetPrint(order) {
     @media print { button { display: none; } }
   </style></head><body>
     <div class="qr">CONF: ${escHtml(order.order_number)}<br>${order.prescription_protocol ? `RX: ${escHtml(order.prescription_protocol)}` : 'PADRONIZADO'}</div>
-    <h1>Farmácia Colatto — Ordem de Manipulação / Ficha de Pesagem</h1>
-    <div class="meta">Floriano Antonio Ratkiewicz Ltda – ME · CNPJ 15.515.874/0001-59 · Rua São José, 768 — Centro, Unaí-MG</div>
+    <h1>Pharma Flora — Ordem de Manipulação / Ficha de Pesagem</h1>
+    <div class="meta">Pharma Flora Unaí Ltda · CNPJ 04.612.448/0001-17 · Rua Djalma Torres, 436 — Centro, Unaí-MG</div>
     <p style="font-size:13px;"><strong>Pedido:</strong> ${escHtml(order.order_number)} &nbsp;|&nbsp; <strong>Paciente/Cliente:</strong> ${escHtml(order.customer_name)} &nbsp;|&nbsp; <strong>Telefone:</strong> ${escHtml(order.customer_phone)}</p>
     <p style="font-size:12px;"><strong>Entrega:</strong> ${escHtml(order.shipping_carrier)} — ${escHtml(order.shipping_street)}, ${escHtml(order.shipping_number)} (${escHtml(order.shipping_neighborhood)}, ${escHtml(order.shipping_city)}/${escHtml(order.shipping_state)})</p>
     <table>
@@ -149,11 +149,11 @@ function openMotoboyManifestPrint(manifest = []) {
     )
     .join('');
   win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
-    <title>Romaneio Motoboy Unaí — Farmácia Colatto</title>
+    <title>Romaneio Motoboy Unaí — Pharma Flora</title>
     <style>body{font-family:system-ui,sans-serif;padding:24px;font-size:12px;} table{width:100%;border-collapse:collapse;margin-top:12px;} th,td{border:1px solid #bbb;padding:7px;text-align:left;} th{background:#f2f2f2;} @media print{button{display:none;}}</style>
     </head><body>
-    <h1 style="font-size:18px;margin:0 0 4px;">Romaneio Motoboy Unaí-MG — Farmácia Colatto</h1>
-    <div>Saída Rua São José, 768 — Centro · Gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <h1 style="font-size:18px;margin:0 0 4px;">Romaneio Motoboy Unaí-MG — Pharma Flora</h1>
+    <div>Saída Rua Djalma Torres, 436 — Centro · Gerado em ${new Date().toLocaleString('pt-BR')}</div>
     <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Bairro / Endereço</th><th>Cobrança</th><th>Itens</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     <p style="margin-top:14px;"><button onclick="window.print()">Imprimir Romaneio</button></p>
     </body></html>`);
@@ -275,7 +275,7 @@ export function AdminApp() {
         <Card className="admin-login-card rounded-xl shadow-md border border-[var(--border)] bg-[var(--surface)]">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.5rem' }}>
             <div className="brand-wordmark">
-              Farmácia <span>Colatto</span>
+              <img className="pharma-flora-logo" src="/brand/pharma-flora-logo.png" width="249" height="70" alt="Pharma Flora" />
             </div>
             <ThemeToggleButton id="theme-toggle-admin-login" variant="header" />
           </div>
@@ -283,7 +283,7 @@ export function AdminApp() {
             Painel Administrativo
           </h1>
           <p style={{ margin: '0 0 1.25rem', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-            Acesso administrativo Farmácia Colatto.
+            Acesso administrativo Pharma Flora.
           </p>
 
           {loginError ? (
@@ -626,7 +626,7 @@ export function AdminApp() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="brand-wordmark" style={{ color: '#FFFFFF', marginBottom: '0.25rem' }}>
-          Farmácia <span>Colatto</span>
+          <img className="pharma-flora-logo" src="/brand/pharma-flora-logo.png" width="249" height="70" alt="Pharma Flora" />
         </div>
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
@@ -748,7 +748,7 @@ export function AdminApp() {
         {currentTab === 'dashboard' && tabData ? (
           <>
             <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral Farmácia Colatto
+              Visão Geral Pharma Flora
             </h1>
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
@@ -1455,7 +1455,7 @@ export function AdminApp() {
                     <input
                       name="phone_primary"
                       className="admin-input"
-                      defaultValue={tabData.settings.phone_primary || '(38) 3676-1498'}
+                      defaultValue={tabData.settings.phone_primary || '(38) 3676-5970'}
                     />
                   </div>
                   <div>
@@ -1463,7 +1463,7 @@ export function AdminApp() {
                     <input
                       name="phone_secondary"
                       className="admin-input"
-                      defaultValue={tabData.settings.phone_secondary || '(38) 3676-7002'}
+                      defaultValue={tabData.settings.phone_secondary || '(38) 3676-5970'}
                     />
                   </div>
                   <div>
@@ -1471,7 +1471,7 @@ export function AdminApp() {
                     <input
                       name="support_hours"
                       className="admin-input"
-                      defaultValue={tabData.settings.support_hours || 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h'}
+                      defaultValue={tabData.settings.support_hours || 'Consulte o horário pelo WhatsApp'}
                     />
                   </div>
                   <div>
@@ -1498,7 +1498,7 @@ export function AdminApp() {
                     name="local_pickup_enabled"
                     defaultChecked={Boolean(tabData.settings.local_pickup_enabled)}
                   />
-                  Retirada Local na Farmácia Colatto (Rua São José, 768 — Centro, Unaí-MG)
+                  Retirada Local na Pharma Flora (Rua Djalma Torres, 436 — Centro, Unaí-MG)
                 </label>
                 <Button type="submit" variant="primary" className="justify-self-start rounded-sm font-semibold">
                   Salvar Configurações

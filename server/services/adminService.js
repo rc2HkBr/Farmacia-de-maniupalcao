@@ -273,7 +273,7 @@ export function buildSupplierPoText(order, items = []) {
   const dropItems = items.filter((i) => i.stock_mode === 'dropshipping');
   const targetItems = dropItems.length ? dropItems : items;
   const lines = [
-    `=== ORDEM DE MANIPULAÇÃO / SEPARAÇÃO Farmácia Colatto — ${order.order_number} ===`,
+    `=== ORDEM DE MANIPULAÇÃO / SEPARAÇÃO Pharma Flora — ${order.order_number} ===`,
     `Paciente / Cliente: ${order.customer_name}`,
     order.prescription_protocol ? `Protocolo de Receita: ${order.prescription_protocol}` : '',
     `Endereço: ${order.shipping_street}, ${order.shipping_number}${order.shipping_complement ? `, ${order.shipping_complement}` : ''}`,

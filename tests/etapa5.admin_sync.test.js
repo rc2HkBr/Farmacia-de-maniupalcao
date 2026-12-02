@@ -37,8 +37,8 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   await assert.rejects(
     () =>
       loginAdmin({
-        email: 'admin@farmaciacolatto.com.br',
-        password: 'Colatto#2026!',
+        email: 'admin@pharma-flora.test',
+        password: 'FloraDemo#2026!',
         totpCode: '999999',
         req: { headers: {} },
       }),
@@ -46,8 +46,8 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   );
 
   const logged = await loginAdmin({
-    email: 'admin@farmaciacolatto.com.br',
-    password: 'Colatto#2026!',
+    email: 'admin@pharma-flora.test',
+    password: 'FloraDemo#2026!',
     totpCode: validTotp,
     req: { headers: {} },
   });
@@ -56,7 +56,7 @@ test('Etapa 5 — Login Admin exige 2FA válido e revogação encerra todas as s
   const authed = await authenticateAdminRequest({
     headers: { authorization: `Bearer ${logged.sessionToken}` },
   });
-  assert.equal(authed.email, 'admin@farmaciacolatto.com.br');
+  assert.equal(authed.email, 'admin@pharma-flora.test');
 
   await revokeAllAdminSessions(logged.admin.id);
   const afterRevoke = await authenticateAdminRequest({
@@ -87,7 +87,7 @@ test('Etapa 5 — Prévia CSV detecta erros por linha e sync marca ausentes como
     rawText: goodCsv,
     supplierId: 1,
     markMissingOutOfStock: true,
-    adminEmail: 'admin@farmaciacolatto.com.br',
+    adminEmail: 'admin@pharma-flora.test',
   });
 
   assert.equal(log.updated_rows, 1);
@@ -120,14 +120,14 @@ test('Etapa 5 — Dashboard Unaí vs Brasil, Romaneio Motoboy, Ordem de Manipula
 
   const list = await listAdminOrders({});
   assert.equal(list.motoboy_manifest.length, 1);
-  assert.match(list.orders[0].supplier_po_text, /ORDEM DE MANIPULAÇÃO.*Farmácia Colatto/i);
+  assert.match(list.orders[0].supplier_po_text, /ORDEM DE MANIPULAÇÃO.*Pharma Flora/i);
 
   const updated = await updateAdminOrder({
     orderId: list.orders[0].id,
     orderStatus: 'postado',
     trackingCode: 'AA123456789BR',
     nfeNumber: '000123',
-    admin: { id: 1, email: 'admin@farmaciacolatto.com.br', ip: '127.0.0.1' },
+    admin: { id: 1, email: 'admin@pharma-flora.test', ip: '127.0.0.1' },
   });
   assert.equal(updated.tracking_code, 'AA123456789BR');
   assert.ok(store.audit_logs.some((a) => a.action === 'update_order'));

@@ -108,7 +108,7 @@ export async function applySupplierCsvImport({
   supplierId = 2,
   syncType = 'csv',
   markMissingOutOfStock = false,
-  adminEmail = 'admin@farmaciacolatto.com.br',
+  adminEmail = 'admin@pharma-flora.test',
 }) {
   const parsed = parseSpreadsheetRows(rawText);
   if (parsed.errors.length > 0) {

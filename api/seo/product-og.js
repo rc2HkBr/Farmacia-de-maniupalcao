@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   if (!product) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end('<!doctype html><html lang="pt-BR"><head><title>Fórmula não encontrada — Farmácia Colatto</title></head><body><h1>Produto não encontrado</h1></body></html>');
+    res.end('<!doctype html><html lang="pt-BR"><head><title>Fórmula não encontrada — Pharma Flora</title></head><body><h1>Produto não encontrado</h1></body></html>');
     return;
   }
 
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     name: product.name,
     image: imageUrl,
     description: product.description,
-    brand: { '@type': 'Brand', name: 'Farmácia Colatto' },
+    brand: { '@type': 'Brand', name: 'Pharma Flora' },
     offers: {
       '@type': 'Offer',
       url: canonical,
@@ -49,12 +49,12 @@ export default async function handler(req, res) {
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>${esc(product.name)} — Farmácia Colatto Unaí-MG</title>
+  <title>${esc(product.name)} — Pharma Flora Unaí-MG</title>
   <meta name="description" content="${esc(product.description)}" />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:type" content="product" />
-  <meta property="og:site_name" content="Farmácia Colatto" />
-  <meta property="og:title" content="${esc(product.name)} | Farmácia Colatto" />
+  <meta property="og:site_name" content="Pharma Flora" />
+  <meta property="og:title" content="${esc(product.name)} | Pharma Flora" />
   <meta property="og:description" content="${esc(product.description)}" />
   <meta property="og:image" content="${esc(imageUrl)}" />
   <meta property="og:url" content="${esc(canonical)}" />
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
 <body>
   <h1>${esc(product.name)}</h1>
   <p>${esc(product.description)}</p>
-  <a href="${esc(canonical)}">Ver na Farmácia Colatto</a>
+  <a href="${esc(canonical)}">Ver na Pharma Flora</a>
 </body>
 </html>`);
 }

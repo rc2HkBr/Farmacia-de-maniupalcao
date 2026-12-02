@@ -1144,3 +1144,12 @@
   .skel-box::after { animation: none !important; }
   .page-reveal { animation: none !important; opacity: 1 !important; filter: none !important; }
 }
+
+.pharma-flora-logo {
+  display: block;
+  width: clamp(110px, 13vw, 150px);
+  height: auto;
+  max-width: 100%;
+  padding: 0.2rem;
+  background: #fff;
+}

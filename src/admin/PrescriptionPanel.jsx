@@ -190,7 +190,7 @@ export function PrescriptionPanel() {
   const whatsappDigits = String(prescription?.customer_phone || '').replace(/\D+/g, '');
   const whatsappText = encodeURIComponent(
     [
-      `Olá ${prescription?.customer_name || ''}! Seu orçamento da Farmácia Colatto está pronto.`,
+      `Olá ${prescription?.customer_name || ''}! Seu orçamento da Pharma Flora está pronto.`,
       `Protocolo: ${prescription?.protocol || ''}`,
       `Total: ${formatBRL(quoteTotalCents)} · Prazo de manipulação: ${form.manipulation_days || 1} dia(s) útil(eis).`,
       fullPaymentLink ? `Link para aprovar e pagar (Pix/Cartão): ${fullPaymentLink}` : '',
@@ -562,7 +562,7 @@ export function PrescriptionPanel() {
                       rows={2}
                       value={form.quote_notes}
                       onChange={(e) => setForm((prev) => ({ ...prev, quote_notes: e.target.value }))}
-                      placeholder="Ex.: prazo de manipulação, posologia orientada, retirada na Rua São José 768."
+                      placeholder="Ex.: prazo de manipulação, posologia orientada, retirada na Rua Djalma Torres, 436."
                     />
                   </div>
                   <div className="rx-field rx-span-2">

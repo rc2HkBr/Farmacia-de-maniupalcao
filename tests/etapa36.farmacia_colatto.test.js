@@ -20,18 +20,18 @@ import { createReturnRequest, trackPublicOrder } from '../server/services/postSa
 
 process.env.DISABLE_EXTERNAL_VIACEP = 'true';
 
-const ADMIN = { id: 1, email: 'admin@farmaciacolatto.com.br', ip: '127.0.0.1' };
+const ADMIN = { id: 1, email: 'admin@pharma-flora.test', ip: '127.0.0.1' };
 const SAMPLE_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-test('Etapa 36 (Colatto) — Receita controlada gera protocolo RX, criptografa CPF e registra auditoria ao visualizar/orçar', async () => {
+test('Etapa 36 (Pharma Flora) — Receita controlada gera protocolo RX, criptografa CPF e registra auditoria ao visualizar/orçar', async () => {
   const store = resetLocalStore();
 
   const created = await createPrescription({
     isControlled: true,
     customer: {
       name: 'Maria Clara Oliveira',
-      phone: '(38) 99826-9950',
+      phone: '(38) 99813-9401',
       email: 'maria.rx@example.com',
       cpf: '52998224725',
       cep: '38610-000',
@@ -67,7 +67,7 @@ test('Etapa 36 (Colatto) — Receita controlada gera protocolo RX, criptografa C
         unit_price_cents: 0,
       },
     ],
-    quoteNotes: 'Trazer receita física original na retirada (Rua São José, 768).',
+    quoteNotes: 'Trazer receita física original na retirada (Rua Djalma Torres, 436).',
     admin: ADMIN,
   });
 
@@ -76,13 +76,13 @@ test('Etapa 36 (Colatto) — Receita controlada gera protocolo RX, criptografa C
   assert.match(quoted.prescription.payment_url, /^\/checkout\?receita=RX-[A-F0-9]{8}&token=[a-f0-9]{16}$/);
   assert.ok(store.audit_logs.some((a) => a.action === 'update_prescription' && a.entity_id === created.protocol));
 
-  const tracked = await trackPrescription({ protocol: created.protocol, contact: '38998269950' });
+  const tracked = await trackPrescription({ protocol: created.protocol, contact: '38998139401' });
   assert.equal(tracked.quoted_total_cents, 6000);
   assert.equal(tracked.quote_items.length, 1);
   assert.match(tracked.payment_url, /^\/checkout\?receita=/);
 });
 
-test('Etapa 36 (Colatto) — Pagamento de orçamento via checkout vincula pedido e move receita para manipulação', async () => {
+test('Etapa 36 (Pharma Flora) — Pagamento de orçamento via checkout vincula pedido e move receita para manipulação', async () => {
   const store = resetLocalStore();
   store.store_settings.pix_discount_bps = 500;
 
@@ -123,7 +123,7 @@ test('Etapa 36 (Colatto) — Pagamento de orçamento via checkout vincula pedido
     },
     shipping: {
       cep: '38610-000',
-      street: 'Rua São José',
+      street: 'Rua Djalma Torres',
       number: '768',
       neighborhood: 'Centro',
       method: 'unai_retirada',
@@ -151,7 +151,7 @@ test('Etapa 36 (Colatto) — Pagamento de orçamento via checkout vincula pedido
   assert.equal(trackedOrder.timeline[4].current, true);
 });
 
-test('Etapa 36 (Colatto) — Insumos, alertas no dashboard, RT/CRF e ocorrências ANVISA', async () => {
+test('Etapa 36 (Pharma Flora) — Insumos, alertas no dashboard, RT/CRF e ocorrências ANVISA', async () => {
   const store = resetLocalStore();
 
   await saveRawMaterial(
@@ -181,13 +181,13 @@ test('Etapa 36 (Colatto) — Insumos, alertas no dashboard, RT/CRF e ocorrência
     {
       action: 'update_store',
       settings: {
-        pharmacist_name: 'Dra. Helena Colatto',
+        pharmacist_name: 'Dra. Helena Pharma Flora',
         pharmacist_crf: 'CRF-MG 12345',
       },
     },
     ADMIN
   );
-  assert.equal(updatedSettings.settings.pharmacist_name, 'Dra. Helena Colatto');
+  assert.equal(updatedSettings.settings.pharmacist_name, 'Dra. Helena Pharma Flora');
   assert.equal(updatedSettings.settings.pharmacist_crf, 'CRF-MG 12345');
 
   const order = await createOrderAndPayment({

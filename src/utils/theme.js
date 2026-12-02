@@ -2,7 +2,7 @@ const THEME_STORAGE_KEY = 'colatto_theme';
 const PALETTE_STORAGE_KEY = 'colatto_palette';
 
 export const THEME_PALETTES = [
-  { id: 'botanico', name: 'Verde Botânico', swatch: '#2F5D46', description: 'Assinatura Farmácia Colatto' },
+  { id: 'botanico', name: 'Verde Botânico', swatch: '#2F5D46', description: 'Assinatura Pharma Flora' },
   { id: 'terracota', name: 'Terracota Clínico', swatch: '#A9563B', description: 'Acolhimento e calor editorial' },
   { id: 'areia', name: 'Areia Âmbar', swatch: '#80613F', description: 'Neutro quente atemporal' },
   { id: 'grafite', name: 'Grafite Laboratório', swatch: '#2C3B31', description: 'Monocromático contemporâneo' },

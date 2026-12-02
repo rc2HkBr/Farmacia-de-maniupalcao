@@ -1,7 +1,7 @@
 import { createAdminRecordSeed } from '../services/adminAuth.js';
 
 /**
- * Dados iniciais da Farmácia Colatto (Unaí - MG).
+ * Dados iniciais da Pharma Flora (Unaí - MG).
  * Usados pelo seed oficial do Postgres e pelo modo demonstração local.
  *
  * Regra editorial: preços, custos e estoque são valores de demonstração.
@@ -37,23 +37,23 @@ function variant(id, sku, packaging, size, price, cost, stock, extra = {}) {
 export function createInitialLocalState() {
   const store_settings = {
     id: 1,
-    store_name: 'Farmácia Colatto',
-    legal_name: 'Floriano Antônio Ratkiewicz Ltda',
-    cnpj: '15.515.874/0001-59',
+    store_name: 'Pharma Flora',
+    legal_name: 'Pharma Flora Unaí Ltda',
+    cnpj: '04.612.448/0001-17',
     city: 'Unaí',
     state: 'MG',
-    origin_cep: '38610026',
+    origin_cep: '38610036',
     unai_cep_start: '38610000',
     unai_cep_end: '38629999',
-    whatsapp: process.env.STORE_WHATSAPP || '5538998269950',
-    phone_primary: '(38) 3676-1498',
-    phone_secondary: '(38) 3676-7002',
-    instagram: '@farmaciacolatto',
-    email: 'atendimento@farmaciacolatto.com.br',
-    address: 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026',
-    support_hours: 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h | Domingo: fechado',
+    whatsapp: process.env.STORE_WHATSAPP || '5538998139401',
+    phone_primary: '(38) 3676-5970',
+    phone_secondary: '(38) 3676-5970',
+    instagram: '@pharmafloraunai',
+    email: 'pharmaflora.unai@hotmail.com',
+    address: 'Rua Djalma Torres, 436 — Centro, Unaí - MG, CEP 38610-036',
+    support_hours: 'Consulte o horário pelo WhatsApp',
     announcement_text:
-      'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Retirada na Rua São José, 768',
+      'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Retirada na Rua Djalma Torres, 436',
     pix_discount_bps: 0,
     max_installments: 3,
     no_interest_installments: 3,
@@ -63,8 +63,8 @@ export function createInitialLocalState() {
     free_shipping_mg_df_cents: 25000,
     free_shipping_national_cents: 35000,
     local_pickup_enabled: true,
-    local_pickup_address: 'Farmácia Colatto — Rua São José, 768, Centro, Unaí/MG',
-    local_pickup_hours: 'Segunda a sexta 07h–19h | Sábado 07h–12h',
+    local_pickup_address: 'Pharma Flora — Rua Djalma Torres, 436, Centro, Unaí/MG',
+    local_pickup_hours: 'Confirme o horário de retirada com a farmácia',
     pharmacist_name: 'Farmacêutica Responsável',
     pharmacist_crf: 'CRF-MG 00000',
     anvisa_notice:
@@ -87,13 +87,13 @@ export function createInitialLocalState() {
   const suppliers = [
     {
       id: 1,
-      name: 'Insumos & Ativos Colatto',
+      name: 'Insumos & Ativos Pharma Flora',
       code: 'COL-ATIVOS',
-      origin_cep: '38610026',
+      origin_cep: '38610036',
       lead_time_min_days: 0,
       lead_time_max_days: 1,
-      contact_email: 'farmacia@farmaciacolatto.com.br',
-      contact_whatsapp: '5538998269950',
+      contact_email: 'pharmaflora.unai@hotmail.com',
+      contact_whatsapp: '5538998139401',
       api_provider: 'internal_stock',
       last_sync_at: '2026-11-30T12:00:00Z',
       active: true,
@@ -761,52 +761,12 @@ export function createInitialLocalState() {
       url_thumb: art.thumb,
       url_card: art.card,
       url_full: art.full,
-      alt_text: `${p.name} — Farmácia Colatto`,
+      alt_text: `${p.name} — Pharma Flora`,
       sort_order: 1,
     });
   }
 
-  const product_reviews = [
-    {
-      id: 1,
-      product_id: 1,
-      order_id: 1,
-      customer_name: 'Marina A. — Unaí/MG',
-      rating: 5,
-      title: 'Atendimento farmacêutico impecável',
-      comment:
-        'Enviei a receita pelo site e recebi o orçamento no mesmo dia. A fórmula veio com rótulo completo, lote e validade. Retirei na Rua São José sem fila.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-20T14:20:00Z',
-    },
-    {
-      id: 2,
-      product_id: 3,
-      order_id: 2,
-      customer_name: 'Camila R. — Paracatu/MG',
-      rating: 5,
-      title: 'Sérum leve e sem ardência',
-      comment:
-        'Minha pele é sensível e o sérum não irritou. Chegou bem embalado pelos Correios e o prazo de manipulação foi o informado no site.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-22T10:15:00Z',
-    },
-    {
-      id: 3,
-      product_id: 11,
-      order_id: 3,
-      customer_name: 'Paulo H. — Brasília/DF',
-      rating: 4,
-      title: 'Ajudou na rotina de sono',
-      comment:
-        'A dosagem baixa de melatonina foi o diferencial. Senti melhora no sono e o atendimento tirou todas as dúvidas antes da compra.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-24T09:40:00Z',
-    },
-  ];
+
 
   const product_questions = [
     {
@@ -853,7 +813,7 @@ export function createInitialLocalState() {
     },
     {
       id: 2,
-      code: 'PRIMEIRACOLATTO',
+      code: 'PRIMEIRAFLORA',
       discount_type: 'percent',
       discount_value: 1000,
       min_order_cents: 12000,
@@ -961,8 +921,8 @@ export function createInitialLocalState() {
       id: 1,
       ...createAdminRecordSeed({
         name: 'Farmacêutica Responsável',
-        email: process.env.ADMIN_INITIAL_EMAIL || 'admin@farmaciacolatto.com.br',
-        password: process.env.ADMIN_INITIAL_PASSWORD || 'Colatto#2026!',
+        email: process.env.ADMIN_INITIAL_EMAIL || 'admin@pharma-flora.test',
+        password: process.env.ADMIN_INITIAL_PASSWORD || 'FloraDemo#2026!',
         totpSecret: process.env.ADMIN_INITIAL_TOTP_SECRET || 'JBSWY3DPEHPK3PXP',
         totpEnabled: true,
       }),
@@ -991,7 +951,7 @@ export function createInitialLocalState() {
     banners,
     products,
     product_images,
-    product_reviews,
+    product_reviews: [],
     product_questions,
     stock_notifications: [],
     coupons,

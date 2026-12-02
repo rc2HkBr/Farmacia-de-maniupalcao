@@ -1,9 +1,9 @@
 {
-  "name": "farmacia-colatto",
+  "name": "pharma-flora",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Farmácia Colatto — loja online e gestão de farmácia de manipulação em Unaí-MG",
+  "description": "Pharma Flora — loja online e gestão de farmácia de manipulação em Unaí-MG",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

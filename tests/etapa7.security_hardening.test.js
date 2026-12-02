@@ -74,7 +74,7 @@ test('Etapa 7 — Front-end (src/) não contém segredos de servidor nem tokens 
   const files = walk(srcDir);
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8');
-    assert.doesNotMatch(content, /MERCADOPAGO_ACCESS_TOKEN|MERCADOPAGO_WEBHOOK_SECRET|DATA_ENCRYPTION_KEY|RESEND_API_KEY|CRON_SECRET|DATABASE_URL/);
+    assert.doesNotMatch(content, /MERCADOPAGO_ACCESS_TOKEN|MERCADOPAGO_WEBHOOK_SECRET|DATA_ENCRYPTION_KEY|RESEND_API_KEY|CRON_SECRET|PHARMA_FLORA_DATABASE_URL/);
   }
 });
 
@@ -84,7 +84,7 @@ test('Etapa 7 — Handlers HTTP reais: health, home, bloqueio 401 no admin e log
   const resHealth = createMockRes();
   await healthHandler({ method: 'GET', headers: {} }, resHealth);
   assert.equal(resHealth.statusCode, 200);
-  assert.equal(resHealth.json.service, 'Farmácia Colatto');
+  assert.equal(resHealth.json.service, 'Pharma Flora');
 
   const resHome = createMockRes();
   await homeHandler({ method: 'GET', headers: {} }, resHome);
@@ -104,8 +104,8 @@ test('Etapa 7 — Handlers HTTP reais: health, home, bloqueio 401 no admin e log
       method: 'POST',
       headers: {},
       body: {
-        email: 'admin@farmaciacolatto.com.br',
-        password: 'Colatto#2026!',
+        email: 'admin@pharma-flora.test',
+        password: 'FloraDemo#2026!',
         totp_code: totp,
       },
     },
@@ -127,7 +127,7 @@ test('Etapa 7 — Handlers HTTP reais: health, home, bloqueio 401 no admin e log
 test('Etapa 7 — .env.example e README.md existem com documentação completa', () => {
   const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
   for (const key of [
-    'DATABASE_URL',
+    'PHARMA_FLORA_DATABASE_URL',
     'DATA_ENCRYPTION_KEY',
     'MERCADOPAGO_ACCESS_TOKEN',
     'MERCADOPAGO_WEBHOOK_SECRET',

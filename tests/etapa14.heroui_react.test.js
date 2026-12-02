@@ -18,7 +18,7 @@ test('HeroUI v3 — dependências @heroui/react, @heroui/styles, React 19 e Tail
   assert.match(viteCfg, /@tailwindcss\/vite/);
 });
 
-test('HeroUI v3 — heroui.css importa tailwindcss + @heroui/styles e aplica paleta Farmácia Colatto', () => {
+test('HeroUI v3 — heroui.css importa tailwindcss + @heroui/styles e aplica paleta Pharma Flora', () => {
   const herouiCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/heroui.css'), 'utf8');
   assert.match(herouiCss, /@import\s+"tailwindcss";/);
   assert.match(herouiCss, /@import\s+"@heroui\/styles";/);

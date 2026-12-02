@@ -30,15 +30,12 @@ test('Avatar group hover — base.css preserva .t-avatar verbatim e prefers-redu
   }
 });
 
-test('Avatar group hover — swatches e comunidade expõem .t-avatar-group e .t-avatar', () => {
+test('Avatar group hover — swatches expõem .t-avatar-group e .t-avatar', () => {
   const cardJs = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ProductCard.jsx'), 'utf8');
-  const homeJs = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/HomePage.jsx'), 'utf8');
   const formatJs = fs.readFileSync(path.resolve(process.cwd(), 'src/utils/format.js'), 'utf8');
 
   assert.match(cardJs, /product-card-swatches t-avatar-group/);
   assert.match(cardJs, /swatch-dot-btn t-avatar/);
-  assert.match(homeJs, /community-avatar-stack t-avatar-group/);
-  assert.match(homeJs, /community-avatar t-avatar/);
 
   const tfIdx = formatJs.indexOf('el.style.transitionTimingFunction = tf');
   const shiftIdx = formatJs.indexOf("el.style.setProperty('--shift'");

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'colatto-static-v1';
+const CACHE_NAME = 'pharma-flora-static-v1';
 const STATIC_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',

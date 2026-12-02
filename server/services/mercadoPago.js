@@ -51,7 +51,7 @@ export async function createMercadoPagoPayment({
   if (!token) {
     const fakeId = `mp_sandbox_${crypto.randomBytes(6).toString('hex')}`;
     if (paymentMethod === 'pix') {
-      const qrText = `00020126580014BR.GOV.BCB.PIX0136colatto-unai-sandbox-${order.order_number}5204000053039865406${amount.toFixed(2)}5802BR5916FARMACIA COLATTO6004UNAI62070503***6304ABCD`;
+      const qrText = `00020126580014BR.GOV.BCB.PIX0136pharma-flora-unai-sandbox-${order.order_number}5204000053039865406${amount.toFixed(2)}5802BR5916FARMACIA PHARMA FLORA6004UNAI62070503***6304ABCD`;
       return {
         mp_payment_id: fakeId,
         mp_status: 'pending',
@@ -101,7 +101,7 @@ export async function createMercadoPagoPayment({
 
   const payload = {
     transaction_amount: amount,
-    description: `Pedido ${order.order_number} — Farmácia Colatto Unaí-MG`,
+    description: `Pedido ${order.order_number} — Pharma Flora Unaí-MG`,
     external_reference: order.order_number,
     notification_url: `${getWebhookBaseUrl()}/api/webhooks/mercadopago`,
     payer: {

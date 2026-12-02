@@ -7,7 +7,7 @@ const SUPPORT_TOPICS = [
   { id: 'receita', label: 'Enviar receita', hint: 'Foto ou PDF para orçamento', href: '/enviar-receita' },
   { id: 'orcamento', label: 'Acompanhar orçamento', hint: 'Status do protocolo RX', href: '/receita' },
   { id: 'farmaceutico', label: 'Dúvida com farmacêutico', hint: 'Posologia, ativos ou alergias' },
-  { id: 'entrega_unai', label: 'Entrega em Unaí', hint: 'Motoboy ou retirada na Rua São José, 768' },
+  { id: 'entrega_unai', label: 'Entrega em Unaí', hint: 'Motoboy ou retirada na Rua Djalma Torres, 436' },
   { id: 'correios', label: 'Envio para todo o Brasil', hint: 'Prazos de manipulação + Correios' },
   { id: 'troca', label: 'Troca ou avaria', hint: 'Lacre violado, transporte ou fórmula' },
 ];
@@ -20,7 +20,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
   const [productRef, setProductRef] = useState('');
   const [details, setDetails] = useState('');
 
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || '5538998139401').replace(/\D+/g, '');
   const selectedTopic = SUPPORT_TOPICS.find((t) => t.id === topicId) || SUPPORT_TOPICS[0];
 
   const previewText = useMemo(
@@ -57,7 +57,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
             <div>
               <Chip color="success" variant="soft" size="sm" className="font-semibold">
-                Triagem Farmácia Colatto
+                Triagem Pharma Flora
               </Chip>
               <h2 className="display-heading" style={{ fontSize: '1.2rem', marginTop: '0.25rem' }}>
                 Atendimento Rápido
