@@ -1,4 +1,4 @@
-const CACHE_NAME = 'colatto-static-v1';
+const CACHE_NAME = 'colatto-static-v2';
 const STATIC_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',

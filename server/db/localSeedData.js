@@ -752,7 +752,7 @@ export function createInitialLocalState() {
   const product_images = [];
   let imgId = 1;
   for (const p of products) {
-    const art = IMG(p.slug);
+    const art = IMG(p.slug === 'homeopatia-ansiedade' ? 'homeopatia-ansiedade-foto' : p.slug);
     product_images.push({
       id: imgId++,
       product_id: p.id,
