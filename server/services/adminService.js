@@ -729,7 +729,7 @@ function productInteger(value, label, min = 0) {
 function productFields(payload, creating) {
   const fields = {};
   for (const field of ['name', 'description', 'short_description', 'model', 'ncm',
-    'pharmaceutical_form', 'dosage', 'active_ingredients', 'posology', 'contraindications']) {
+    'pharmaceutical_form', 'dosage', 'active_ingredients', 'posology', 'care_instructions', 'contraindications']) {
     if (payload[field] !== undefined) fields[field] = String(payload[field] ?? '').trim();
   }
   if ((creating || 'name' in fields) && (fields.name?.length ?? 0) < 2) {
@@ -751,7 +751,6 @@ function productFields(payload, creating) {
     fields.default_stock_mode = payload.default_stock_mode;
   }
   if ('active_ingredients' in fields) fields.fabric_composition = fields.active_ingredients;
-  if ('posology' in fields) fields.care_instructions = fields.posology;
   return fields;
 }
 

@@ -1150,7 +1150,8 @@ export function AdminApp() {
                 <label>Descrição<textarea name="description" className="admin-input" rows={2} defaultValue={editingProduct?.description} /></label>
                 <label>Ativos<textarea name="active_ingredients" className="admin-input" rows={2} defaultValue={editingProduct?.active_ingredients || editingProduct?.fabric_composition} /></label>
                 <label>Dosagem<input name="dosage" className="admin-input" defaultValue={editingProduct?.dosage} /></label>
-                <label>Posologia<textarea name="posology" className="admin-input" rows={2} defaultValue={editingProduct?.posology || editingProduct?.care_instructions} /></label>
+                <label>Posologia<textarea name="posology" className="admin-input" rows={2} defaultValue={editingProduct?.posology} /></label>
+                <label>Conservação<textarea name="care_instructions" className="admin-input" rows={2} defaultValue={editingProduct?.care_instructions} /></label>
                 <label>Contraindicações<textarea name="contraindications" className="admin-input" rows={2} defaultValue={editingProduct?.contraindications} /></label>
                 <label className="admin-registration-check"><input name="prescription_required" type="checkbox" defaultChecked={editingProduct?.prescription_required} /> Exige receita</label>
                 {editingProduct ? (editingProduct.variants || []).map((variant) => (

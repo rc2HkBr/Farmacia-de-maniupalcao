@@ -128,7 +128,9 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
   const productHint = useMemo(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('produto') || '';
+      const name = (params.get('produto') || '').trim().slice(0, 160);
+      const sku = (params.get('variante') || '').trim().slice(0, 80);
+      return name && sku ? `${name} (SKU ${sku})` : name;
     } catch {
       return '';
     }
@@ -232,7 +234,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
           is_controlled: isControlled === 'sim',
         },
         files: files.map(({ filename, mime_type, data_base64 }) => ({ filename, mime_type, data_base64 })),
-        notes: fd.get('notes'),
+        notes: [productHint && `Produto de referência: ${productHint}`, fd.get('notes')].filter(Boolean).join('\n'),
       });
       setResult(res.prescription);
       setFiles([]);
