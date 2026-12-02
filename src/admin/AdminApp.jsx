@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { NumberSubtleChange } from '../components/NumberSubtleChange.jsx';
 import { Alert, Button, Card, Chip } from '@heroui/react';
 import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
 import { FiscalPanel } from './FiscalPanel.jsx';
@@ -780,25 +781,25 @@ export function AdminApp() {
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Hoje</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_today_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.sales_today_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Mês</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_month_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.sales_month_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Ticket Médio</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.ticket_avg_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.ticket_avg_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Margem Bruta Est.</div>
                 <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
-                  {formatBRL(tabData.metrics.gross_margin_cents)}
+                  <NumberSubtleChange value={tabData.metrics.gross_margin_cents} format={formatBRL} />
                 </div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Cancelamento</div>
-                <div className="kpi-value">{tabData.metrics.cancellation_rate_pct}%</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.cancellation_rate_pct} format={(value) => `${value}%`} /></div>
               </Card>
             </div>
 
