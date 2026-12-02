@@ -313,3 +313,56 @@ html[data-theme="dark"][data-palette="botanico"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* O vermelho da NutriShop fica reservado às ações principais. */
+:root {
+  --clinic-action-start: #c52b35;
+  --clinic-action-end: #a41727;
+  --clinic-action-hover: #8d1421;
+  --clinic-action-glow: 213 38 54;
+}
+
+html :is(.button.button--primary, .btn.btn-primary, .site-header .header-rx-link) {
+  color: #fff;
+  background: linear-gradient(180deg, var(--clinic-action-start), var(--clinic-action-end));
+  border-color: var(--clinic-action-end);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 4px 10px rgb(var(--clinic-action-glow) / 20%);
+}
+
+html .admin-main button.button--primary:not(.admin-nav-btn) {
+  border-radius: 7px;
+}
+
+html :is(.button.button--primary, .btn.btn-primary, .site-header .header-rx-link):not(:disabled, [aria-disabled="true"], [data-disabled]):is(:hover, [data-hovered]) {
+  background: linear-gradient(180deg, var(--clinic-action-end), var(--clinic-action-hover));
+  color: #fff;
+}
+
+html :is(.button.button--primary, .btn.btn-primary, .site-header .header-rx-link):not(:disabled, [aria-disabled="true"], [data-disabled]):is(:active, [data-pressed="true"]) {
+  filter: brightness(0.92);
+}
+
+html :is(.button.button--primary, .btn.btn-primary, .site-header .header-rx-link):focus-visible {
+  outline: 2px solid #b72331;
+  outline-offset: 3px;
+}
+
+@keyframes clinic-action-glow {
+  0%, 100% {
+    box-shadow: 0 0 7px rgb(var(--clinic-action-glow) / 20%), 0 8px 18px -9px rgb(var(--clinic-action-glow) / 42%);
+  }
+  50% {
+    box-shadow: 0 0 17px rgb(var(--clinic-action-glow) / 48%), 0 8px 22px -7px rgb(var(--clinic-action-glow) / 56%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.colatto-hero .button--primary, #add-to-bag-btn, #mobile-add-btn, .admin-login-form .button--primary, #adm-new-product .button--primary[type="submit"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    animation: clinic-action-glow 4.2s ease-in-out infinite;
+  }
+
+  :is(.colatto-hero .button--primary, #add-to-bag-btn, #mobile-add-btn, .admin-login-form .button--primary, #adm-new-product .button--primary[type="submit"]):not(:disabled, [aria-disabled="true"], [data-disabled]):is(:hover, [data-hovered]) {
+    animation-duration: 2.2s;
+  }
+}
