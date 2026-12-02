@@ -5,7 +5,7 @@ export function StoreFooter({ settings = {} }) {
   const legalName = settings.legal_name || 'Floriano Antônio Ratkiewicz Ltda';
   const cnpj = settings.cnpj || '15.515.874/0001-59';
   const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
+  const email = settings.email || 'farmaciacolatto@hotmail.com';
   const whatsappRaw = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
   const instagram = settings.instagram || '@farmaciacolatto';
   const hours = settings.support_hours || 'Seg a sex, 07h às 19h | Sáb, 07h às 12h';
@@ -24,9 +24,9 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-grid footer-grid--compact">
             <div className="footer-col footer-col--brand">
               <div className="footer-brand">
-                Farmácia <span>Colatto</span>
+                <img className="colatto-wordmark-image" src="/brand/colatto-wordmark.webp" width="720" height="222" alt="Farmácia Colatto" />
               </div>
-              <p>Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em Unaí-MG.</p>
+              <p>Drogaria, manipulação e homeopatia em Unaí-MG.</p>
               {crf && <p style={{ marginTop: '0.5rem' }}><strong>{pharmacist}</strong> · {crf}</p>}
               <p style={{ marginTop: '0.4rem' }}><a href={`https://www.instagram.com/${instagram.replace(/^@/, '')}/`} target="_blank" rel="noopener noreferrer">{instagram}</a></p>
             </div>
@@ -45,6 +45,8 @@ export function StoreFooter({ settings = {} }) {
             <div className="footer-col">
               <h3>Receita & Ajuda</h3>
               <ul>
+                <li><a href="/#sobre-a-colatto">Conheça a Colatto</a></li>
+                <li><a href="https://www.facebook.com/farmaciacolattounai/?locale=pt_BR" target="_blank" rel="noopener noreferrer">Facebook da Colatto</a></li>
                 <li><a href="/enviar-receita">Enviar receita</a></li>
                 <li><a href="/receita">Acompanhar orçamento</a></li>
                 <li><a href="/trocas">Trocas e devoluções</a></li>

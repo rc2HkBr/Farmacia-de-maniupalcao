@@ -1144,3 +1144,19 @@
   .skel-box::after { animation: none !important; }
   .page-reveal { animation: none !important; opacity: 1 !important; filter: none !important; }
 }
+
+.colatto-wordmark-image {
+  display: block;
+  width: clamp(116px, 14vw, 182px);
+  max-width: 100%;
+  height: auto;
+}
+
+.brand-wordmark:has(.colatto-wordmark-image)::before {
+  display: none;
+}
+
+html[data-theme="dark"] .colatto-wordmark-image,
+.admin-sidebar .colatto-wordmark-image {
+  filter: brightness(0) invert(1);
+}

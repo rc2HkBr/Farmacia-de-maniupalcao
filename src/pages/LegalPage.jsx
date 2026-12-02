@@ -6,7 +6,7 @@ import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.j
 
 export function LegalPage({ pageType = 'privacidade', settings = {} }) {
   const storeName = settings.store_name || 'Farmácia Colatto';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
+  const email = settings.email || 'farmaciacolatto@hotmail.com';
   const legalName = settings.legal_name || 'Floriano Antônio Ratkiewicz Ltda';
   const cnpj = settings.cnpj || '15.515.874/0001-59';
   const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026';

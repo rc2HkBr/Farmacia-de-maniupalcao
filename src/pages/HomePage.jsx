@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Chip } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
-import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
+import { formatBRL, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
@@ -61,7 +61,7 @@ const SERVICE_NOTES = [
     text: 'Cada manipulação passa por dupla checagem de ativos, dose e compatibilidade antes de sair.',
   },
   {
-    title: 'Orçamento em até 1 dia útil',
+    title: 'Orçamento pelo WhatsApp',
     text: 'Envie a receita pelo site, receba o valor pelo WhatsApp e aprove quando quiser.',
   },
   {
@@ -70,27 +70,12 @@ const SERVICE_NOTES = [
   },
 ];
 
-const REVIEWS = [
-  {
-    text: 'Enviei a receita pelo site e recebi o orçamento no mesmo dia. A fórmula veio com rótulo completo, lote e validade. Atendimento farmacêutico impecável.',
-    author: 'Marina A. — Unaí/MG',
-  },
-  {
-    text: 'Minha pele é sensível e o sérum de vitamina C não irritou. Chegou bem embalado e o prazo de manipulação foi exatamente o informado.',
-    author: 'Camila R. — Paracatu/MG',
-  },
-  {
-    text: 'A dosagem baixa de melatonina fez diferença no meu sono. A farmacêutica tirou todas as dúvidas antes da compra.',
-    author: 'Paulo H. — Brasília/DF',
-  },
-];
-
 const FAQ_ITEMS = [
   {
     id: 'faq-receita',
     title: 'Como envio minha receita e recebo o orçamento?',
     content:
-      'Fotografe ou anexe o PDF da receita em /enviar-receita, informe seus dados e envie. Nossa farmacêutica confere a prescrição, monta o orçamento e responde pelo WhatsApp em até 1 dia útil. Você aprova antes de qualquer pagamento.',
+      'Fotografe ou anexe o PDF da receita em /enviar-receita, informe seus dados e envie. Nossa farmacêutica confere a prescrição, monta o orçamento e responde pelo WhatsApp com a previsão de preparo. Você aprova antes de qualquer pagamento.',
   },
   {
     id: 'faq-manipulado',
@@ -108,7 +93,7 @@ const FAQ_ITEMS = [
     id: 'faq-entrega',
     title: 'Vocês entregam fora de Unaí?',
     content:
-      'Enviíamos para todo o Brasil pelos Correios com rastreamento. O prazo de manipulação é somado ao prazo de transporte. Para Unaí, a entrega é feita por motoboy após a fórmula ficar pronta.',
+      'Consulte seu CEP para verificar as opções de envio. O preparo tem um prazo próprio, além do transporte. Em Unaí, confira também a possibilidade de retirada na loja.',
   },
 ];
 
@@ -124,7 +109,6 @@ export function HomePage({ onOpenCart }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [protocolSlots, setProtocolSlots] = useState([null, null, null]);
-  const avatarGroupRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -146,11 +130,6 @@ export function HomePage({ onOpenCart }) {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!data) return;
-    if (avatarGroupRef.current) initAvatarGroupHover(avatarGroupRef.current);
-  }, [data]);
 
   const protocolFormulas = data?.sections?.protocolFormulas || [];
   const careTrio = data?.sections?.careTrio || [];
@@ -693,52 +672,31 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {/* Prova social */}
-      <section className="section-block container" aria-label="Avaliações de clientes">
+      <section className="section-block container" id="sobre-a-colatto" aria-labelledby="sobre-colatto-titulo">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Prova social</span>
-            <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
-              Quem confia na Colatto
-            </h2>
-            <p>Avaliações de quem já enviou receita ou comprou fórmulas prontas.</p>
-            <div className="community-avatar-row" ref={avatarGroupRef}>
-              <div
-                className="community-avatar-stack t-avatar-group"
-                aria-label="Clientes verificados Farmácia Colatto"
-              >
-                <span className="community-avatar t-avatar" style={{ background: '#2F5D46' }} title="Marina A. — Unaí/MG">
-                  MA
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#B56243' }} title="Camila R. — Paracatu/MG">
-                  CR
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#C58B4A' }} title="Paulo H. — Brasília/DF">
-                  PH
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#5C6B61' }} title="Ana P. — Unaí/MG">
-                  AP
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#78906E' }} title="Ricardo S. — Unaí/MG">
-                  RS
-                </span>
-              </div>
-              <span className="avatar-group-caption">4,9 / 5 · atendimento humanizado</span>
-            </div>
+            <h2 className="section-title" id="sobre-colatto-titulo">Conheça a Farmácia Colatto</h2>
+            <p>Drogaria, manipulação e homeopatia no centro de Unaí. A empresa tem registro desde 2012.</p>
           </div>
-          <span className="section-link" style={{ pointerEvents: 'none' }}>
-            {data.settings?.instagram || '@farmaciacolatto'}
-          </span>
         </div>
 
         <div className="review-cards-grid">
-          {REVIEWS.map((review) => (
-            <Card key={review.author} className="review-card">
-              <div className="review-stars">★★★★★ · Compra verificada</div>
-              <p>&quot;{review.text}&quot;</p>
-              <strong>{review.author}</strong>
-            </Card>
-          ))}
+          <Card className="review-card">
+            <h3>Visite a loja</h3>
+            <p>{data.settings?.address || 'Rua São José, 768 — Centro, Unaí–MG'}</p>
+            <p>{data.settings?.support_hours || 'Segunda a sexta, 07h às 19h · Sábado, 07h às 12h'}</p>
+            <a className="section-link" href="https://www.waze.com/live-map/directions/br/mg/farmacia-colatto?to=place.ChIJmViZwyqqV5MRlgSHnevKebs" target="_blank" rel="noopener noreferrer">Traçar rota</a>
+          </Card>
+          <Card className="review-card">
+            <h3>Receitas e entrega em Unaí</h3>
+            <p>Envie uma foto ou PDF da receita. A equipe confirma o orçamento, o prazo de preparo e as opções de entrega ou retirada.</p>
+            <Link href="/enviar-receita" className="section-link">Enviar receita</Link>
+          </Card>
+          <Card className="review-card">
+            <h3>Plantões e feriados</h3>
+            <p>Consulte a escala da cidade e confirme com a farmácia antes de sair.</p>
+            <a className="section-link" href="https://prefeituraunai.mg.gov.br/pmu2/index.php/farmacias-plantao.html" target="_blank" rel="noopener noreferrer">Consultar escala municipal</a>
+          </Card>
         </div>
       </section>
 

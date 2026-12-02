@@ -8,7 +8,7 @@ function getBaseUrl() {
 function buildTemplate(templateKey, order) {
   const baseUrl = getBaseUrl();
   const trackUrl = `${baseUrl}/rastrear?pedido=${encodeURIComponent(order.order_number)}`;
-  const footer = `\n\n---\nFarmácia Colatto — Unaí - MG\nRua São José, 768 — Centro · WhatsApp (38) 99826-9950\nAtendimento: ${process.env.STORE_EMAIL || 'atendimento@farmaciacolatto.com.br'}\nAcompanhe seu pedido: ${trackUrl}`;
+  const footer = `\n\n---\nFarmácia Colatto — Unaí - MG\nRua São José, 768 — Centro · WhatsApp (38) 99826-9950\nAtendimento: ${process.env.STORE_EMAIL || 'farmaciacolatto@hotmail.com'}\nAcompanhe seu pedido: ${trackUrl}`;
 
   switch (templateKey) {
     case 'order_received': {

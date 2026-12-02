@@ -42,7 +42,7 @@ export function applySeo({
     '@type': 'Pharmacy',
     name: 'Farmácia Colatto',
     url: window.location.origin,
-    email: settings.email || 'atendimento@farmaciacolatto.com.br',
+    email: settings.email || 'farmaciacolatto@hotmail.com',
     telephone: settings.phone_primary || '(38) 3676-1498',
     address: {
       '@type': 'PostalAddress',

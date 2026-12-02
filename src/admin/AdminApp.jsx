@@ -275,7 +275,7 @@ export function AdminApp() {
         <Card className="admin-login-card rounded-xl shadow-md border border-[var(--border)] bg-[var(--surface)]">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.5rem' }}>
             <div className="brand-wordmark">
-              Farmácia <span>Colatto</span>
+              <img className="colatto-wordmark-image" src="/brand/colatto-wordmark.webp" width="720" height="222" alt="Farmácia Colatto" />
             </div>
             <ThemeToggleButton id="theme-toggle-admin-login" variant="header" />
           </div>
@@ -634,7 +634,7 @@ export function AdminApp() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="brand-wordmark" style={{ color: '#FFFFFF', marginBottom: '0.25rem' }}>
-          Farmácia <span>Colatto</span>
+          <img className="colatto-wordmark-image" src="/brand/colatto-wordmark.webp" width="720" height="222" alt="Farmácia Colatto" />
         </div>
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}

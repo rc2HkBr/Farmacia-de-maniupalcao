@@ -117,7 +117,7 @@ function sanitizeSettings(s) {
     phone_primary: s.phone_primary || '(38) 3676-1498',
     phone_secondary: s.phone_secondary || '(38) 3676-7002',
     instagram: s.instagram || '@farmaciacolatto',
-    email: s.email || 'atendimento@farmaciacolatto.com.br',
+    email: s.email || 'farmaciacolatto@hotmail.com',
     address: s.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026',
     support_hours: s.support_hours || 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h',
     announcement_text: s.announcement_text || '',

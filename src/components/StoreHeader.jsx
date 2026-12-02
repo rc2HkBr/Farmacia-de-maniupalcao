@@ -63,7 +63,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
 
   const announcementText =
     settings?.announcement_text ||
-    'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Rua São José, 768';
+    'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega em Unaí • Rua São José, 768';
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -148,7 +148,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                 </svg>
               </Button>
               <a href="/" className="brand-wordmark" aria-label="Farmácia Colatto — página inicial">
-                Farmácia <span>Colatto</span>
+                <img className="colatto-wordmark-image" src="/brand/colatto-wordmark.webp" width="720" height="222" alt="Farmácia Colatto" />
               </a>
             </div>
 

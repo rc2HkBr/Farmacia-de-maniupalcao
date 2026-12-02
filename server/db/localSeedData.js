@@ -49,11 +49,11 @@ export function createInitialLocalState() {
     phone_primary: '(38) 3676-1498',
     phone_secondary: '(38) 3676-7002',
     instagram: '@farmaciacolatto',
-    email: 'atendimento@farmaciacolatto.com.br',
+    email: 'farmaciacolatto@hotmail.com',
     address: 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026',
     support_hours: 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h | Domingo: fechado',
     announcement_text:
-      'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Retirada na Rua São José, 768',
+      'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega em Unaí • Retirada na Rua São José, 768',
     pix_discount_bps: 0,
     max_installments: 3,
     no_interest_installments: 3,
@@ -766,47 +766,7 @@ export function createInitialLocalState() {
     });
   }
 
-  const product_reviews = [
-    {
-      id: 1,
-      product_id: 1,
-      order_id: 1,
-      customer_name: 'Marina A. — Unaí/MG',
-      rating: 5,
-      title: 'Atendimento farmacêutico impecável',
-      comment:
-        'Enviei a receita pelo site e recebi o orçamento no mesmo dia. A fórmula veio com rótulo completo, lote e validade. Retirei na Rua São José sem fila.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-20T14:20:00Z',
-    },
-    {
-      id: 2,
-      product_id: 3,
-      order_id: 2,
-      customer_name: 'Camila R. — Paracatu/MG',
-      rating: 5,
-      title: 'Sérum leve e sem ardência',
-      comment:
-        'Minha pele é sensível e o sérum não irritou. Chegou bem embalado pelos Correios e o prazo de manipulação foi o informado no site.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-22T10:15:00Z',
-    },
-    {
-      id: 3,
-      product_id: 11,
-      order_id: 3,
-      customer_name: 'Paulo H. — Brasília/DF',
-      rating: 4,
-      title: 'Ajudou na rotina de sono',
-      comment:
-        'A dosagem baixa de melatonina foi o diferencial. Senti melhora no sono e o atendimento tirou todas as dúvidas antes da compra.',
-      verified_purchase: true,
-      approved: true,
-      created_at: '2026-11-24T09:40:00Z',
-    },
-  ];
+
 
   const product_questions = [
     {
@@ -991,7 +951,7 @@ export function createInitialLocalState() {
     banners,
     products,
     product_images,
-    product_reviews,
+    product_reviews: [],
     product_questions,
     stock_notifications: [],
     coupons,
