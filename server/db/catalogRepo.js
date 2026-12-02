@@ -255,6 +255,7 @@ export async function getHomeData() {
     settings,
     banners,
     categories,
+    totalProducts: allProducts.length,
     sections: {
       unaiReady,
       launches,

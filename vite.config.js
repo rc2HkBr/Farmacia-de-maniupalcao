@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
@@ -87,21 +87,31 @@ function clothStoreApiPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), clothStoreApiPlugin()],
-  // Porta fixa para não colidir com outros projetos locais (ex.: 5173 costuma estar ocupada).
-  server: {
-    port: 5230,
-    strictPort: true,
-    host: 'localhost',
-  },
-  build: {
-    outDir: 'dist',
-    rollupOptions: {
-      input: {
-        main: path.resolve(process.cwd(), 'index.html'),
-        admin: path.resolve(process.cwd(), 'admin.html'),
+export default defineConfig(({ mode }) => {
+  // A API local roda dentro do Vite, que não popula process.env com o .env.local.
+  // Expõe apenas a flag de acesso aberto ao admin (uso local), mantendo o
+  // restante da configuração (ex.: DATABASE_URL) fora do processo.
+  const fileEnv = loadEnv(mode, process.cwd(), '');
+  if (fileEnv.ADMIN_OPEN_ACCESS === 'true') {
+    process.env.ADMIN_OPEN_ACCESS = 'true';
+  }
+
+  return {
+    plugins: [react(), tailwindcss(), clothStoreApiPlugin()],
+    // Porta fixa para não colidir com outros projetos locais (ex.: 5173 costuma estar ocupada).
+    server: {
+      port: 5230,
+      strictPort: true,
+      host: 'localhost',
+    },
+    build: {
+      outDir: 'dist',
+      rollupOptions: {
+        input: {
+          main: path.resolve(process.cwd(), 'index.html'),
+          admin: path.resolve(process.cwd(), 'admin.html'),
+        },
       },
     },
-  },
+  };
 });

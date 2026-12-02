@@ -14,8 +14,8 @@ test('Thinking states — variables.css define tokens --think-* em light e dark'
     '--think-distance: 8px;',
     '--think-blur: 2px;',
     '--think-shimmer: 2000ms;',
-    '--think-base: #7c7c7c;',
-    '--think-highlight: #0d0d0d;',
+    '--think-base: #8A9096;',
+    '--think-highlight: #0A0B0C;',
     '--think-ease: ease-in-out;',
   ]) {
     assert.ok(varsCss.includes(token), `Token ausente em variables.css: ${token}`);

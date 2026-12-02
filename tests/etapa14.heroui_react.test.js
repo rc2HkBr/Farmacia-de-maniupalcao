@@ -23,7 +23,7 @@ test('HeroUI v3 — heroui.css importa tailwindcss + @heroui/styles e aplica pal
   assert.match(herouiCss, /@import\s+"tailwindcss";/);
   assert.match(herouiCss, /@import\s+"@heroui\/styles";/);
   assert.ok(herouiCss.indexOf('@import "tailwindcss"') < herouiCss.indexOf('@import "@heroui/styles"'));
-  assert.match(herouiCss, /--accent:\s*#2F5D46;/);
+  assert.match(herouiCss, /--accent:\s*#0A0B0C;/);
   assert.match(herouiCss, /\[data-theme="dark"\]/);
 });
 

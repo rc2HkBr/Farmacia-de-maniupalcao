@@ -1,0 +1,1127 @@
+/* ==========================================================================
+   Farmácia Colatto — camada visual "Tech Minimal"
+   Papel branco, tinta preta, hairlines de 1px, tipografia geométrica
+   (Space Grotesk + Inter) e acento menta elétrica. Carregada por último na
+   vitrine; o painel administrativo tem folha própria e não é afetado.
+   ========================================================================== */
+
+:root {
+  --grid-line: rgba(10, 11, 12, 0.055);
+  --band-ink: #0A0B0C;
+  --band-paper: #FFFFFF;
+}
+
+html[data-theme="dark"] {
+  --grid-line: rgba(255, 255, 255, 0.055);
+  --band-ink: #121416;
+  --band-paper: #F4F5F6;
+}
+
+/* Base ------------------------------------------------------------------- */
+body {
+  font-family: var(--font-body);
+  letter-spacing: -0.008em;
+}
+
+h1,
+h2,
+h3,
+h4,
+.display-heading,
+.section-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+::selection {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+/* Barra de anúncio ------------------------------------------------------- */
+.announcement-bar {
+  background: var(--band-ink);
+  color: #FFFFFF;
+  border-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  padding-block: 0.62rem;
+}
+
+/* Cabeçalho -------------------------------------------------------------- */
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+
+.header-inner {
+  min-height: 66px;
+  gap: 1.25rem;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  text-transform: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-wordmark::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-electric);
+  flex: 0 0 auto;
+}
+
+.brand-wordmark span {
+  color: inherit;
+}
+
+.header-nav {
+  gap: 1.6rem;
+}
+
+.header-nav a,
+.nav-dropdown-trigger {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding-block: 0.4rem;
+}
+
+.header-nav a::after,
+.nav-dropdown-trigger::after {
+  height: 2px;
+  background: var(--accent-electric);
+}
+
+.header-nav a:hover,
+.header-nav a[aria-current='page'],
+.nav-dropdown-trigger:hover,
+.nav-dropdown-trigger[aria-expanded='true'] {
+  color: var(--text-primary);
+}
+
+.header-rx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem !important;
+  background: var(--text-primary);
+  color: var(--bg-primary) !important;
+  border-radius: 0;
+}
+
+.header-rx-link svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.header-rx-link:hover {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink) !important;
+}
+
+.header-rx-link::after {
+  display: none;
+}
+
+.header-actions {
+  gap: 0.35rem;
+}
+
+.icon-btn {
+  border-radius: 0;
+  border: 1px solid transparent;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.header-profile-link {
+  font-family: var(--font-mono);
+  font-size: 0.625rem !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+
+.mobile-nav-panel {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.mobile-nav-panel a {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.mobile-nav-group-title {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+}
+
+/* Botões ----------------------------------------------------------------- */
+.btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+}
+
+.btn-primary {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+/* Botões primários do HeroUI invertem entre temas (tinta no claro, papel no
+   escuro), então o shimmer branco fixo ficaria invisível no tema escuro. */
+.button--primary .t-shimmer-light {
+  --shimmer-base: var(--accent-foreground);
+  --shimmer-highlight: var(--accent-electric);
+}
+
+.btn-outline {
+  border-color: var(--border-subtle);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.button {
+  border-radius: 0 !important;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hero ------------------------------------------------------------------- */
+.colatto-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.colatto-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 25% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+
+.colatto-hero-inner {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  min-height: 0;
+  padding-block: clamp(2.75rem, 6vw, 5rem) clamp(2rem, 4vw, 3.25rem);
+}
+
+.colatto-kicker {
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+}
+
+.colatto-kicker::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent-electric);
+}
+
+.colatto-title {
+  max-width: 11ch;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7.4vw, 6.6rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.colatto-title em {
+  font-style: normal;
+  font-weight: 600;
+  color: inherit;
+  background: linear-gradient(
+    180deg,
+    transparent 84%,
+    var(--accent-electric) 84%,
+    var(--accent-electric) 100%
+  );
+  padding-bottom: 0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.colatto-sub {
+  max-width: 42ch;
+  margin-top: 1.6rem;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.colatto-actions {
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.colatto-actions .btn,
+.colatto-actions button {
+  border-radius: 0;
+  min-height: 3.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.colatto-proof {
+  gap: 1.1rem;
+  margin-top: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.colatto-proof svg {
+  color: var(--accent-electric);
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
+}
+
+.colatto-hero-media {
+  position: relative;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.colatto-hero-media img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 76% 58%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.colatto-floating-card {
+  gap: 0.05rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #52575E;
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.colatto-floating-card strong {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #0A0B0C;
+}
+
+.colatto-floating-card svg {
+  color: #067A46;
+}
+
+.colatto-floating-card--top {
+  top: 0;
+  left: 0;
+  border-top: 0;
+  border-left: 0;
+}
+
+.colatto-floating-card--bottom {
+  right: 0;
+  bottom: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+/* Faixa de métricas do hero */
+.colatto-hero-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.colatto-hero-stats > div {
+  padding: 1.15rem 1.25rem 1.4rem 0;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.colatto-hero-stats > div + div {
+  padding-left: 1.25rem;
+}
+
+.colatto-hero-stats > div:last-child {
+  border-right: 0;
+}
+
+.colatto-hero-stats dt {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.colatto-hero-stats dd {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.colatto-hero-stats > div:first-child dd {
+  color: var(--text-primary);
+}
+
+/* Faixa de confiança ----------------------------------------------------- */
+.colatto-trust {
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.colatto-trust-grid {
+  gap: 0;
+  padding-block: 0;
+  background: transparent;
+}
+
+.colatto-trust-item {
+  gap: 0.7rem;
+  padding: 1.4rem 1.35rem;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.colatto-trust-item:first-child {
+  border-left: 0;
+  padding-left: 1.35rem;
+}
+
+.colatto-trust-item svg {
+  color: var(--text-primary);
+}
+
+.colatto-trust-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.colatto-trust-item span {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* Seções ----------------------------------------------------------------- */
+.section-block {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.section-block--tight {
+  padding-block: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.section-head {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1.75rem;
+}
+
+.section-title {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
+
+.eyebrow::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--accent-electric);
+  opacity: 1;
+}
+
+.section-link {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Atalhos por objetivo --------------------------------------------------- */
+.colatto-goals {
+  gap: 1px;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  margin-top: 0;
+}
+
+.colatto-goal {
+  gap: 0.6rem;
+  padding: 1.35rem 1.2rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-primary);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.colatto-goal:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--text-primary);
+  border-color: transparent;
+}
+
+.colatto-goal:hover strong,
+.colatto-goal:hover span {
+  color: var(--bg-primary);
+}
+
+.colatto-goal-icon {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.colatto-goal:hover .colatto-goal-icon {
+  background: var(--accent-electric);
+  border-color: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+.colatto-goal strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.colatto-goal > span:not(.colatto-goal-icon) {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Faixa de receita (bloco preto) ----------------------------------------- */
+.colatto-rx-band {
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--band-ink);
+  color: var(--band-paper);
+}
+
+.colatto-rx-band h2 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  color: var(--band-paper);
+}
+
+.colatto-rx-band p {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.colatto-rx-band .colatto-kicker {
+  color: var(--accent-electric);
+}
+
+.colatto-rx-band .colatto-kicker::before {
+  background: var(--accent-electric);
+}
+
+.colatto-rx-band .btn-outline {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+.colatto-rx-band .btn-outline:hover {
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.colatto-rx-band .button--primary {
+  --button-bg: #FFFFFF;
+  --button-bg-hover: var(--accent-electric);
+  --button-bg-pressed: var(--accent-electric);
+  --button-fg: #0A0B0C;
+  --button-fg-hover: var(--accent-electric-ink);
+}
+
+.colatto-steps {
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.colatto-step {
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--band-ink);
+}
+
+.colatto-step-number {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0;
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.colatto-step strong {
+  font-size: 0.8125rem;
+  color: var(--band-paper);
+}
+
+.colatto-step span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Protocolo -------------------------------------------------------------- */
+.colatto-protocol {
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--bg-surface);
+}
+
+.colatto-protocol-grid {
+  gap: 1px;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.colatto-protocol-slot {
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-primary);
+}
+
+.colatto-protocol-slot label {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.colatto-protocol-slot select {
+  border-radius: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  font-size: 0.8125rem;
+}
+
+.colatto-protocol-total {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.colatto-protocol-total strong {
+  font-family: var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
+/* Categorias visuais ----------------------------------------------------- */
+.category-visual-grid {
+  gap: 1px;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.category-visual-card {
+  border: 0;
+  border-radius: 0;
+}
+
+.category-visual-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.category-visual-overlay {
+  padding-top: 3rem;
+  background: linear-gradient(to top, rgba(10, 11, 12, 0.82) 0%, rgba(10, 11, 12, 0) 100%);
+}
+
+.category-visual-overlay h3 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.category-visual-overlay span {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Grade e cards de produto ----------------------------------------------- */
+.product-grid {
+  gap: 1.75rem 1.25rem;
+  background: transparent;
+}
+
+.product-grid > * {
+  background: transparent;
+}
+
+.product-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 0.75rem !important;
+  background: var(--bg-primary);
+  transition: border-color 180ms ease;
+}
+
+.product-card:hover {
+  transform: none;
+  border-color: var(--text-primary);
+}
+
+.product-card-media {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-surface);
+}
+
+.product-card:hover .product-card-media {
+  box-shadow: none;
+  border-color: var(--text-primary);
+}
+
+.product-card:hover .product-card-media img {
+  transform: scale(1.025);
+}
+
+.product-card-badge {
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  color: #0A0B0C !important;
+  font-family: var(--font-mono);
+  font-size: 0.5rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.1em !important;
+  backdrop-filter: none;
+}
+
+.product-card-badge[data-badge-color="success"] {
+  background: var(--accent-electric) !important;
+  border-color: transparent !important;
+  color: var(--accent-electric-ink) !important;
+}
+
+.product-card-badge[data-badge-color="accent"] {
+  background: #0A0B0C !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+
+.product-card-badge[data-badge-color="danger"] {
+  background: #FFFFFF !important;
+  border-color: var(--color-danger) !important;
+  color: var(--color-danger) !important;
+}
+
+.product-card-badge[data-badge-color="warning"] {
+  background: #FFFFFF !important;
+  border-color: var(--border-subtle) !important;
+  color: #0A0B0C !important;
+}
+
+.quick-add-bar {
+  left: 0.45rem;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  border-radius: 0;
+}
+
+.quick-add-title {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+}
+
+.quick-size-btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+}
+
+.product-card-body {
+  gap: 0.35rem;
+  padding: 0.9rem 0.15rem 0;
+}
+
+.product-card-category {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.product-card-title {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.product-card-title a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.product-price {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.product-installment-hint,
+.product-pix-hint {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+}
+
+.product-pix-hint {
+  color: var(--color-success);
+}
+
+/* Chips e etiquetas ------------------------------------------------------ */
+.chip,
+.rx-badge,
+.pill-tag,
+.quick-pill-btn,
+.filter-chip,
+.tag-pill {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Componentes internos da ficha do produto e do painel de receita */
+.colatto-fact,
+.colatto-option-buttons button,
+.colatto-protocol-slot,
+.colatto-protocol-slot select,
+.rx-badge,
+.rx-form-card,
+.rx-step,
+.rx-admin-card,
+.card,
+.modal__content,
+.accordion {
+  border-radius: 0;
+}
+
+.colatto-option-buttons button {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.colatto-option-buttons button.is-active {
+  border-color: var(--text-primary) !important;
+  background: var(--accent-soft) !important;
+  color: var(--text-primary) !important;
+}
+
+.colatto-fact {
+  background: var(--bg-surface);
+}
+
+/* Segmented controls e toggles */
+.segmented-control,
+.segmented-control__track,
+.segmented-control__indicator,
+.t-tabs,
+.t-tabs-pill,
+.t-tab {
+  border-radius: 0;
+}
+
+/* Cartões internos de receita, CEP e ficha técnica */
+.rx-card,
+.rx-success,
+.rx-side-card,
+.rx-step,
+.rx-field input,
+.rx-field select,
+.rx-field textarea,
+.colatto-facts,
+.colatto-fact,
+.colatto-shipping-box,
+.colatto-cep-box,
+.colatto-option-buttons button {
+  border-radius: 0;
+}
+
+/* Formulários ------------------------------------------------------------ */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  border-radius: 0;
+}
+
+.field-label,
+label {
+  letter-spacing: 0;
+}
+
+/* Rodapé ----------------------------------------------------------------- */
+.site-footer {
+  background: var(--band-ink);
+  color: #FFFFFF;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.footer-brand span {
+  color: var(--accent-electric);
+}
+
+.footer-col h3 {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.footer-col ul {
+  font-size: 0.8125rem;
+}
+
+.footer-col a:hover {
+  color: var(--accent-electric);
+}
+
+.footer-bottom {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+}
+
+/* Crédito RC2 — wordmark tipográfico no lugar do logo raster ausente */
+.rc2-credit {
+  font-family: var(--font-mono);
+}
+
+.rc2-logo-shimmer {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+.rc2-logo-shimmer::after {
+  content: none;
+}
+
+/* Ajustes responsivos ---------------------------------------------------- */
+@media (max-width: 1023px) {
+  .colatto-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .colatto-title {
+    max-width: 14ch;
+    font-size: clamp(2.75rem, 9vw, 4.5rem);
+  }
+
+  .colatto-hero-media img {
+    aspect-ratio: 16 / 11;
+    object-position: 76% 55%;
+  }
+
+  .colatto-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .colatto-hero-stats > div {
+    padding: 1rem 1rem 1.1rem 0;
+  }
+
+  .colatto-hero-stats > div:nth-child(2) {
+    border-right: 0;
+    padding-left: 1rem;
+  }
+
+  .colatto-hero-stats > div:nth-child(3) {
+    border-top: 1px solid var(--border-subtle);
+    padding-left: 0;
+  }
+
+  .colatto-hero-stats > div:nth-child(4) {
+    border-top: 1px solid var(--border-subtle);
+    padding-left: 1rem;
+  }
+
+  .colatto-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .colatto-trust-item:nth-child(odd) {
+    border-left: 0;
+    padding-left: 1.35rem;
+  }
+
+  .colatto-trust-item:nth-child(n + 3) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .colatto-goals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .colatto-rx-band {
+    grid-template-columns: 1fr;
+  }
+
+  .colatto-protocol-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-grid {
+    gap: 1.25rem 0.9rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .colatto-title {
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+  }
+
+  .colatto-goals {
+    grid-template-columns: 1fr;
+  }
+
+  .colatto-trust-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .colatto-trust-item {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .colatto-trust-item:nth-child(n + 2) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .colatto-hero-stats dd {
+    font-size: 1.5rem;
+  }
+
+  .product-card {
+    padding: 0.55rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colatto-goal,
+  .colatto-goal-icon,
+  .product-card-media,
+  .product-card-media img {
+    transition: none !important;
+  }
+}

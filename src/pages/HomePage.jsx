@@ -363,6 +363,27 @@ export function HomePage({ onOpenCart }) {
             </div>
           </div>
         </div>
+
+        <div className="container">
+          <dl className="colatto-hero-stats" aria-label="Números da Farmácia Colatto">
+            <div>
+              <dt>Fórmulas no catálogo</dt>
+              <dd>{data.totalProducts || protocolFormulas.length || 14}</dd>
+            </div>
+            <div>
+              <dt>Desconto no protocolo</dt>
+              <dd>10%</dd>
+            </div>
+            <div>
+              <dt>Orçamento em até</dt>
+              <dd>24h</dd>
+            </div>
+            <div>
+              <dt>Retirada e entrega</dt>
+              <dd>Unaí</dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       {/* Faixa de confiança */}
