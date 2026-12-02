@@ -13,6 +13,7 @@ import {
   formatBRL,
   formatCashLine,
   renderReasoningStreamMarkup,
+  renderThinkingStatesMarkup,
   showToast,
   startReasoningStream,
   triggerErrorShake,
@@ -169,6 +170,7 @@ export function AdminApp() {
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [tabData, setTabData] = useState(null);
   const [tabError, setTabError] = useState('');
+  const [dashboardRefreshing, setDashboardRefreshing] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [productFilter, setProductFilter] = useState('');
@@ -604,6 +606,15 @@ export function AdminApp() {
     loadTabData('marketing');
   };
 
+  const refreshDashboard = async () => {
+    setDashboardRefreshing(true);
+    try {
+      await loadTabData('dashboard');
+    } finally {
+      setDashboardRefreshing(false);
+    }
+  };
+
   const selectTab = (tab) => {
     if (tab === selectedTab.current) return;
     selectedTab.current = tab;
@@ -622,13 +633,7 @@ export function AdminApp() {
         (w) => `• Webhook ${w.event_id} (${w.resource_id}) — HMAC ${w.signature_valid ? 'válida' : 'inválida'}`
       ),
     ];
-    if (!auditStreamLines.length) {
-      auditStreamLines = [
-        '✓ Sistema operacional online • monitoramento de webhooks Mercado Pago ativo',
-        '• Auditoria administrativa pronta para registrar alterações de estoque e pedidos',
-        '✓ Verificação HMAC e proteção contra reenvio duplicado habilitadas',
-      ];
-    }
+
   }
 
   return (
@@ -760,6 +765,14 @@ export function AdminApp() {
             <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
               Visão Geral Pharma Flora
             </h1>
+            <div className="admin-refresh-controls">
+              <Button type="button" variant="outline" size="sm" isDisabled={dashboardRefreshing} onPress={refreshDashboard}>
+                Atualizar painel
+              </Button>
+              {dashboardRefreshing && (
+                <span dangerouslySetInnerHTML={{ __html: renderThinkingStatesMarkup(['Consultando indicadores…']) }} />
+              )}
+            </div>
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Hoje</div>
@@ -1662,17 +1675,18 @@ export function AdminApp() {
             <Card className="admin-panel rounded-none shadow-none" ref={auditStreamRef}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
                 <h2 className="display-heading" style={{ fontSize: '1.3rem', margin: 0 }}>
-                  Stream de Eventos em Tempo Real
+                  Atividade recente
                 </h2>
-                <Chip color="success" variant="soft" size="sm">
-                  Ao vivo
-                </Chip>
               </div>
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: renderReasoningStreamMarkup(auditStreamLines, { id: 'admin-audit-stream' }),
-                }}
-              />
+              {auditStreamLines.length ? (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: renderReasoningStreamMarkup(auditStreamLines, { id: 'admin-audit-stream' }),
+                  }}
+                />
+              ) : (
+                <p>Nenhum evento recente registrado.</p>
+              )}
             </Card>
 
             <Card className="admin-panel rounded-none shadow-none">
