@@ -1017,6 +1017,22 @@ label {
 }
 
 /* Ajustes responsivos ---------------------------------------------------- */
+/* A tipografia mono do menu é mais larga: usa o menu compacto até 1120px
+   para o cabeçalho não estourar a largura em notebooks/tablets. */
+@media (max-width: 1119px) {
+  .header-nav {
+    display: none !important;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex !important;
+  }
+
+  .mobile-nav-panel {
+    display: flex !important;
+  }
+}
+
 @media (max-width: 1023px) {
   .colatto-hero-inner {
     grid-template-columns: 1fr;
