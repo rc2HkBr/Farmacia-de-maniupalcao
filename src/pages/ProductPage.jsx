@@ -4,7 +4,6 @@ import { AnimatedAccordionPanel } from '../components/AnimatedAccordion.jsx';
 import { PageTransitionShared } from '../components/PageTransition.jsx';
 import { ProductPageSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
-import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
@@ -362,7 +361,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 <strong>Receita obrigatória.</strong> Este produto é manipulado sob prescrição. Envie a
                 receita para a nossa farmacêutica conferir a dose e liberar o orçamento.
               </div>
-              <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.22}>
+
                 <Button
                   type="button"
                   variant="primary"
@@ -380,7 +379,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     <IconRx /> Enviar receita para orçamento
                   </span>
                 </Button>
-              </Shine>
+
               <a
                 href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
                 target="_blank"
@@ -393,7 +392,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
           ) : isAvailable ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '1rem' }}>
-              <Shine asChild enableOnHover enableOnTap color="#FFFDF8" opacity={0.26}>
+
                 <Button
                   type="button"
                   variant="primary"
@@ -411,7 +410,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     Adicionar à sacola • {formatBRL(priceCents)}
                   </span>
                 </Button>
-              </Shine>
+
               <a
                 href={`https://wa.me/${whatsappDigits}?text=${quoteText}`}
                 target="_blank"
@@ -476,11 +475,11 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   setCepInputVal(d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d);
                 }}
               />
-              <button type="submit" id="product-cep-submit">
+              <Button type="submit" id="product-cep-submit" variant="primary" isDisabled={cepLoading}>
                 <span ref={cepLabelRef} className="t-text-swap">
                   Calcular
                 </span>
-              </button>
+              </Button>
             </form>
             <p className="t-error-msg">Informe um CEP válido com 8 dígitos.</p>
             <div className="colatto-shipping-result">
@@ -606,14 +605,14 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               </Accordion.Item>
             </Accordion>
 
-            <button
+            <Button
               type="button"
-              className="btn btn-outline"
-              style={{ justifySelf: 'start', fontSize: '0.78rem' }}
-              onClick={() => setInfoModalOpen(true)}
+              variant="outline"
+              style={{ justifySelf: 'start' }}
+              onPress={() => setInfoModalOpen(true)}
             >
               Ver informações da fórmula
-            </button>
+            </Button>
           </div>
         </div>
       </article>
@@ -752,7 +751,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
       <Modal isOpen={infoModalOpen} onOpenChange={setInfoModalOpen}>
         <Modal.Backdrop>
           <Modal.Container size="lg" placement="center">
-            <Modal.Dialog className="rounded-sm border border-[var(--border-strong)] bg-[var(--bg-primary)]">
+            <Modal.Dialog className="clinic-formula-dialog">
               <Modal.Header className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <Modal.Heading className="display-heading" style={{ fontSize: '1.5rem' }}>
                   Informações — {product.name}
@@ -794,6 +793,9 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   usa outros medicamentos.
                 </div>
               </Modal.Body>
+              <Modal.Footer>
+                <Button type="button" variant="outline" slot="close">Fechar</Button>
+              </Modal.Footer>
             </Modal.Dialog>
           </Modal.Container>
         </Modal.Backdrop>

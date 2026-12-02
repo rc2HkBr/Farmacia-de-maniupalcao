@@ -80,9 +80,8 @@ export function StoreFooter({ settings = {} }) {
             rel="noopener noreferrer"
             aria-label="Desenvolvido por RC2. Conheça nosso trabalho, abre em nova aba"
           >
-            <span className="t-shimmer" data-text="Desenvolvido por RC2">Desenvolvido por RC2</span>
-            <span className="rc2-logo-shimmer" aria-hidden="true">RC2</span>
-            <small className="t-shimmer" data-text="Conheça nosso trabalho">Conheça nosso trabalho</small>
+            <span>Desenvolvido por RC2</span>
+            <small>Conheça nosso trabalho</small>
           </a>
 
           <div className="footer-bottom">

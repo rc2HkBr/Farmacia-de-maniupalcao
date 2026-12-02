@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-test('Animate UI Shine — aplicado nos CTAs principais de conversão da loja', () => {
+test('Animate UI Shine — mantém as ações existentes na sacola e no checkout', () => {
   const homeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/HomePage.jsx'), 'utf8');
   const drawerSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/CartDrawer.jsx'),
@@ -18,11 +18,11 @@ test('Animate UI Shine — aplicado nos CTAs principais de conversão da loja', 
     'utf8'
   );
 
-  for (const src of [homeSrc, drawerSrc, prodSrc, checkoutSrc]) {
+  for (const src of [drawerSrc, checkoutSrc]) {
     assert.match(src, /@animate-ui\/react\/primitives\/effects\/shine/);
     assert.match(src, /<Shine\b/);
   }
-  assert.match(homeSrc, /loopDelay=\{1800\}/);
-  assert.match(prodSrc, /enableOnHover\s+enableOnTap/);
+  assert.doesNotMatch(homeSrc, /<Shine\b/);
+  assert.doesNotMatch(prodSrc, /<Shine\b/);
   assert.match(checkoutSrc, /enableOnHover\s+enableOnTap/);
 });

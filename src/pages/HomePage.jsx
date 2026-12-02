@@ -9,7 +9,6 @@ import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
 import { Link } from '../components/Link.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
-import { Shine } from '@animate-ui/react/primitives/effects/shine';
 
 const IconLeaf = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -275,16 +274,15 @@ export function HomePage({ onOpenCart }) {
       <section className="colatto-hero" aria-label="Farmácia Colatto — manipulação em Unaí">
         <div className="container colatto-hero-inner">
           <div>
-            <p className="colatto-kicker">Farmácia de manipulação · Unaí-MG</p>
+            <p className="colatto-kicker">Farmácia Colatto</p>
             <h1 className="colatto-title">
-              Fórmulas feitas <em>para o seu corpo.</em>
+              Manipulação farmacêutica <em>em Unaí</em>
             </h1>
             <p className="colatto-sub">
-              Envie sua receita, receba o orçamento pelo WhatsApp e retire na Rua São José, 768.
-              Manipulação sob medida, controle de qualidade e acompanhamento farmacêutico em cada etapa.
+              Envie sua receita para análise da equipe farmacêutica. Receba o orçamento e a previsão de preparo pelo WhatsApp, com opção de retirada ou entrega em Unaí.
             </p>
             <div className="colatto-actions">
-              <Shine asChild loop loopDelay={1800} color="#FFFDF8" opacity={0.16}>
+
                 <Button
                   type="button"
                   variant="primary"
@@ -294,11 +292,9 @@ export function HomePage({ onOpenCart }) {
                     navigate('/enviar-receita', { transitionTypes: ['push', 'nav-forward'] })
                   }
                 >
-                  <span className="t-shimmer" data-text="Enviar receita para orçamento">
-                    Enviar receita para orçamento
-                  </span>
+                  Enviar receita para orçamento
                 </Button>
-              </Shine>
+
               <Button
                 type="button"
                 variant="outline"
@@ -306,12 +302,12 @@ export function HomePage({ onOpenCart }) {
                 className="font-semibold"
                 onPress={() => navigate('/catalogo', { transitionTypes: ['push', 'nav-forward'] })}
               >
-                Ver fórmulas prontas
+                Consultar catálogo
               </Button>
             </div>
             <ul className="colatto-proof" aria-label="Compromissos da farmácia">
               <li>
-                <IconCheck /> Farmacêutica responsável
+                <IconCheck /> Análise farmacêutica
               </li>
               <li>
                 <IconCheck /> Orçamento sem compromisso
@@ -322,49 +318,19 @@ export function HomePage({ onOpenCart }) {
             </ul>
           </div>
 
-          <div className="colatto-hero-media">
+          <figure className="colatto-hero-media">
             <picture>
               {banner.image_mobile_url && <source media="(max-width: 767px)" srcSet={banner.image_mobile_url} />}
               <img
                 src={banner.image_desktop_url}
-                alt="Embalagens de exemplo para fórmulas manipuladas"
-                width="960"
-                height="1200"
+                alt="Preparo de uma fórmula com almofariz e pistilo"
+                width="1440"
+                height="1080"
                 fetchPriority="high"
               />
             </picture>
-            <div className="colatto-floating-card colatto-floating-card--top">
-              <IconFlask />
-              <strong>Manipulado em Unaí</strong>
-              <span>Controle de qualidade por lote</span>
-            </div>
-            <div className="colatto-floating-card colatto-floating-card--bottom">
-              <IconShield />
-              <strong>Receita conferida</strong>
-              <span>Dupla checagem farmacêutica</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="container">
-          <dl className="colatto-hero-stats" aria-label="Números da Farmácia Colatto">
-            <div>
-              <dt>Fórmulas no catálogo</dt>
-              <dd>{data.totalProducts || protocolFormulas.length || 14}</dd>
-            </div>
-            <div>
-              <dt>Desconto no protocolo</dt>
-              <dd>10%</dd>
-            </div>
-            <div>
-              <dt>Orçamento em até</dt>
-              <dd>24h</dd>
-            </div>
-            <div>
-              <dt>Retirada e entrega</dt>
-              <dd>Unaí</dd>
-            </div>
-          </dl>
+            <figcaption>Imagem ilustrativa de manipulação farmacêutica.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -596,8 +562,8 @@ export function HomePage({ onOpenCart }) {
           <div className="colatto-editorial">
             <div className="colatto-editorial-media">
               <img
-                src="/assets/banners/hero-mobile.webp"
-                alt="Produtos de skincare e fórmulas da Farmácia Colatto"
+                src="/assets/banners/cuidados-embalagens.webp"
+                alt="Exemplos de embalagens para dermocosméticos e fórmulas"
                 width="720"
                 height="900"
                 loading="lazy"
