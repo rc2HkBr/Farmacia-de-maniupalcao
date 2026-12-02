@@ -2467,27 +2467,11 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
   font-size: 0.72rem;
 }
 
-.rc2-logo-shimmer {
-  position: relative;
-  display: inline-flex;
-}
-
-.rc2-logo-shimmer img {
+.rc2-credit-logo {
   display: block;
   width: 150px;
-  height: auto;
   max-width: 60vw;
-}
-
-.rc2-logo-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mask: url('/brand/rc2-logo-transparente.png') center / contain no-repeat;
-  -webkit-mask: url('/brand/rc2-logo-transparente.png') center / contain no-repeat;
-  background: linear-gradient(90deg, transparent 40%, rgba(255, 224, 174, 0.6) 50%, transparent 60%) 100% 0 / 400% 100% no-repeat;
-  animation: t-shimmer 3200ms linear infinite;
+  height: auto;
 }
 
 .rc2-credit:focus-visible {
@@ -2497,7 +2481,6 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rc2-logo-shimmer::after,
   .rc2-credit .t-shimmer::before {
     animation: none !important;
     display: none;
