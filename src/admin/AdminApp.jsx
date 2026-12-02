@@ -603,6 +603,14 @@ export function AdminApp() {
     loadTabData('marketing');
   };
 
+  const selectTab = (tab) => {
+    if (tab === selectedTab.current) return;
+    selectedTab.current = tab;
+    setTabData(null);
+    setTabError('');
+    setCurrentTab(tab);
+  };
+
   let auditStreamLines = [];
   if (currentTab === 'audit' && tabData) {
     auditStreamLines = [
@@ -631,19 +639,20 @@ export function AdminApp() {
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
         </div>
+        <label className="admin-mobile-navigation">
+          <span>Seção do painel</span>
+          <select className="admin-select" value={currentTab} onChange={(event) => selectTab(event.target.value)}>
+            {ADMIN_TABS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
         {ADMIN_TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
             data-tab={t.id}
-            onClick={() => {
-              if (t.id === selectedTab.current) return;
-              selectedTab.current = t.id;
-              setTabData(null);
-              setTabError('');
-              setCurrentTab(t.id);
-            }}
+            aria-current={currentTab === t.id ? 'page' : undefined}
+            onClick={() => selectTab(t.id)}
           >
             {t.label}
           </button>
@@ -1182,7 +1191,7 @@ export function AdminApp() {
 
             <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
               <input type="search" className="admin-input" aria-label="Buscar produtos" placeholder="Buscar por nome ou SKU" value={productFilter} onChange={(event) => setProductFilter(event.target.value)} />
-              <table className="admin-table">
+              <table className="admin-table admin-products-table">
                 <thead>
                   <tr>
                     <th>Produto</th>
@@ -1203,7 +1212,7 @@ export function AdminApp() {
                         <br />
                         <small>{p.slug}</small>
                       </td>
-                      <td>{p.default_stock_mode}</td>
+                      <td>{p.default_stock_mode === 'pronta_entrega_unai' ? 'Pronta entrega Unaí' : 'Sob encomenda'}</td>
                       <td>
                         {(p.variants || []).map((v) => (
                           <div key={v.id} style={{ fontSize: '0.78rem', marginBottom: '0.2rem' }}>
@@ -1212,7 +1221,7 @@ export function AdminApp() {
                           </div>
                         ))}
                       </td>
-                      <td>
+                      <td className="admin-product-actions">
                         <Button
                           type="button"
                           variant="outline"

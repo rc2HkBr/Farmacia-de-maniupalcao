@@ -252,6 +252,10 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
           </PageTransitionShared>
 
+          {activeImg.url_full?.startsWith('/assets/products/') && (
+            <small>Imagem ilustrativa da embalagem.</small>
+          )}
+
           {product.images.length > 1 ? (
             <div className="colatto-gallery-thumbs">
               {product.images.map((img, idx) => (

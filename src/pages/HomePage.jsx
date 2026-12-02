@@ -327,13 +327,16 @@ export function HomePage({ onOpenCart }) {
           </div>
 
           <div className="colatto-hero-media">
-            <img
-              src={banner.image_desktop_url}
-              alt="Frascos e potes de fórmulas manipuladas da Pharma Flora"
-              width="960"
-              height="1200"
-              fetchPriority="high"
-            />
+            <picture>
+              {banner.image_mobile_url && <source media="(max-width: 767px)" srcSet={banner.image_mobile_url} />}
+              <img
+                src={banner.image_desktop_url}
+                alt="Embalagens de exemplo para fórmulas manipuladas"
+                width="960"
+                height="1200"
+                fetchPriority="high"
+              />
+            </picture>
             <div className="colatto-floating-card colatto-floating-card--top">
               <IconFlask />
               <strong>Manipulado em Unaí</strong>
