@@ -490,7 +490,24 @@
 }
 
 /* ---------- Responsivo ---------- */
+.admin-mobile-navigation {
+  display: grid;
+  width: 100%;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.admin-mobile-navigation select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+}
+
 @media (min-width: 960px) {
+  .admin-mobile-navigation {
+    display: none;
+  }
+
   .admin-shell {
     grid-template-columns: 248px 1fr;
   }
@@ -504,7 +521,27 @@
 }
 
 @media (max-width: 959px) {
-  /* Tablet/celular: marca e ações no topo; menus quebram em linhas, sem cortar */
+  .admin-sidebar > button[data-tab] {
+    display: none;
+  }
+
+  .admin-sidebar .admin-nav-btn {
+    min-height: 44px;
+  }
+
+  .admin-registration-form :is(input, select, textarea) {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .admin-registration-form input[type="checkbox"] {
+    min-height: auto;
+  }
+
+  .admin-registration-actions .button {
+    min-height: 44px;
+  }
+
   .admin-sidebar {
     flex-direction: row;
     flex-wrap: wrap;
@@ -640,4 +677,44 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+
+@media (max-width: 639px) {
+  .admin-products-table,
+  .admin-products-table tbody,
+  .admin-products-table tr {
+    display: block;
+  }
+
+  .admin-products-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .admin-products-table tr {
+    padding: 0.65rem 0;
+    border-block-end: 1px solid var(--ad-line);
+  }
+
+  .admin-products-table td {
+    display: block;
+    padding: 0.25rem 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-products-table .admin-product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .admin-products-table .admin-product-actions .button {
+    min-height: 44px;
+  }
 }
