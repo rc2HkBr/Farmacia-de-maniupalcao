@@ -1103,6 +1103,24 @@ label {
 }
 
 @media (max-width: 640px) {
+  .site-header .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem;
+  }
+
+  .site-header .header-actions {
+    gap: 0;
+  }
+
+  .site-header .header-profile-link {
+    display: none;
+  }
+
+  .site-header .brand-wordmark {
+    gap: 0.3rem;
+    font-size: clamp(0.87rem, 4vw, 1.1rem);
+  }
+
   .colatto-title {
     font-size: clamp(2.5rem, 12vw, 3.5rem);
   }
