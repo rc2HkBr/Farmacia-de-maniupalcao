@@ -80,7 +80,7 @@ export function StoreFooter({ settings = {} }) {
             aria-label="Desenvolvido por RC2. Conheça nosso trabalho, abre em nova aba"
           >
             <span className="t-shimmer" data-text="Desenvolvido por RC2">Desenvolvido por RC2</span>
-            <span className="rc2-logo-shimmer" aria-hidden="true">RC2</span>
+            <img className="rc2-credit-logo" src="/brand/rc2-logo.png" alt="RC2" width="150" height="84" loading="lazy" />
             <small className="t-shimmer" data-text="Conheça nosso trabalho">Conheça nosso trabalho</small>
           </a>
 
