@@ -1,4 +1,4 @@
-import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { hasDatabaseUrl, query, getLocalStore, withTransaction } from '../db/client.js';
 import { sendTransactionalEmail } from './email.js';
 import { issueNfeForOrder } from './nfeProvider.js';
 import { releaseReservedStock } from './orders.js';
@@ -12,15 +12,15 @@ export function isInPersonOrder(order) {
   return false;
 }
 
-export async function logAudit({ admin, action, entityType, entityId = '', beforeData = null, afterData = null }) {
+export async function logAudit({ admin, action, entityType, entityId = '', beforeData = null, afterData = null }, execute = query) {
   const row = {
     admin_user_id: admin?.id || null,
     admin_email: admin?.email || 'system',
     action,
     entity_type: entityType,
     entity_id: String(entityId),
-    before_data: beforeData,
-    after_data: afterData,
+    before_data: structuredClone(beforeData),
+    after_data: structuredClone(afterData),
     ip_address: admin?.ip || '',
     created_at: new Date().toISOString(),
   };
@@ -33,7 +33,7 @@ export async function logAudit({ admin, action, entityType, entityId = '', befor
     return row;
   }
 
-  const [saved] = await query(
+  const [saved] = await execute(
     `INSERT INTO audit_logs (admin_user_id, admin_email, action, entity_type, entity_id, before_data, after_data, ip_address)
      VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8) RETURNING *`,
     [row.admin_user_id, row.admin_email, row.action, row.entity_type, row.entity_id, JSON.stringify(beforeData), JSON.stringify(afterData), row.ip_address]
@@ -551,6 +551,46 @@ export async function deleteAdminOrder({ orderId, admin }) {
   return { deleted: true, order_number: order.order_number };
 }
 
+export async function listCatalogSales() {
+  if (hasDatabaseUrl()) {
+    return query(`
+      SELECT sku, MAX(name) AS name, SUM(gross_cents)::float8 AS revenue_cents
+      FROM (
+        SELECT i.sku, p.name, i.total_cents AS gross_cents
+        FROM order_items i
+        JOIN orders o ON o.id = i.order_id
+        JOIN products p ON p.id = i.product_id
+        WHERE o.payment_status = 'approved' AND o.order_status <> 'cancelado'
+          AND o.created_at >= NOW() - INTERVAL '30 days'
+        UNION ALL
+        SELECT i.sku, p.name, i.line_total_cents
+        FROM pdv_sale_items i
+        JOIN pdv_sales s ON s.id = i.sale_id
+        JOIN product_variants v ON v.id = i.variant_id
+        JOIN products p ON p.id = v.product_id
+        WHERE s.created_at >= NOW() - INTERVAL '30 days'
+      ) sales
+      GROUP BY sku
+      ORDER BY revenue_cents DESC, sku
+    `);
+  }
+
+  const store = getLocalStore();
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const orderIds = new Set(store.orders.filter((order) =>
+    order.payment_status === 'approved' && order.order_status !== 'cancelado' &&
+    new Date(order.created_at).getTime() >= cutoff
+  ).map((order) => order.id));
+  const sales = new Map();
+  for (const item of store.order_items) {
+    if (!orderIds.has(item.order_id) || !item.product_id) continue;
+    const row = sales.get(item.sku) || { sku: item.sku, name: item.product_name, revenue_cents: 0 };
+    row.revenue_cents += Number(item.total_cents);
+    sales.set(item.sku, row);
+  }
+  return [...sales.values()];
+}
+
 export async function listAdminProducts() {
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
@@ -678,212 +718,225 @@ export async function saveRawMaterial(payload, admin) {
   return saved;
 }
 
-export async function saveAdminProduct(payload, admin) {
-  const isUpdate = Boolean(payload.id);
-  if (!payload.name || String(payload.name).trim().length < 2) {
+function productInteger(value, label, min = 0) {
+  const number = Number(value);
+  if (value === null || String(value).trim() === '' || !Number.isInteger(number) || number < min || number > 2147483647) {
+    throw new Error(`${label}: informe um número inteiro a partir de ${min}.`);
+  }
+  return number;
+}
+
+function productFields(payload, creating) {
+  const fields = {};
+  for (const field of ['name', 'description', 'short_description', 'model', 'ncm',
+    'pharmaceutical_form', 'dosage', 'active_ingredients', 'posology', 'contraindications']) {
+    if (payload[field] !== undefined) fields[field] = String(payload[field] ?? '').trim();
+  }
+  if ((creating || 'name' in fields) && (fields.name?.length ?? 0) < 2) {
     throw new Error('Nome do produto é obrigatório.');
   }
-  const slug = slugify(payload.slug || payload.name);
+  for (const field of ['active', 'featured', 'prescription_required']) {
+    if (payload[field] !== undefined) fields[field] = payload[field] === true || payload[field] === 'true';
+  }
+  for (const [field, label, min] of [
+    ['category_id', 'Categoria', 1], ['supplier_id', 'Fornecedor', 1],
+    ['weight_grams', 'Peso', 1], ['manipulation_days', 'Prazo de manipulação', 0],
+  ]) {
+    if (payload[field] !== undefined) fields[field] = productInteger(payload[field], label, min);
+  }
+  if (payload.default_stock_mode !== undefined) {
+    if (!['pronta_entrega_unai', 'dropshipping'].includes(payload.default_stock_mode)) {
+      throw new Error('Modalidade de estoque inválida.');
+    }
+    fields.default_stock_mode = payload.default_stock_mode;
+  }
+  if ('active_ingredients' in fields) fields.fabric_composition = fields.active_ingredients;
+  if ('posology' in fields) fields.care_instructions = fields.posology;
+  return fields;
+}
+
+function variantFields(input, current = {}) {
+  const fields = {};
+  for (const [field, label, min] of [
+    ['stock_qty', 'Estoque', 0], ['cost_cents', 'Custo', 0], ['price_cents', 'Preço', 1],
+  ]) {
+    if (input[field] !== undefined) fields[field] = productInteger(input[field], label, min);
+  }
+  if (input.stock_mode !== undefined) {
+    if (!['pronta_entrega_unai', 'dropshipping'].includes(input.stock_mode)) {
+      throw new Error('Modalidade de estoque inválida.');
+    }
+    fields.stock_mode = input.stock_mode;
+  }
+  if (input.status !== undefined && !['disponivel', 'esgotado', 'sob_consulta'].includes(input.status)) {
+    throw new Error('Status da apresentação inválido.');
+  }
+  if ('stock_qty' in fields || input.status !== undefined) {
+    const stock = fields.stock_qty ?? current.stock_qty;
+    fields.status = stock <= 0 ? 'esgotado' : input.status ??
+      (current.status === 'sob_consulta' ? 'sob_consulta' : 'disponivel');
+  }
+  return fields;
+}
+
+export async function saveAdminProduct(payload, admin) {
+  const id = payload.id == null ? null : productInteger(payload.id, 'Produto', 1);
+  const fields = productFields(payload, id === null);
+  const action = id === null ? 'create_product' : 'update_product';
+  if (payload.variants !== undefined && !Array.isArray(payload.variants)) {
+    throw new Error('Lista de apresentações inválida.');
+  }
+
+  if (id === null) {
+    const slug = slugify(payload.slug || fields.name);
+    if (!slug) throw new Error('Informe um nome que permita gerar o endereço do produto.');
+    const cost = productInteger(payload.cost_cents ?? 5000, 'Custo');
+    const margin = productInteger(payload.margin_bps ?? 6500, 'Margem');
+    const stockMode = fields.default_stock_mode ?? 'pronta_entrega_unai';
+    const product = {
+      category_id: 1,
+      supplier_id: 1,
+      slug,
+      description: '',
+      gender: payload.gender || 'unissex',
+      fabric_composition: String(payload.fabric_composition ?? ''),
+      care_instructions: String(payload.care_instructions ?? ''),
+      weight_grams: 180,
+      height_cm: productInteger(payload.height_cm ?? 10, 'Altura', 1),
+      width_cm: productInteger(payload.width_cm ?? 6, 'Largura', 1),
+      length_cm: productInteger(payload.length_cm ?? 6, 'Comprimento', 1),
+      default_stock_mode: stockMode,
+      pricing_mode: payload.pricing_mode || 'fixed',
+      product_kind: payload.product_kind || 'formula',
+      margin_bps: margin,
+      active: true,
+      featured: false,
+      is_new: true,
+      ...fields,
+    };
+    const variant = {
+      size: String(payload.size || '60 cápsulas').trim(),
+      color_name: String(payload.color_name || 'Frasco').trim(),
+      color_hex: payload.color_hex || '#2F5D46',
+      supplier_sku: payload.supplier_sku || '',
+      ean: String(payload.ean || ''),
+      stock_mode: stockMode,
+      active: true,
+      lead_time_min_days: stockMode === 'dropshipping' ? 2 : 1,
+      lead_time_max_days: stockMode === 'dropshipping' ? 5 : 2,
+      ...variantFields({
+        stock_qty: payload.stock_qty ?? 5,
+        cost_cents: cost,
+        price_cents: payload.price_cents ?? Math.max(1, calculatePriceFromMargin(cost, margin)),
+      }),
+    };
+    if (!variant.size || !variant.color_name) throw new Error('Informe a embalagem e a apresentação.');
+    const variantFor = (productId) => ({
+      ...variant, product_id: productId, sku: String(payload.sku || `FC-${productId}-60`).trim().toUpperCase(),
+    });
+    const photoFor = (productId) => ({
+      product_id: productId, color_name: '', view_type: 'frente',
+      url_thumb: payload.image_url, url_card: payload.image_url, url_full: payload.image_url,
+      alt_text: product.name, sort_order: 1,
+    });
+
+    if (!hasDatabaseUrl()) {
+      const store = getLocalStore();
+      if (!store.categories.some((category) => Number(category.id) === product.category_id) ||
+          !store.suppliers.some((supplier) => Number(supplier.id) === product.supplier_id)) {
+        throw new Error('Categoria ou fornecedor inválido.');
+      }
+      const newId = Math.max(0, ...store.products.map((item) => Number(item.id))) + 1;
+      const firstVariant = variantFor(newId);
+      if (!firstVariant.sku) throw new Error('Informe o SKU.');
+      if (store.products.some((item) => item.slug === slug)) throw new Error('Já existe um produto com esse endereço.');
+      const variants = store.products.flatMap((item) => item.variants || []);
+      if (variants.some((item) => item.sku === firstVariant.sku)) throw new Error('SKU já cadastrado.');
+      firstVariant.id = Math.max(1000, ...variants.map((item) => Number(item.id))) + 1;
+      const saved = { sales_count: 0, ...product, id: newId, variants: [firstVariant] };
+      store.products.push(saved);
+      if (payload.image_url) {
+        const imageId = Math.max(0, ...store.product_images.map((item) => Number(item.id))) + 1;
+        store.product_images.push({ ...photoFor(newId), id: imageId });
+      }
+      await logAudit({ admin, action, entityType: 'product', entityId: newId, afterData: saved });
+      return saved;
+    }
+
+    return withTransaction(async (tx) => {
+      const [saved] = await insertCatalogRow(tx, 'products', product);
+      const firstVariant = variantFor(saved.id);
+      if (!firstVariant.sku) throw new Error('Informe o SKU.');
+      const [savedVariant] = await insertCatalogRow(tx, 'product_variants', firstVariant);
+      if (payload.image_url) await insertCatalogRow(tx, 'product_images', photoFor(saved.id));
+      saved.variants = [savedVariant];
+      await logAudit({ admin, action, entityType: 'product', entityId: saved.id, afterData: saved }, tx);
+      return saved;
+    });
+  }
+
+  const getVariantUpdates = (variants) => {
+    const edited = new Set();
+    return (payload.variants || []).map((input) => {
+      const variantId = productInteger(input.id, 'Apresentação', 1);
+      const current = variants.find((variant) => Number(variant.id) === variantId);
+      if (!current || edited.has(variantId)) throw new Error('Apresentação inválida para este produto.');
+      edited.add(variantId);
+      return { current, fields: variantFields(input, current) };
+    });
+  };
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
-    if (isUpdate) {
-      const p = store.products.find((x) => Number(x.id) === Number(payload.id));
-      if (!p) throw new Error('Produto não encontrado.');
-      const before = { name: p.name, active: p.active, default_stock_mode: p.default_stock_mode };
-      Object.assign(p, {
-        name: payload.name,
-        category_id: Number(payload.category_id || p.category_id),
-        supplier_id: Number(payload.supplier_id || p.supplier_id),
-        description: payload.description ?? p.description,
-        model: payload.model ?? p.model ?? '',
-        ncm: payload.ncm ?? p.ncm ?? '',
-        gender: payload.gender || p.gender,
-        fabric_composition: payload.fabric_composition ?? p.fabric_composition,
-        care_instructions: payload.care_instructions ?? p.care_instructions,
-        weight_grams: Number(payload.weight_grams || p.weight_grams),
-        default_stock_mode: payload.default_stock_mode || p.default_stock_mode,
-        active: payload.active !== undefined ? Boolean(payload.active) : p.active,
-        featured: payload.featured !== undefined ? Boolean(payload.featured) : p.featured,
-        is_new: payload.is_new !== undefined ? Boolean(payload.is_new) : p.is_new,
-      });
-
-      if (Array.isArray(payload.variants)) {
-        for (const vPatch of payload.variants) {
-          const v = (p.variants || []).find((x) => Number(x.id) === Number(vPatch.id));
-          if (v) {
-            if (vPatch.stock_qty !== undefined) {
-              v.stock_qty = Math.max(0, Number(vPatch.stock_qty));
-              v.status = v.stock_qty > 0 ? 'disponivel' : 'esgotado';
-            }
-            if (vPatch.cost_cents !== undefined) v.cost_cents = Math.max(0, Number(vPatch.cost_cents));
-            if (vPatch.price_cents !== undefined) v.price_cents = Math.max(100, Number(vPatch.price_cents));
-            if (vPatch.stock_mode) v.stock_mode = vPatch.stock_mode;
-            if (vPatch.status) v.status = vPatch.status;
-          }
-        }
-      }
-      await logAudit({ admin, action: 'update_product', entityType: 'product', entityId: p.id, beforeData: before, afterData: { name: p.name, active: p.active } });
-      return p;
+    const product = store.products.find((item) => Number(item.id) === id);
+    if (!product) throw new Error('Produto não encontrado.');
+    if (fields.category_id && !store.categories.some((item) => Number(item.id) === fields.category_id)) {
+      throw new Error('Categoria inválida.');
     }
-
-    const newId = Math.max(0, ...store.products.map((x) => x.id)) + 1;
-    const costCents = Math.max(0, Number(payload.cost_cents || 5000));
-    const marginBps = Number(payload.margin_bps || 6500);
-    const priceCents = Number(payload.price_cents) || calculatePriceFromMargin(costCents, marginBps);
-    const stockMode = payload.default_stock_mode || 'pronta_entrega_unai';
-    const nextVarId = Math.max(1000, ...store.products.flatMap((x) => (x.variants || []).map((v) => v.id))) + 1;
-
-    const newProd = {
-      id: newId,
-      category_id: Number(payload.category_id || 1),
-      supplier_id: Number(payload.supplier_id || 1),
-      name: payload.name.trim(),
-      slug,
-      description: payload.description || 'Fórmula manipulada Farmácia Colatto.',
-      short_description: payload.short_description || '',
-      gender: payload.gender || 'unissex',
-      tags: stockMode === 'pronta_entrega_unai' ? ['Manipulado em Unaí'] : ['Lançamento'],
-      fabric_composition: payload.active_ingredients || payload.fabric_composition || 'Ativos farmacêuticos selecionados',
-      active_ingredients: payload.active_ingredients || payload.fabric_composition || 'Ativos farmacêuticos selecionados',
-      care_instructions: payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',
-      posology: payload.posology || payload.care_instructions || 'Conforme orientação do profissional habilitado.',
-      pharmaceutical_form: payload.pharmaceutical_form || 'Cápsulas vegetais',
-      dosage: payload.dosage || 'Conforme prescrição',
-      contraindications: payload.contraindications || 'Gestantes, lactantes e menores devem consultar profissional habilitado.',
-      manipulation_days: Number(payload.manipulation_days ?? 1),
-      prescription_required: Boolean(payload.prescription_required),
-      product_kind: payload.product_kind || 'formula',
-      size_chart: [{ tamanho: payload.size || '60 cápsulas', observacao: 'Apresentação padrão' }],
-      weight_grams: Number(payload.weight_grams || 180),
-      height_cm: Number(payload.height_cm || 10),
-      width_cm: Number(payload.width_cm || 6),
-      length_cm: Number(payload.length_cm || 6),
-      pricing_mode: payload.pricing_mode || 'fixed',
-      margin_bps: marginBps,
-      default_stock_mode: stockMode,
-      active: true,
-      featured: Boolean(payload.featured),
-      is_new: true,
-      sales_count: 0,
-      variants: [
-        {
-          id: nextVarId,
-          sku: String(payload.sku || `FC-${newId}-${Date.now().toString().slice(-4)}`).toUpperCase(),
-          supplier_sku: payload.supplier_sku || '',
-          color_name: payload.color_name || 'Frasco',
-          color_hex: payload.color_hex || '#2F5D46',
-          size: payload.size || '60 cápsulas',
-          stock_mode: stockMode,
-          stock_qty: Number(payload.stock_qty ?? 5),
-          status: Number(payload.stock_qty ?? 5) > 0 ? 'disponivel' : 'esgotado',
-          cost_cents: costCents,
-          price_cents: priceCents,
-          lead_time_min_days: stockMode === 'pronta_entrega_unai' ? 1 : 2,
-          lead_time_max_days: stockMode === 'pronta_entrega_unai' ? 2 : 5,
-          ean: String(payload.ean || ''),
-        },
-      ],
-    };
-    newProd.model = String(payload.model || '');
-    newProd.ncm = String(payload.ncm || '');
-    store.products.push(newProd);
-
-    const fallbackImg = store.product_images[0];
-    const uploadedUrl = payload.image_url || fallbackImg.url_card;
-    store.product_images.push(
-      { id: store.product_images.length + 1, product_id: newId, color_name: payload.color_name || 'Preto', view_type: 'frente', url_thumb: uploadedUrl, url_card: uploadedUrl, url_full: uploadedUrl, alt_text: `${newProd.name} — frente`, sort_order: 1 },
-      { id: store.product_images.length + 2, product_id: newId, color_name: payload.color_name || 'Preto', view_type: 'costas', url_thumb: uploadedUrl, url_card: uploadedUrl, url_full: uploadedUrl, alt_text: `${newProd.name} — costas`, sort_order: 2 },
-      { id: store.product_images.length + 3, product_id: newId, color_name: payload.color_name || 'Preto', view_type: 'detalhe', url_thumb: uploadedUrl, url_card: uploadedUrl, url_full: uploadedUrl, alt_text: `${newProd.name} — detalhe`, sort_order: 3 }
-    );
-
-    await logAudit({ admin, action: 'create_product', entityType: 'product', entityId: newId, afterData: { name: newProd.name } });
-    return newProd;
+    if (fields.supplier_id && !store.suppliers.some((item) => Number(item.id) === fields.supplier_id)) {
+      throw new Error('Fornecedor inválido.');
+    }
+    const updates = getVariantUpdates(product.variants || []);
+    const before = structuredClone(product);
+    Object.assign(product, fields);
+    for (const update of updates) Object.assign(update.current, update.fields);
+    await logAudit({ admin, action, entityType: 'product', entityId: id, beforeData: before, afterData: product });
+    return product;
   }
 
-  // Postgres CRUD
-  if (isUpdate) {
-    const [updated] = await query(
-      `UPDATE products SET
-        name = COALESCE($1, name),
-        active = COALESCE($2, active),
-        featured = COALESCE($3, featured),
-        default_stock_mode = COALESCE($4, default_stock_mode),
-        model = COALESCE($6, model),
-        ncm = COALESCE($7, ncm),
-        updated_at = NOW()
-       WHERE id = $5 RETURNING *`,
-      [payload.name, payload.active, payload.featured, payload.default_stock_mode, payload.id, payload.model ?? null, payload.ncm ?? null]
-    );
-    if (Array.isArray(payload.variants)) {
-      for (const v of payload.variants) {
-        await query(
-          `UPDATE product_variants SET
-            stock_qty = COALESCE($1, stock_qty),
-            price_cents = COALESCE($2, price_cents),
-            cost_cents = COALESCE($3, cost_cents),
-            stock_mode = COALESCE($4, stock_mode),
-            status = CASE WHEN COALESCE($1, stock_qty) <= 0 THEN 'esgotado' ELSE COALESCE($5, 'disponivel') END,
-            updated_at = NOW()
-           WHERE id = $6`,
-          [v.stock_qty, v.price_cents, v.cost_cents, v.stock_mode, v.status, v.id]
-        );
-      }
+  return withTransaction(async (tx) => {
+    const [before] = await tx('SELECT * FROM products WHERE id = $1 FOR UPDATE', [id]);
+    if (!before) throw new Error('Produto não encontrado.');
+    before.variants = await tx('SELECT * FROM product_variants WHERE product_id = $1 ORDER BY id FOR UPDATE', [id]);
+    const updates = getVariantUpdates(before.variants);
+    const saved = await updateCatalogRow(tx, 'products', before, fields);
+    const savedVariants = new Map();
+    for (const update of updates) {
+      const variant = await updateCatalogRow(tx, 'product_variants', update.current, update.fields);
+      savedVariants.set(variant.id, variant);
     }
-    await logAudit({ admin, action: 'update_product', entityType: 'product', entityId: payload.id, afterData: payload });
-    return updated;
-  }
+    const after = { ...saved, variants: before.variants.map((item) => savedVariants.get(item.id) ?? item) };
+    await logAudit({ admin, action, entityType: 'product', entityId: id, beforeData: before, afterData: after }, tx);
+    return after;
+  });
+}
 
-  const [created] = await query(
-    `INSERT INTO products (category_id, supplier_id, name, slug, description, gender, fabric_composition, care_instructions, active_ingredients, pharmaceutical_form, dosage, posology, contraindications, manipulation_days, prescription_required, product_kind, weight_grams, height_cm, width_cm, length_cm, default_stock_mode, active, featured, is_new, model, ncm)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,10,6,6,$18,TRUE,$19,TRUE,$20,$21) RETURNING *`,
-    [
-      Number(payload.category_id || 1),
-      Number(payload.supplier_id || 1),
-      payload.name.trim(),
-      slug,
-      payload.description || 'Fórmula manipulada Farmácia Colatto.',
-      payload.gender || 'unissex',
-      payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
-      payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',
-      payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
-      payload.pharmaceutical_form || 'Cápsulas vegetais',
-      payload.dosage || 'Conforme prescrição',
-      payload.posology || payload.care_instructions || 'Conforme orientação profissional.',
-      payload.contraindications || '',
-      Number(payload.manipulation_days ?? 1),
-      Boolean(payload.prescription_required),
-      payload.product_kind || 'formula',
-      Number(payload.weight_grams || 180),
-      payload.default_stock_mode || 'pronta_entrega_unai',
-      Boolean(payload.featured),
-      String(payload.model || ''),
-      String(payload.ncm || ''),
-    ]
+// Tabelas e colunas vêm exclusivamente dos campos definidos neste serviço.
+function insertCatalogRow(tx, table, row) {
+  const columns = Object.keys(row);
+  const placeholders = columns.map((_, index) => `$${index + 1}`);
+  return tx(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`, Object.values(row));
+}
+
+async function updateCatalogRow(tx, table, current, fields) {
+  const columns = Object.keys(fields);
+  if (!columns.length) return current;
+  const assignments = columns.map((column, index) => `${column} = $${index + 2}`);
+  const [saved] = await tx(
+    `UPDATE ${table} SET ${assignments.join(', ')}, updated_at = NOW() WHERE id = $1 RETURNING *`,
+    [current.id, ...Object.values(fields)]
   );
-
-  await query(
-    `INSERT INTO product_variants (product_id, sku, supplier_sku, color_name, color_hex, size, stock_mode, stock_qty, status, cost_cents, price_cents, lead_time_min_days, lead_time_max_days, ean)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'disponivel',$9,$10,$11,$12,$13)`,
-    [
-      created.id,
-      String(payload.sku || `FC-${created.id}-60`).toUpperCase(),
-      payload.supplier_sku || '',
-      payload.color_name || 'Frasco',
-      payload.color_hex || '#2F5D46',
-      payload.size || '60 cápsulas',
-      payload.default_stock_mode || 'pronta_entrega_unai',
-      Number(payload.stock_qty ?? 5),
-      Number(payload.cost_cents || 5000),
-      Number(payload.price_cents || 12990),
-      payload.default_stock_mode === 'dropshipping' ? 2 : 1,
-      payload.default_stock_mode === 'dropshipping' ? 5 : 2,
-      String(payload.ean || ''),
-    ]
-  );
-
-  await logAudit({ admin, action: 'create_product', entityType: 'product', entityId: created.id, afterData: { name: created.name } });
-  return created;
+  return saved;
 }
 
 export async function getAdminSettingsAndMarketing() {

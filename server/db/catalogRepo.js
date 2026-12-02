@@ -106,11 +106,11 @@ export async function getPublicSettings() {
 function sanitizeSettings(s) {
   return {
     store_name: s.store_name || 'Farmácia Colatto',
-    legal_name: s.legal_name || 'Floriano Antonio Ratkiewicz Ltda – ME',
+    legal_name: s.legal_name || 'Floriano Antônio Ratkiewicz Ltda',
     cnpj: s.cnpj || '15.515.874/0001-59',
     city: s.city || 'Unaí',
     state: s.state || 'MG',
-    origin_cep: s.origin_cep || '38610000',
+    origin_cep: s.origin_cep || '38610026',
     unai_cep_start: s.unai_cep_start || '38610000',
     unai_cep_end: s.unai_cep_end || '38629999',
     whatsapp: s.whatsapp || '5538998269950',
@@ -118,7 +118,7 @@ function sanitizeSettings(s) {
     phone_secondary: s.phone_secondary || '(38) 3676-7002',
     instagram: s.instagram || '@farmaciacolatto',
     email: s.email || 'atendimento@farmaciacolatto.com.br',
-    address: s.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000',
+    address: s.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026',
     support_hours: s.support_hours || 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h',
     announcement_text: s.announcement_text || '',
     pix_discount_bps: Number(s.pix_discount_bps ?? 0),

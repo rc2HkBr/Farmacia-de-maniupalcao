@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { hasDatabaseUrl, query, getLocalStore, isProductionRuntime } from '../db/client.js';
 import { decryptSensitive, encryptSensitive } from '../utils/crypto.js';
 import { checkRateLimit, getClientIp } from './rateLimit.js';
 
@@ -188,9 +188,8 @@ async function getOwnerAdmin() {
 }
 
 export async function authenticateAdminRequest(req) {
-  // ATENÇÃO: acesso aberto ao /admin (sem login). Só com ADMIN_OPEN_ACCESS=true na Vercel.
-  // Usa o primeiro admin ativo do banco como identidade, para que 2FA e auditoria funcionem.
-  if (process.env.ADMIN_OPEN_ACCESS === 'true') {
+  // Acesso aberto disponível apenas no ambiente de demonstração local.
+  if (process.env.ADMIN_OPEN_ACCESS === 'true' && !process.env.VERCEL && !isProductionRuntime() && !hasDatabaseUrl()) {
     const owner = await getOwnerAdmin();
     return {
       id: owner?.id ?? null,

@@ -7,9 +7,9 @@ import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.j
 export function LegalPage({ pageType = 'privacidade', settings = {} }) {
   const storeName = settings.store_name || 'Farmácia Colatto';
   const email = settings.email || 'atendimento@farmaciacolatto.com.br';
-  const legalName = settings.legal_name || 'Floriano Antonio Ratkiewicz Ltda – ME';
+  const legalName = settings.legal_name || 'Floriano Antônio Ratkiewicz Ltda';
   const cnpj = settings.cnpj || '15.515.874/0001-59';
-  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000';
+  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026';
   const pharmacist = settings.pharmacist_name || 'Farmacêutica Responsável';
   const crf = settings.pharmacist_crf || 'CRF-MG 00000';
 
@@ -101,7 +101,8 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           <a href={`mailto:${email}`} style={{ textDecoration: 'underline' }}>
             {email}
           </a>
-          , telefones (38) 3676-1498 / (38) 3676-7002 ou WhatsApp (38) 99826-9950.
+          , telefone <a href={`tel:+55${(settings.phone_primary || '(38) 3676-1498').replace(/\D/g, '')}`}>{settings.phone_primary || '(38) 3676-1498'}</a>
+          {' '}ou <a href={`https://wa.me/${String(settings.whatsapp || '5538998269950').replace(/\D/g, '')}`}>WhatsApp</a>.
         </p>
       </section>
     );

@@ -3,9 +3,9 @@
 Plataforma completa para a **Farmácia Colatto**, em **Unaí - MG**, unindo loja online, catálogo de fórmulas magistrais, envio de receitas para orçamento, retirada/entrega local, envio nacional e painel administrativo com PDV, curva ABC, NF-e, auditoria e conformidade LGPD.
 
 - **Farmácia:** Farmácia Colatto
-- **Razão social:** Floriano Antonio Ratkiewicz Ltda – ME
+- **Razão social:** Floriano Antônio Ratkiewicz Ltda
 - **CNPJ:** 15.515.874/0001-59
-- **Endereço:** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000
+- **Endereço:** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-026
 - **Telefones:** (38) 3676-1498 / (38) 3676-7002
 - **WhatsApp:** (38) 99826-9950
 - **Instagram:** @farmaciacolatto

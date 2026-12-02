@@ -99,8 +99,8 @@ export function ProductCard({
       style={{ display: 'block', width: '100%', height: '100%' }}
     >
       <img
-        src={primaryImg.url_card || ''}
-        srcSet={`${primaryImg.url_card || ''} 600w, ${primaryImg.url_full || primaryImg.url_card || ''} 1000w`}
+        src={primaryImg.url_card || '/brand/logo-mark.png'}
+        srcSet={primaryImg.url_card && primaryImg.url_full ? `${primaryImg.url_card} 600w, ${primaryImg.url_full} 1000w` : undefined}
         sizes="(max-width: 767px) 48vw, 24vw"
         alt={primaryImg.alt_text || product.name}
         width="600"

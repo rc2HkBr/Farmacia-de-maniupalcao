@@ -49,7 +49,7 @@ export function applySeo({
       streetAddress: settings.address || 'Rua São José, 768 — Centro',
       addressLocality: 'Unaí',
       addressRegion: 'MG',
-      postalCode: '38610-000',
+      postalCode: settings.origin_cep || '38610026',
       addressCountry: 'BR',
     },
     openingHours: ['Mo-Fr 07:00-19:00', 'Sa 07:00-12:00'],

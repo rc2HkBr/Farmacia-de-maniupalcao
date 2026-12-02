@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     const result = await searchPublicProducts(q, parsedLimit);
 
     return sendJson(res, 200, result, {
-      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=3600',
+      'Cache-Control': 'no-store',
     });
   } catch (err) {
     console.error('[api/storefront/search]', err);

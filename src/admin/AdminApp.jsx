@@ -168,6 +168,13 @@ export function AdminApp() {
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [tabData, setTabData] = useState(null);
   const [tabError, setTabError] = useState('');
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editingMaterial, setEditingMaterial] = useState(null);
+  const [productFilter, setProductFilter] = useState('');
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [savingMaterial, setSavingMaterial] = useState(false);
+  const selectedTab = useRef(currentTab);
+  const tabRequest = useRef(0);
   const [orderStageFilter, setOrderStageFilter] = useState('');
 
   // Import CSV state
@@ -198,9 +205,10 @@ export function AdminApp() {
   }, [loginError, admin]);
 
   const loadTabData = async (tab = currentTab) => {
+    if (tab !== selectedTab.current) return;
+    const request = ++tabRequest.current;
     setTabError('');
-    setTabData(null);
-    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions') return;
+    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'ajuda' || tab === 'prescriptions') return;
     try {
       const endpointMap = {
         dashboard: '/api/admin/dashboard',
@@ -209,10 +217,12 @@ export function AdminApp() {
         shipping: '/api/admin/settings',
         marketing: '/api/admin/settings',
         audit: '/api/admin/audit',
+        abc: '/api/admin/dashboard?view=abc',
       };
       const res = await adminFetch(endpointMap[tab]);
-      setTabData(res);
+      if (request === tabRequest.current && tab === selectedTab.current) setTabData(res);
     } catch (err) {
+      if (request !== tabRequest.current || tab !== selectedTab.current) return;
       if (err.status === 401) {
         setAdmin(null);
         setLoginError('Sessão expirada. Faça login novamente.');
@@ -423,23 +433,44 @@ export function AdminApp() {
     loadTabData('orders');
   };
 
-  const handleCreateProduct = async (e) => {
+  const handleSaveProduct = async (e) => {
     e.preventDefault();
-    const formEl = e.target;
-    const fd = new FormData(formEl);
-    await adminFetch('/api/admin/products', {
-      method: 'POST',
-      body: JSON.stringify(Object.fromEntries(fd.entries())),
-    });
-    showToast('Fórmula/produto cadastrado no catálogo!', { variant: 'success' });
-    formEl.reset();
-    loadTabData('products');
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = Object.fromEntries([...fd].filter(([name]) => !name.startsWith('variant_')));
+    payload.prescription_required = fd.has('prescription_required');
+    if (editingProduct) {
+      payload.id = editingProduct.id;
+      payload.variants = (editingProduct.variants || []).map((variant) => ({
+        id: variant.id,
+        ...Object.fromEntries(['stock_qty', 'cost_cents', 'price_cents'].flatMap((field) => {
+          const value = fd.get(`variant_${variant.id}_${field}`);
+          return Number(value) === Number(variant[field]) ? [] : [[field, value]];
+        })),
+      })).filter((variant) => Object.keys(variant).length > 1);
+    }
+    setSavingProduct(true);
+    try {
+      await adminFetch('/api/admin/products', {
+        method: editingProduct ? 'PATCH' : 'POST',
+        body: JSON.stringify(payload),
+      });
+      showToast(editingProduct ? 'Produto atualizado.' : 'Produto cadastrado.', { variant: 'success' });
+      form.reset();
+      setEditingProduct(null);
+      await loadTabData('products');
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    } finally {
+      setSavingProduct(false);
+    }
   };
 
   const handleSaveRawMaterial = async (e) => {
     e.preventDefault();
-    const formEl = e.target;
+    const formEl = e.currentTarget;
     const fd = new FormData(formEl);
+    setSavingMaterial(true);
     try {
       await adminFetch('/api/admin/products', {
         method: 'POST',
@@ -459,19 +490,29 @@ export function AdminApp() {
       });
       showToast('Insumo salvo com sucesso!', { variant: 'success' });
       formEl.reset();
-      loadTabData('products');
+      setEditingMaterial(null);
+      await loadTabData('products');
     } catch (err) {
       showToast(err.message, { variant: 'danger' });
+    } finally {
+      setSavingMaterial(false);
     }
   };
 
   const handleToggleProduct = async (prod) => {
-    await adminFetch('/api/admin/products', {
-      method: 'PATCH',
-      body: JSON.stringify({ id: Number(prod.id), active: !prod.active }),
-    });
-    showToast(prod.active ? 'Produto desativado' : 'Produto reativado', { variant: 'success' });
-    loadTabData('products');
+    setSavingProduct(true);
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: Number(prod.id), active: !prod.active }),
+      });
+      showToast(prod.active ? 'Produto desativado.' : 'Produto reativado.', { variant: 'success' });
+      await loadTabData('products');
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    } finally {
+      setSavingProduct(false);
+    }
   };
 
   const handleCsvPreview = async () => {
@@ -597,8 +638,8 @@ export function AdminApp() {
             className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
             data-tab={t.id}
             onClick={() => {
-              // Limpa os dados da aba anterior na mesma ação, senão a nova aba
-              // renderiza com dados de outra aba e a tela quebra.
+              if (t.id === selectedTab.current) return;
+              selectedTab.current = t.id;
               setTabData(null);
               setTabError('');
               setCurrentTab(t.id);
@@ -699,7 +740,7 @@ export function AdminApp() {
               <Alert.Description>Erro: {tabError}</Alert.Description>
             </Alert.Content>
           </Alert>
-        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'abc' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && !tabData ? (
+        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && !tabData ? (
           <AdminModuleSkeleton />
         ) : null}
 
@@ -1085,38 +1126,61 @@ export function AdminApp() {
             <PhotoBulkUpload />
             <Card className="admin-panel rounded-none shadow-none">
               <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
-                Novo Produto Rápido
+                {editingProduct ? `Editar produto · ${editingProduct.name}` : 'Novo produto'}
               </h2>
               <form
+                key={editingProduct?.id ?? 'new-product'}
                 id="adm-new-product"
-                onSubmit={handleCreateProduct}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0.65rem' }}
+                onSubmit={handleSaveProduct}
+                className="admin-registration-form"
               >
-                <input name="name" required className="admin-input" placeholder="Nome do produto" />
-                <input name="sku" required className="admin-input" placeholder="SKU (ex.: CS-NOV-01-M)" />
-                <select name="category_id" className="admin-select">
-                  {tabData.categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <select name="default_stock_mode" className="admin-select">
-                  <option value="pronta_entrega_unai">Pronta Entrega Unaí</option>
-                  <option value="dropshipping">Dropshipping Fornecedor</option>
-                </select>
-                <input name="color_name" required className="admin-input" placeholder="Embalagem (ex.: Frasco)" />
-                <input name="size" required className="admin-input" placeholder="Apresentação (ex.: 60 cápsulas)" />
-                <input name="stock_qty" type="number" required className="admin-input" placeholder="Estoque" defaultValue={5} />
-                <input name="cost_cents" type="number" required className="admin-input" placeholder="Custo em centavos" defaultValue={5000} />
-                <input name="price_cents" type="number" required className="admin-input" placeholder="Preço venda centavos" defaultValue={12990} />
-                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
-                  Cadastrar Produto
-                </Button>
+                <label>Nome do produto<input name="name" required className="admin-input" defaultValue={editingProduct?.name} /></label>
+                <label>Categoria<select name="category_id" className="admin-select" defaultValue={editingProduct?.category_id}>
+                  {tabData.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select></label>
+                <label>Modalidade<select name="default_stock_mode" className="admin-select" defaultValue={editingProduct?.default_stock_mode}>
+                  <option value="pronta_entrega_unai">Pronta entrega Unaí</option>
+                  <option value="dropshipping">Sob encomenda do fornecedor</option>
+                </select></label>
+                <label>Modelo<input name="model" className="admin-input" defaultValue={editingProduct?.model} /></label>
+                <label>NCM<input name="ncm" className="admin-input" defaultValue={editingProduct?.ncm} /></label>
+                <label>Forma farmacêutica<input name="pharmaceutical_form" className="admin-input" defaultValue={editingProduct?.pharmaceutical_form} /></label>
+                <label>Prazo de manipulação (dias)<input name="manipulation_days" className="admin-input" type="number" min="0" required defaultValue={editingProduct?.manipulation_days ?? 1} /></label>
+                <label>Peso para envio (g)<input name="weight_grams" className="admin-input" type="number" min="1" required defaultValue={editingProduct?.weight_grams ?? 180} /></label>
+                <label>Descrição<textarea name="description" className="admin-input" rows={2} defaultValue={editingProduct?.description} /></label>
+                <label>Ativos<textarea name="active_ingredients" className="admin-input" rows={2} defaultValue={editingProduct?.active_ingredients || editingProduct?.fabric_composition} /></label>
+                <label>Dosagem<input name="dosage" className="admin-input" defaultValue={editingProduct?.dosage} /></label>
+                <label>Posologia<textarea name="posology" className="admin-input" rows={2} defaultValue={editingProduct?.posology || editingProduct?.care_instructions} /></label>
+                <label>Contraindicações<textarea name="contraindications" className="admin-input" rows={2} defaultValue={editingProduct?.contraindications} /></label>
+                <label className="admin-registration-check"><input name="prescription_required" type="checkbox" defaultChecked={editingProduct?.prescription_required} /> Exige receita</label>
+                {editingProduct ? (editingProduct.variants || []).map((variant) => (
+                  <fieldset key={variant.id} className="admin-registration-variant">
+                    <legend>{variant.sku} · {variant.color_name} · {variant.size}</legend>
+                    <label>Estoque<input name={`variant_${variant.id}_stock_qty`} type="number" min="0" required className="admin-input" defaultValue={variant.stock_qty} /></label>
+                    <label>Custo (centavos)<input name={`variant_${variant.id}_cost_cents`} type="number" min="0" required className="admin-input" defaultValue={variant.cost_cents} /></label>
+                    <label>Preço (centavos)<input name={`variant_${variant.id}_price_cents`} type="number" min="1" required className="admin-input" defaultValue={variant.price_cents} /></label>
+                  </fieldset>
+                )) : (
+                  <>
+                    <label>SKU<input name="sku" required className="admin-input" placeholder="Ex. COL-NOVO-60" /></label>
+                    <label>Embalagem<input name="color_name" required className="admin-input" placeholder="Ex. Frasco" /></label>
+                    <label>Apresentação<input name="size" required className="admin-input" placeholder="Ex. 60 cápsulas" /></label>
+                    <label>Estoque<input name="stock_qty" type="number" min="0" required className="admin-input" defaultValue={0} /></label>
+                    <label>Custo (centavos)<input name="cost_cents" type="number" min="0" required className="admin-input" /></label>
+                    <label>Preço (centavos)<input name="price_cents" type="number" min="1" required className="admin-input" /></label>
+                  </>
+                )}
+                <div className="admin-registration-actions">
+                  <Button type="submit" variant="primary" isDisabled={savingProduct} className="rounded-sm font-semibold">
+                    {savingProduct ? 'Salvando…' : editingProduct ? 'Salvar alterações' : 'Cadastrar produto'}
+                  </Button>
+                  {editingProduct && <Button type="button" variant="outline" isDisabled={savingProduct} onPress={() => setEditingProduct(null)}>Cancelar edição</Button>}
+                </div>
               </form>
             </Card>
 
             <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
+              <input type="search" className="admin-input" aria-label="Buscar produtos" placeholder="Buscar por nome ou SKU" value={productFilter} onChange={(event) => setProductFilter(event.target.value)} />
               <table className="admin-table">
                 <thead>
                   <tr>
@@ -1127,7 +1191,11 @@ export function AdminApp() {
                   </tr>
                 </thead>
                 <tbody>
-                  {tabData.products.map((p) => (
+                  {tabData.products.filter((product) => {
+                    const term = productFilter.trim().toLocaleLowerCase('pt-BR');
+                    return [product.name, ...(product.variants || []).map((variant) => variant.sku)]
+                      .some((value) => value?.toLocaleLowerCase('pt-BR').includes(term));
+                  }).map((p) => (
                     <tr key={p.id}>
                       <td>
                         <strong>{p.name}</strong>
@@ -1149,10 +1217,15 @@ export function AdminApp() {
                           variant="outline"
                           size="sm"
                           className="rounded-sm"
+                          isDisabled={savingProduct}
                           onPress={() => handleToggleProduct(p)}
                         >
                           {p.active ? 'Ativo (Desativar)' : 'Inativo (Ativar)'}
                         </Button>
+                        <Button type="button" variant="outline" size="sm" isDisabled={savingProduct} onPress={() => {
+                          setEditingProduct(p);
+                          document.getElementById('adm-new-product')?.scrollIntoView({ block: 'start' });
+                        }}>Editar produto</Button>
                       </td>
                     </tr>
                   ))}
@@ -1164,33 +1237,35 @@ export function AdminApp() {
                 Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})
               </h2>
               <form
+                key={editingMaterial?.code ?? 'new-material'}
                 id="adm-raw-material"
                 onSubmit={handleSaveRawMaterial}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
               >
-                <input name="code" required className="admin-input" placeholder="Código (ex.: MP-ZN-01)" />
-                <input name="name" required className="admin-input" placeholder="Nome do ativo / insumo" />
-                <select name="kind" className="admin-select" defaultValue="ativo">
+                <input name="code" defaultValue={editingMaterial?.code} readOnly={Boolean(editingMaterial)} required className="admin-input" placeholder="Código (ex.: MP-ZN-01)" />
+                <input name="name" defaultValue={editingMaterial?.name} required className="admin-input" placeholder="Nome do ativo / insumo" />
+                <select name="kind" className="admin-select" defaultValue={editingMaterial?.kind ?? "ativo"}>
                   <option value="ativo">Ativo</option>
                   <option value="excipiente">Excipiente</option>
                   <option value="capsula">Cápsula</option>
                   <option value="embalagem">Embalagem / Frasco</option>
                 </select>
-                <select name="unit" className="admin-select" defaultValue="g">
+                <select name="unit" className="admin-select" defaultValue={editingMaterial?.unit ?? "g"}>
                   <option value="g">g (gramas)</option>
                   <option value="mg">mg</option>
                   <option value="ml">ml</option>
                   <option value="un">un (unidades)</option>
                 </select>
-                <input name="stock_qty" type="number" required className="admin-input" placeholder="Estoque atual" defaultValue={500} />
-                <input name="min_stock_qty" type="number" required className="admin-input" placeholder="Estoque mínimo" defaultValue={100} />
-                <input name="supplier_lot" className="admin-input" placeholder="Lote fornecedor" />
-                <input name="expires_at" type="date" className="admin-input" aria-label="Validade do lote" />
-                <input name="equivalence_factor" type="number" step="0.01" className="admin-input" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
-                <input name="cost_per_unit_cents" type="number" className="admin-input" placeholder="Custo/un (centavos)" defaultValue={15} />
-                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
-                  Salvar Insumo
+                <input name="stock_qty" type="number" required className="admin-input" placeholder="Estoque atual" defaultValue={editingMaterial?.stock_qty ?? 500} />
+                <input name="min_stock_qty" type="number" required className="admin-input" placeholder="Estoque mínimo" defaultValue={editingMaterial?.min_stock_qty ?? 100} />
+                <input name="supplier_lot" defaultValue={editingMaterial?.supplier_lot} className="admin-input" placeholder="Lote fornecedor" />
+                <input name="expires_at" defaultValue={String(editingMaterial?.expires_at || "").slice(0, 10)} type="date" className="admin-input" aria-label="Validade do lote" />
+                <input name="equivalence_factor" type="number" step="0.01" className="admin-input" placeholder="Fator equiv. (1.0)" defaultValue={editingMaterial?.equivalence_factor ?? "1.0"} />
+                <input name="cost_per_unit_cents" type="number" className="admin-input" placeholder="Custo/un (centavos)" defaultValue={editingMaterial?.cost_per_unit_cents ?? 15} />
+                <Button type="submit" isDisabled={savingMaterial} variant="primary" className="rounded-sm font-semibold">
+                  {savingMaterial ? "Salvando…" : editingMaterial ? "Atualizar insumo" : "Salvar insumo"}
                 </Button>
+                {editingMaterial && <Button type="button" variant="outline" isDisabled={savingMaterial} onPress={() => setEditingMaterial(null)}>Cancelar edição</Button>}
               </form>
               <table className="admin-table">
                 <thead>
@@ -1201,6 +1276,7 @@ export function AdminApp() {
                     <th>Estoque / Mín.</th>
                     <th>Lote &amp; Validade</th>
                     <th>Fator Eq.</th>
+                    <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1217,6 +1293,10 @@ export function AdminApp() {
                       </td>
                       <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
                       <td>{rm.equivalence_factor || 1}</td>
+                      <td><Button type="button" variant="outline" size="sm" isDisabled={savingMaterial} onPress={() => {
+                        setEditingMaterial(rm);
+                        document.getElementById('adm-raw-material')?.scrollIntoView({ block: 'start' });
+                      }}>Editar insumo</Button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1230,7 +1310,7 @@ export function AdminApp() {
         {currentTab === 'fiscal' ? <FiscalPanel /> : null}
         {currentTab === 'integrations' ? <IntegrationsPanel /> : null}
         {currentTab === 'pdv' ? <PdvPanel /> : null}
-        {currentTab === 'abc' ? <AbcPanel /> : null}
+        {currentTab === 'abc' && tabData ? <AbcPanel sales={tabData.sales} /> : null}
         {currentTab === 'ajuda' ? <HelpPanel /> : null}
         {currentTab === 'import' ? (
           <>

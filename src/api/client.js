@@ -59,40 +59,9 @@ async function request(url, options = {}) {
   return exec;
 }
 
-const HOME_STORAGE_KEY = 'colatto_home_v1';
-const HOME_STORAGE_MAX_AGE_MS = 10 * 60 * 1000;
-
-function readStoredHome() {
-  try {
-    const raw = window.localStorage.getItem(HOME_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || Date.now() - parsed.savedAt > HOME_STORAGE_MAX_AGE_MS) return null;
-    return parsed.data;
-  } catch {
-    return null;
-  }
-}
-
-function storeHome(data) {
-  try {
-    window.localStorage.setItem(HOME_STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
-  } catch {
-    // armazenamento indisponível (aba anônima, cota cheia): segue sem cache local
-  }
-  return data;
-}
-
 export const apiClient = {
   getHome() {
-    const fresh = request('/api/storefront/home', { cacheable: true }).then(storeHome);
-    const stored = readStoredHome();
-    if (stored) {
-      // mostra a vitrine guardada na hora; a versão nova já fica salva para a próxima visita
-      fresh.catch(() => {});
-      return Promise.resolve(stored);
-    }
-    return fresh;
+    return request('/api/storefront/home');
   },
   getProducts(params = {}) {
     const search = new URLSearchParams();
@@ -102,13 +71,13 @@ export const apiClient = {
       }
     }
     const qs = search.toString();
-    return request(`/api/storefront/products${qs ? `?${qs}` : ''}`, { cacheable: true });
+    return request(`/api/storefront/products${qs ? `?${qs}` : ''}`);
   },
   searchProducts(q) {
     return request(`/api/storefront/search?q=${encodeURIComponent(q)}`, { cacheable: true });
   },
   getProduct(slug) {
-    return request(`/api/storefront/product?slug=${encodeURIComponent(slug)}`, { cacheable: true });
+    return request(`/api/storefront/product?slug=${encodeURIComponent(slug)}`);
   },
   askProductQuestion(payload) {
     return request('/api/storefront/product', {

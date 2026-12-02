@@ -241,7 +241,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               }}
             >
               <img
-                src={activeImg.url_full || activeImg.url_card || ''}
+                src={activeImg.url_full || activeImg.url_card || '/brand/logo-mark.png'}
                 alt={activeImg.alt_text || product.name}
                 width="1000"
                 height="1333"
@@ -334,8 +334,9 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
             {isUnaiVariant ? (
               <>
-                <strong>Manipulado em Unaí:</strong> retirada na Rua São José, 768, ou entrega por
-                motoboy após a fórmula ficar pronta. O prazo é confirmado no orçamento.
+                <strong>Preparo:</strong> {product.manipulation_days > 0
+                  ? `estimativa de ${product.manipulation_days} dia(s) para manipulação.`
+                  : 'consulte a farmácia para confirmar a disponibilidade.'} O prazo de transporte depende do CEP.
               </>
             ) : (
               <>
@@ -448,7 +449,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               htmlFor="product-cep-input"
               style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.45rem' }}
             >
-              Calcular entrega ou retirada
+              Calcular frete e prazo de transporte
             </label>
             <form onSubmit={handleCepSubmit}>
               <input

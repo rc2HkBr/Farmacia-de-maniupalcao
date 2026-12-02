@@ -10,7 +10,7 @@ export default async function handler(req, res) {
       const product = await getProductBySlug(slug);
       if (!product) return sendJson(res, 404, { error: 'Produto não encontrado.' });
       return sendJson(res, 200, product, {
-        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=86400',
+        'Cache-Control': 'no-store',
       });
     } catch (err) {
       console.error('[api/storefront/product GET]', err);

@@ -201,6 +201,9 @@ export async function createOrderAndPayment(payload) {
       const firstIssue = cartValidation.issues?.[0]?.reason || 'Alguns itens da sacola ficaram indisponíveis.';
       throw new Error(firstIssue);
     }
+    if (cartValidation.items.some((item) => item.prescription_required)) {
+      throw new Error('Envie a receita para orçamento antes de comprar este produto.');
+    }
   }
 
   const settings = await getPublicSettings();

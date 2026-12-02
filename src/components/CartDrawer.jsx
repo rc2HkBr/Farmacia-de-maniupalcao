@@ -195,7 +195,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
           phone: phoneDigits,
         },
         shipping: {
-          cep: '38610-000',
+          cep: settings.origin_cep || '38610026',
           street: waDelivery === 'unai_retirada' ? 'Retirada na Loja' : waAddress.trim(),
           number: waDelivery === 'unai_retirada' ? 'S/N' : '1',
           neighborhood: waNeighborhood.trim() || 'Centro',
