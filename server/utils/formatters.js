@@ -211,7 +211,7 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     gender: product.gender,
     tags: Array.isArray(product.tags) ? product.tags : [],
     fabric_composition: product.active_ingredients || product.fabric_composition,
-    care_instructions: product.posology || product.care_instructions,
+    care_instructions: product.care_instructions || '',
     size_chart: Array.isArray(product.size_chart) ? product.size_chart : [],
     active_ingredients: product.active_ingredients || product.fabric_composition || '',
     pharmaceutical_form: product.pharmaceutical_form || '',
