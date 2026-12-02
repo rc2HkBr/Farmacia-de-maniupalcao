@@ -334,39 +334,26 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {/* Faixa de confiança */}
-      <section className="colatto-trust" aria-label="Benefícios da Farmácia Colatto">
-        <div className="container colatto-trust-grid">
-          <div className="colatto-trust-item">
+      <nav className="colatto-trust" aria-label="Atendimento da Farmácia Colatto">
+        <div className="container clinic-services">
+          <Link href="/enviar-receita" className="clinic-service">
             <IconFlask />
-            <div>
-              <strong>Manipulação própria</strong>
-              <span>Fórmulas preparadas na farmácia, com registro de lote.</span>
-            </div>
-          </div>
-          <div className="colatto-trust-item">
+            <span><strong>Enviar receita</strong><small>Peça um orçamento com foto ou PDF.</small></span>
+          </Link>
+          <Link href="/receita" className="clinic-service">
             <IconShield />
-            <div>
-              <strong>Conferência farmacêutica</strong>
-              <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
-            </div>
-          </div>
-          <div className="colatto-trust-item">
+            <span><strong>Acompanhar orçamento</strong><small>Consulte com o protocolo da receita.</small></span>
+          </Link>
+          <Link href="/rastrear" className="clinic-service">
             <IconTruck />
-            <div>
-              <strong>Entrega em Unaí</strong>
-              <span>Motoboy após a manipulação ou retirada no Centro.</span>
-            </div>
-          </div>
-          <div className="colatto-trust-item">
+            <span><strong>Rastrear pedido</strong><small>Veja o andamento da entrega ou retirada.</small></span>
+          </Link>
+          <a href="#sobre-a-colatto" className="clinic-service">
             <IconLeaf />
-            <div>
-              <strong>Ativos selecionados</strong>
-              <span>Insumos com procedência e rastreabilidade.</span>
-            </div>
-          </div>
+            <span><strong>Visitar a farmácia</strong><small>Confira endereço, horários e plantões.</small></span>
+          </a>
         </div>
-      </section>
+      </nav>
 
       {/* Atalhos por objetivo */}
       <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>
@@ -398,9 +385,7 @@ export function HomePage({ onOpenCart }) {
           <div>
             <p className="colatto-kicker">Receita & orçamento</p>
             <h2>
-              Tem uma receita?
-              <br />
-              A gente cuida do resto.
+              Como funciona o orçamento
             </h2>
             <p>
               Fotografe a receita ou envie o PDF. A farmacêutica confere a prescrição, calcula o valor

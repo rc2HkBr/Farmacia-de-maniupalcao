@@ -603,6 +603,13 @@ export function AdminApp() {
     loadTabData('marketing');
   };
 
+  const dashboardActions = currentTab === 'dashboard' && tabData ? [
+    { id: 'prescriptions', title: 'Receitas e orçamentos', detail: `${tabData.alerts.pending_prescriptions_count ?? 0} aguardando orçamento` },
+    { id: 'orders', title: 'Pedidos e manipulação', detail: `${tabData.alerts.in_manipulation_count ?? 0} em manipulação · ${tabData.alerts.awaiting_dispatch_count ?? 0} para despacho` },
+    { id: 'products', title: 'Produtos e estoque', detail: `${tabData.alerts.low_stock_count ?? 0} apresentações com estoque baixo` },
+    { id: 'pdv', title: 'Caixa', detail: 'Abrir PDV e registrar vendas' },
+  ] : [];
+
   const selectTab = (tab) => {
     if (tab === selectedTab.current) return;
     selectedTab.current = tab;
@@ -756,9 +763,20 @@ export function AdminApp() {
         {/* DASHBOARD */}
         {currentTab === 'dashboard' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral Farmácia Colatto
-            </h1>
+            <header className="admin-dashboard-heading">
+              <h1 className="display-heading">Painel da Farmácia Colatto</h1>
+              <Button type="button" variant="outline" size="sm" onPress={() => loadTabData('dashboard')}>
+                Atualizar painel
+              </Button>
+            </header>
+            <nav className="admin-dashboard-actions" aria-label="Operações do painel">
+              {dashboardActions.map(({ id, title, detail }) => (
+                <Button key={id} type="button" variant="outline" onPress={() => selectTab(id)}>
+                  <span><strong>{title}</strong><small>{detail}</small></span>
+                  <span aria-hidden="true">›</span>
+                </Button>
+              ))}
+            </nav>
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Hoje</div>
@@ -800,25 +818,11 @@ export function AdminApp() {
               </Card>
               <Card className="admin-panel rounded-none shadow-none">
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  Alertas Operacionais &amp; Bancada
+                  Insumos e ocorrências
                 </h2>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Receitas aguardando orçamento:{' '}
-                  <strong>{tabData.alerts.pending_prescriptions_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos em bancada de manipulação:{' '}
-                  <strong>{tabData.alerts.in_manipulation_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos pagos aguardando despacho: <strong>{tabData.alerts.awaiting_dispatch_count}</strong>
-                </p>
                 <p style={{ margin: '0.35rem 0' }}>
                   • Insumos/frascos abaixo do mínimo:{' '}
                   <strong>{tabData.alerts.low_raw_materials_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Variações com estoque baixo / esgotado: <strong>{tabData.alerts.low_stock_count}</strong>
                 </p>
                 <p style={{ margin: '0.35rem 0' }}>
                   • Trocas / ocorrências pendentes: <strong>{tabData.alerts.pending_returns_count}</strong>
