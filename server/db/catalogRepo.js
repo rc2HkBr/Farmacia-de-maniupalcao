@@ -119,7 +119,7 @@ function sanitizeSettings(s) {
     instagram: s.instagram || '@pharmafloraunai',
     email: s.email || 'pharmaflora.unai@hotmail.com',
     address: s.address || 'Rua Djalma Torres, 436 — Centro, Unaí - MG, CEP 38610-036',
-    support_hours: s.support_hours || 'Consulte o horário pelo WhatsApp',
+    support_hours: s.support_hours || 'Segunda a sexta, 07h30 às 18h30 · Sábado, 07h30 às 12h',
     announcement_text: s.announcement_text || '',
     pix_discount_bps: Number(s.pix_discount_bps ?? 0),
     max_installments: Number(s.max_installments ?? 3),
@@ -131,7 +131,7 @@ function sanitizeSettings(s) {
     free_shipping_national_cents: Number(s.free_shipping_national_cents ?? 35000),
     local_pickup_enabled: Boolean(s.local_pickup_enabled ?? true),
     local_pickup_address: s.local_pickup_address || 'Rua Djalma Torres, 436, Centro, Unaí/MG',
-    local_pickup_hours: s.local_pickup_hours || 'Confirme o horário de retirada com a farmácia',
+    local_pickup_hours: s.local_pickup_hours || 'Segunda a sexta, 07h30 às 18h30 · Sábado, 07h30 às 12h',
     pharmacist_name: s.pharmacist_name || 'Farmacêutica Responsável',
     pharmacist_crf: s.pharmacist_crf || 'CRF-MG 00000',
     anvisa_notice:

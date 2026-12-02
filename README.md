@@ -9,7 +9,7 @@ Plataforma completa para a **Pharma Flora**, em **Unaí - MG**, unindo loja onli
 - **Telefones:** (38) 3676-5970
 - **WhatsApp:** (38) 99813-9401
 - **Instagram:** @pharmafloraunai
-- **Horário:** consulte a loja pelo WhatsApp
+- **Horário:** Segunda a sexta, 07h30 às 18h30 · Sábado, 07h30 às 12h
 
 ## Ambiente da Pharma Flora
 

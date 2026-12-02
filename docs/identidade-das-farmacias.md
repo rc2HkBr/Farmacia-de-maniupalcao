@@ -12,14 +12,14 @@ As duas versões compartilham o layout e os recursos do painel, da vitrine e do 
 | WhatsApp | (38) 99826-9950 | (38) 99813-9401 |
 | Instagram | @farmaciacolatto | @pharmafloraunai |
 | Atividades publicadas | Drogaria e manipulação | Manipulação, drogaria e homeopatia |
-| Horário | A ficha baseada no CNES informa seg–sex 08h–18h, sáb 08h–12h. O horário já configurado no projeto é diferente e precisa de confirmação. | Confirmar com a loja. |
+| Horário | A ficha baseada no CNES informa seg–sex 08h–18h, sáb 08h–12h. O horário já configurado no projeto é diferente e precisa de confirmação. | Seg–sex 07h30–18h30, sáb 07h30–12h. |
 | E-mail de atendimento | Confirmar com a loja. O e-mail do cadastro empresarial é de contabilidade. | pharmaflora.unai@hotmail.com |
 | Responsável técnico e CRF | Confirmar com a loja. | Confirmar com a loja. |
 
 ## Fontes
 
 - Colatto. [Guia Unaí](https://guiaunai.com.br/empresas/farmacia-colatto/) · [Ficha cadastral](https://maiscnpj.com.br/cnpj/15515874000159-floriano-antonio-ratkiewicz-ltda) · [Ficha baseada no CNES](https://cebes.com.br/farmacia-colatto-751308/)
-- Pharma Flora. [Site oficial](https://www.pharmafloraunai.com.br/) · [Guia Unaí](https://guiaunai.com.br/empresas/pharma-flora/) · [Ficha cadastral](https://casadosdados.com.br/solucao/cnpj/pharma-flora-unai-ltda-04612448000117)
+- Pharma Flora. [Site oficial](https://www.pharmafloraunai.com.br/) · [Horário da matriz](https://www.pharmafloraunai.com.br/nossas-lojas) · [Guia Unaí](https://guiaunai.com.br/empresas/pharma-flora/) · [Ficha cadastral](https://casadosdados.com.br/solucao/cnpj/pharma-flora-unai-ltda-04612448000117)
 
 ## Referência de produto
 
