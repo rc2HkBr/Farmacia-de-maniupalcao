@@ -8,7 +8,7 @@ import { ProductCard } from '../components/ProductCard.jsx';
 import { CatalogPagination } from '../components/AnimatedPagination.jsx';
 import { CatalogPageSkeleton, MatrixLoader, ProductCardSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
-import { brand } from '../config/brand.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 const PAGE_SIZE = 6;
 
@@ -525,20 +525,66 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
             </div>
           ) : (
             <Card className="p-10 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none text-center">
-              <h2 className="display-heading" style={{ fontSize: '1.4rem' }}>
-                Nenhum produto combinou com esses filtros
-              </h2>
-              <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.25rem' }}>
-                Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da {brand.name}.
-              </p>
-              <Button
-                type="button"
-                variant="primary"
-                className="rounded-sm font-semibold self-center"
-                onPress={() => navigate('/catalogo')}
-              >
-                Ver todos os produtos
-              </Button>
+              {['suplementos', 'higiene-bucal', 'infantil'].includes(categorySlug) ? (
+                <>
+                  <h2 className="display-heading" style={{ fontSize: '1.4rem' }}>
+                    Estamos cadastrando esta categoria
+                  </h2>
+                  <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.25rem' }}>
+                    Os produtos de {brand.shortName} chegam em breve. Fale com a equipe para saber a
+                    disponibilidade e reservar o seu.
+                  </p>
+                  <div className="ck-actions-center">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      className="rounded-sm font-semibold"
+                      onPress={() =>
+                        window.open(
+                          brandHelpers.whatsappLink(
+                            `Olá! Quero saber sobre os produtos da categoria ${
+                              categorySlug === 'higiene-bucal'
+                                ? 'Higiene Bucal'
+                                : categorySlug === 'infantil'
+                                  ? 'Infantil & Bebê'
+                                  : 'Suplementos'
+                            }.`
+                          ),
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                    >
+                      Falar com a equipe
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="rounded-sm font-semibold"
+                      onPress={() => navigate('/catalogo')}
+                    >
+                      Ver todos os produtos
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="display-heading" style={{ fontSize: '1.4rem' }}>
+                    Nenhum produto combinou com esses filtros
+                  </h2>
+                  <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.25rem' }}>
+                    Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da {brand.name}.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    className="rounded-sm font-semibold self-center"
+                    onPress={() => navigate('/catalogo')}
+                  >
+                    Ver todos os produtos
+                  </Button>
+                </>
+              )}
             </Card>
           )}
         </div>
