@@ -1,0 +1,106 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+function SpeakerIcon({ muted }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path d="M4 9v6h3.5L12 19V5L7.5 9H4Z" fill="currentColor" />
+      {muted ? (
+        <path
+          d="m16 9 4 6m0-6-4 6"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <path
+            d="M15.5 8.5a5 5 0 0 1 0 7"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M18 6a8.5 8.5 0 0 1 0 12"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Vídeo que começa mudo. Ao passar o mouse (ou focar pelo teclado) surge um
+ * botão para ligar o som; no celular ele fica sempre visível.
+ */
+export function MutedVideo({
+  src,
+  poster,
+  frameClassName = '',
+  videoClassName = '',
+  autoPlay = false,
+  loop = false,
+  controls = true,
+  soundToggle = true,
+  preload = 'metadata',
+  ariaLabel,
+  children,
+}) {
+  const videoRef = useRef(null);
+  const [muted, setMuted] = useState(true);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    if (autoPlay) {
+      video.play?.().catch(() => {});
+    }
+  }, [src, autoPlay]);
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    if (!nextMuted) {
+      video.volume = 1;
+      video.play?.().catch(() => {});
+    }
+    setMuted(nextMuted);
+  };
+
+  return (
+    <div className={`video-sound ${frameClassName}`.trim()}>
+      <video
+        ref={videoRef}
+        className={videoClassName || undefined}
+        src={src}
+        poster={poster}
+        controls={controls}
+        autoPlay={autoPlay}
+        muted={muted}
+        loop={loop}
+        playsInline
+        preload={preload}
+        aria-label={ariaLabel}
+        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+      />
+      {soundToggle ? (
+        <button
+          type="button"
+          className={`video-sound__toggle${muted ? '' : ' is-on'}`}
+          onClick={toggleSound}
+          aria-pressed={!muted}
+          title={muted ? 'Ativar som' : 'Desativar som'}
+        >
+          <SpeakerIcon muted={muted} />
+          <span>{muted ? 'Ativar som' : 'Som ligado'}</span>
+        </button>
+      ) : null}
+      {children}
+    </div>
+  );
+}

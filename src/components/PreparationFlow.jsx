@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@heroui/react';
 import { navigate } from '../router.js';
+import { MutedVideo } from './MutedVideo.jsx';
 
 export function PreparationFlow({ preparation }) {
   const [active, setActive] = useState(0);
@@ -54,17 +55,15 @@ export function PreparationFlow({ preparation }) {
         </div>
 
         <div className="prep-media">
-          <div className="prep-video-frame">
-            <video
-              key={current.id}
-              src={current.video}
-              poster={current.poster}
-              controls
-              playsInline
-              preload="none"
-              aria-label={`${current.number}. ${current.title}`}
-            />
-          </div>
+          <MutedVideo
+            key={current.id}
+            src={current.video}
+            poster={current.poster}
+            frameClassName="prep-video-frame"
+            preload="none"
+            soundToggle={preparation.sound === true}
+            ariaLabel={`${current.number}. ${current.title}`}
+          />
           <p className="prep-caption">{preparation.note}</p>
         </div>
       </div>

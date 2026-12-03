@@ -6,6 +6,7 @@ import { navigate } from '../router.js';
 import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { PreparationFlow } from '../components/PreparationFlow.jsx';
+import { MutedVideo } from '../components/MutedVideo.jsx';
 import {
   EditorialFeature,
   FeaturedProducts,
@@ -176,6 +177,7 @@ export function HomePage({ onOpenCart }) {
           poster: item.poster,
         })),
         cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
+        sound: true,
         note: 'Vídeos gravados na Pharma Flora, em Unaí-MG.',
       }
     : null;
@@ -350,17 +352,13 @@ export function HomePage({ onOpenCart }) {
 
           {heroMedia ? (
             <figure className="colatto-hero-media pharma-hero-feature">
-              <video
-                className="pharma-hero-video"
+              <MutedVideo
                 src={heroMedia.video}
                 poster={heroMedia.poster}
-                controls
+                videoClassName="pharma-hero-video"
                 autoPlay
-                muted
                 loop
-                playsInline
-                preload="metadata"
-                aria-label={heroMedia.caption}
+                ariaLabel={heroMedia.caption}
               />
               <figcaption>{heroMedia.caption}</figcaption>
             </figure>
