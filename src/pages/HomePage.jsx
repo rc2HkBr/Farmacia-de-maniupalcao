@@ -6,6 +6,7 @@ import { navigate } from '../router.js';
 import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { PreparationFlow } from '../components/PreparationFlow.jsx';
+import { EditorialFeature, FeaturedProducts, BehindTheScenes } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
 import { Link } from '../components/Link.jsx';
@@ -608,8 +609,10 @@ export function HomePage({ onOpenCart }) {
         </section>
       ) : null}
 
+      {brand.copy.editorial ? <EditorialFeature content={brand.copy.editorial} /> : null}
+
       {/* Rotina de cuidado */}
-      {careTrio.length > 0 ? (
+      {!brand.copy.editorial && careTrio.length > 0 ? (
         <section className="section-block container" aria-label={`Rotina de cuidado ${brand.shortName}`}>
           <div className="section-head">
             <div>
@@ -660,6 +663,9 @@ export function HomePage({ onOpenCart }) {
           </div>
         </section>
       ) : null}
+
+      {brand.copy.featured ? <FeaturedProducts content={brand.copy.featured} /> : null}
+      {brand.copy.behindTheScenes ? <BehindTheScenes content={brand.copy.behindTheScenes} /> : null}
 
       {/* Lançamentos */}
       {launches.length > 0 ? (

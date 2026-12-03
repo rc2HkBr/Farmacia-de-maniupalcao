@@ -10,8 +10,8 @@ export default {
   slug: 'pharmaflora',
 
   // Identidade
-  name: 'Pharma Flora',
-  shortName: 'Flora', // o header mostra `name` menos `shortName` + `shortName` (ex.: "Pharma " + "Flora")
+  name: 'Farmácia Pharma Flora',
+  shortName: 'Pharma Flora', // o header mostra `name` menos `shortName` + `shortName` (ex.: "Farmácia " + "Pharma Flora")
   wordmark: 'PHARMA FLORA', // texto do logo tipográfico (header, footer, admin, favicon)
   legalName: 'Pharma Flora (razão social a confirmar)', // TODO pedir ao cliente
   cnpj: '00.000.000/0000-00', // TODO pedir ao cliente
@@ -27,7 +27,7 @@ export default {
 
   // Contato
   whatsapp: '5538998139401', // só dígitos, com DDI 55
-  phones: ['(38) 3676-5970'],
+  phones: ['(38) 3676-5970', '(38) 99813-9401'],
 
   // Endereço e área de entrega local
   address: {
@@ -52,52 +52,93 @@ export default {
   copy: {
     tagline: 'Sua fórmula, do jeito certo.',
     heroTitle: { lead: 'Sua fórmula,', emphasis: 'do jeito certo.' }, // h1 da home
-    metaTitle: 'Pharma Flora — Manipulação e drogaria em Unaí-MG',
+    metaTitle: 'Farmácia Pharma Flora — Manipulação e Drogaria em Unaí-MG',
     metaDescription:
-      'Pharma Flora, em Unaí-MG: manipulação de fórmulas personalizadas, drogaria e suplementos, com atendimento farmacêutico e pedidos e entrega pelo WhatsApp.',
-    ogTitle: 'Pharma Flora — Sua fórmula, do jeito certo',
+      'Farmácia Pharma Flora, em Unaí-MG: 25 anos de tradição em manipulação, drogaria e suplementos. Creatina Gummy, Coenzima Q10, Morosil e ProGo com atendimento farmacêutico. Peça pelo WhatsApp.',
+    ogTitle: 'Farmácia Pharma Flora — 25 anos cuidando de Unaí',
     ogDescription:
-      'Manipulação, drogaria e suplementos em Unaí-MG, com atendimento farmacêutico e pedidos pelo WhatsApp.',
+      'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Atendimento farmacêutico e pedidos pelo WhatsApp.',
     // Linha acima do título da home
-    kicker: 'Manipulação e drogaria · Unaí-MG',
+    kicker: 'Manipulação e drogaria · Unaí-MG · 25 anos',
     // Parágrafo do hero da home
     heroIntro:
-      'A Pharma Flora atua em Unaí-MG como farmácia de manipulação e drogaria, com foco em fórmulas personalizadas, suplementação e atendimento farmacêutico. Faça seu pedido e tire suas dúvidas pelo WhatsApp.',
+      'Há 25 anos cuidando da saúde de Unaí, a Pharma Flora une manipulação, drogaria e suplementos com atendimento farmacêutico próximo. Envie sua receita ou fale com a nossa equipe pelo WhatsApp.',
     // Texto curto do rodapé
     footerBlurb:
-      'Manipulação, drogaria e suplementos com atendimento farmacêutico em Unaí-MG.',
+      'Há 25 anos em Unaí, unindo manipulação, drogaria e cuidado farmacêutico.',
     // Seção "Sobre" da home (opcional: remova `about` para esconder a seção)
     about: {
-      eyebrow: 'Sobre nós',
-      title: 'Fórmulas personalizadas em Unaí-MG',
+      eyebrow: '25 anos de tradição',
+      title: 'Cuidado que acompanha Unaí',
       paragraphs: [
-        'A Pharma Flora, em Unaí-MG, atua como farmácia de manipulação e drogaria, com foco em fórmulas personalizadas, suplementação e atendimento farmacêutico. Manipulação de medicamentos e fórmulas, drogaria e suplementos, com entrega e pedidos pelo WhatsApp.',
-        'Nossa equipe cuida de cada pedido com atenção, do primeiro contato até a entrega, para que você receba a fórmula certa para a sua necessidade.',
+        'A Pharma Flora nasceu em Unaí e construiu 25 anos de história com manipulação, drogaria e atendimento próximo. São duas décadas e meia de fórmulas, histórias e confiança de quem faz parte da nossa rotina.',
+        'Em 2026, recebemos o Mérito Empresarial, um reconhecimento da nossa trajetória e do compromisso com a qualidade em cada etapa: da conferência da receita à manipulação, envase e entrega. Trabalhamos com fórmulas personalizadas e suplementos como Creatina Gummy, Coenzima Q10, Morosil e ProGo, sempre com orientação profissional.',
       ],
       highlights: [
-        'Entrega e pedido pelo WhatsApp',
-        'Cartões de crédito, débito e aproximação (NFC)',
-        'Acesso e estacionamento acessíveis para cadeirantes',
-        'Atendimento farmacêutico',
+        '25 anos de tradição',
+        'Mérito Empresarial 2026',
+        'Manipulação e drogaria',
+        'Creatina Gummy, Q10, Morosil e ProGo',
       ],
     },
     heroSubtitle:
-      'Manipulação de medicamentos e fórmulas, drogaria e suplementos em Unaí-MG. Envie sua receita ou peça pelo WhatsApp.',
+      'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Envie sua receita ou fale com a equipe.',
     welcomeCoupon: 'PRIMEIRAFLORA',
     localCoupon: 'UNAI5',
     testimonials: [],
+    // Conteúdo real do Instagram da Pharma Flora.
+    featured: {
+      eyebrow: 'Destaques Pharma Flora',
+      title: 'Produtos que fazem parte da nossa rotina',
+      text: 'Uma seleção de produtos que fazem parte da nossa rotina. Consulte disponibilidade, apresentações e valores com a nossa equipe.',
+      items: [
+        {
+          name: 'Creatina Gummy',
+          tag: 'Suplemento',
+          text: 'Disponível em frutas vermelhas e na versão Duo, com chocolate belga e doce de leite.',
+          image: '/assets/products/creatina-beta-alanina-card.webp',
+        },
+        {
+          name: 'Coenzima Q10',
+          tag: 'Energia',
+          text: 'Ativo que participa da produção de energia nas células.',
+          image: '/assets/products/vitamina-d3-k2-card.webp',
+        },
+        {
+          name: 'Morosil',
+          tag: 'Metabolismo',
+          text: 'Extrato da laranja Moro, coadjuvante no metabolismo das gorduras.',
+          image: '/assets/products/metabolismo-ativo-card.webp',
+        },
+        {
+          name: 'ProGo',
+          tag: 'Rotina',
+          text: 'Suporte para saciedade, energia, metabolismo e equilíbrio intestinal.',
+          image: '/assets/products/imunidade-zinco-card.webp',
+        },
+      ],
+      cta: { label: 'Falar com a equipe', href: '/enviar-receita' },
+    },
+    behindTheScenes: {
+      eyebrow: 'Bastidores',
+      title: 'Veja como o seu medicamento é preparado',
+      text: 'Pesagem monitorada, conferência e manipulação: é assim que cuidamos de cada fórmula, com atenção e precisão do início ao fim.',
+      embed: 'https://www.instagram.com/reel/DeADPxjJ7Uc/embed/',
+      link: 'https://www.instagram.com/pharmafloraunai/',
+      linkLabel: 'Ver mais no Instagram',
+    },
   },
 
   // Cores: `ink` = ações primárias (botões); `electric` = acento decorativo;
   // `brand` = cor institucional (manifest, ícones, e-mails).
-  // TODO confirmar cores com o logo do cliente
+  // Paleta extraída do logo real: cruz salmão + folhas verde-sálvia.
   colors: {
-    ink: '#0A0B0C',
-    inkHover: '#26292C',
-    electric: '#7CC36A',
-    electricInk: '#0A0B0C',
-    electricDark: '#9BE08A',
-    brand: '#2E6B3F',
-    background: '#FFFFFF',
+    ink: '#20352B',
+    inkHover: '#2E4A3C',
+    electric: '#EE8A6A',
+    electricInk: '#2A1712',
+    electricDark: '#F3A88C',
+    brand: '#6FA58C',
+    background: '#FCFAF6',
   },
 };
