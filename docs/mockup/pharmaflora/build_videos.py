@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Monta os vídeos da Pharma Flora a partir dos reels reais da farmácia.
 
-Entradas em /tmp/opencode:
-  pharma-reel.mp4 + bastidores-audio.m4a   (processo de produção)
-  quality-reel.mp4 + quality-audio.m4a     (controle de qualidade)
+Entrada em /tmp/opencode:
   premio.mp4 + premio-audio.m4a            (Mérito Empresarial / donos)
 
-Saídas em clients/pharmaflora/public/assets/video:
-  bastidores.mp4 (pesagem), envase.mp4, qualidade.mp4,
-  premio.mp4, quemfaz.mp4 + posters .jpg
+Saída em clients/pharmaflora/public/assets/video:
+  premio.mp4 + premio.jpg
 e a foto da história em assets/story/premio.jpg.
+
+Os vídeos de preparo são gerados por build_preparo.py.
 """
 from pathlib import Path
 import shutil
@@ -34,8 +33,6 @@ MUTED = (94, 107, 98)
 PALE = (244, 235, 221)
 
 SOURCES = {
-    "processo": (Path("/tmp/opencode/pharma-reel.mp4"), Path("/tmp/opencode/bastidores-audio.m4a")),
-    "qualidade": (Path("/tmp/opencode/quality-reel.mp4"), Path("/tmp/opencode/quality-audio.m4a")),
     "premio": (Path("/tmp/opencode/premio.mp4"), Path("/tmp/opencode/premio-audio.m4a")),
 }
 
@@ -212,28 +209,6 @@ def main() -> None:
             raise SystemExit(f"Áudio não encontrado: {audio}")
     WORK.mkdir(parents=True, exist_ok=True)
     VIDEO.mkdir(parents=True, exist_ok=True)
-
-    # Produção — reels completos, com a voz da farmacêutica.
-    build(
-        "processo", "processo", 0, 52,
-        lines=["Processo de", "produção"],
-        kicker="POR DENTRO DA FARMÁCIA",
-        subtitle="Do recebimento à entrega",
-        dark=False,
-        badge_label="PROCESSO DE PRODUÇÃO",
-        poster_at=30,
-        zoom="in",
-    )
-    build(
-        "qualidade", "qualidade", 0, 58,
-        lines=["Controle de", "qualidade"],
-        kicker="QUALIDADE",
-        subtitle="Cada detalhe importa",
-        dark=False,
-        badge_label="CONTROLE DE QUALIDADE",
-        poster_at=12,
-        zoom="in",
-    )
 
     # Sobre nós — donos e equipe, reel completo da premiação.
     build(

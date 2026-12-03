@@ -9,7 +9,6 @@ import { PreparationFlow } from '../components/PreparationFlow.jsx';
 import {
   EditorialFeature,
   FeaturedProducts,
-  BehindTheScenes,
   QualityDelivery,
 } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
@@ -161,6 +160,23 @@ export function HomePage({ onOpenCart }) {
   const protocolFormulas = data?.sections?.protocolFormulas || [];
   const careTrio = data?.sections?.careTrio || [];
   const testimonials = brand.copy.testimonials || [];
+  const pharmaPreparation = brand.copy.behindTheScenes
+    ? {
+        eyebrow: brand.copy.behindTheScenes.eyebrow,
+        title: brand.copy.behindTheScenes.title,
+        intro: brand.copy.behindTheScenes.text,
+        steps: (brand.copy.behindTheScenes.items || []).map((item, index) => ({
+          id: `preparo-${index + 1}`,
+          number: String(index + 1).padStart(2, '0'),
+          title: item.title,
+          text: item.text,
+          video: item.video,
+          poster: item.poster,
+        })),
+        cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
+        note: 'Vídeos gravados na Pharma Flora, em Unaí-MG.',
+      }
+    : null;
 
   const protocolSelection = useMemo(() => {
     return protocolSlots.map((id) => protocolFormulas.find((p) => Number(p.id) === Number(id)) || null);
@@ -675,7 +691,7 @@ export function HomePage({ onOpenCart }) {
       ) : null}
 
       {brand.copy.featured ? <FeaturedProducts content={brand.copy.featured} /> : null}
-      {brand.copy.behindTheScenes ? <BehindTheScenes content={brand.copy.behindTheScenes} /> : null}
+      {pharmaPreparation ? <PreparationFlow preparation={pharmaPreparation} /> : null}
       {brand.copy.qualityDelivery ? <QualityDelivery content={brand.copy.qualityDelivery} /> : null}
 
       {/* Lançamentos */}
