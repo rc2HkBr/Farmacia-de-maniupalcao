@@ -72,7 +72,9 @@ export function createInitialLocalState() {
     email: brand.email,
     address: brandHelpers.fullAddress,
     support_hours: brand.hours.full,
-    announcement_text: `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em ${a.city} • Retirada na ${brandHelpers.streetLine}`,
+    announcement_text:
+      brand.copy.announcement ||
+      `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em ${a.city} • Retirada na ${brandHelpers.streetLine}`,
     pix_discount_bps: 0,
     max_installments: 3,
     no_interest_installments: 3,

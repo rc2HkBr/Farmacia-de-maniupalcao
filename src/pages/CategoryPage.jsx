@@ -32,6 +32,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
   };
 
   const [filters, setFilters] = useState(initialFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(() => parsePageParam(window.location.search));
   const [data, setData] = useState(null);
   const [isFetching, setIsFetching] = useState(true);
@@ -110,6 +111,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     const catVal = String(fd.get('categoria') || '');
     const basePath = catVal ? `/categoria/${encodeURIComponent(catVal)}` : '/catalogo';
     const qs = nextParams.toString();
+    setFiltersOpen(false);
     navigate(qs ? `${basePath}?${qs}` : basePath);
   };
 
@@ -215,9 +217,21 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
 
   return (
     <section className="container catalog-layout">
+      <Button
+        type="button"
+        variant="outline"
+        className="catalog-filters-toggle font-semibold"
+        aria-expanded={filtersOpen}
+        aria-controls="catalog-filters-panel"
+        onPress={() => setFiltersOpen((open) => !open)}
+      >
+        {filtersOpen ? 'Fechar filtros' : 'Filtros'}
+      </Button>
+
       <Card
         as="aside"
-        className="filters-panel rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none"
+        id="catalog-filters-panel"
+        className={`filters-panel rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none${filtersOpen ? ' is-open' : ''}`}
         aria-label="Filtros do catálogo"
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

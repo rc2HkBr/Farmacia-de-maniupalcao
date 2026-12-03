@@ -51,6 +51,7 @@ export default {
   // Textos de marketing
   copy: {
     tagline: 'Sua fórmula, do jeito certo.',
+    announcement: 'Envie sua receita pelo WhatsApp • Entrega em Unaí-MG',
     heroTitle: { lead: 'Sua fórmula,', emphasis: 'do jeito certo.' }, // h1 da home
     metaTitle: 'Farmácia Pharma Flora — Manipulação e Drogaria em Unaí-MG',
     metaDescription:

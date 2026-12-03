@@ -213,3 +213,113 @@ html[data-client='pharmaflora'] .button--primary .t-shimmer {
   color: var(--text-on-accent) !important;
   -webkit-text-fill-color: var(--text-on-accent) !important;
 }
+
+/* Ajustes finos de mobile ------------------------------------------------ */
+@media (max-width: 640px) {
+  html[data-client='pharmaflora'] .announcement-bar {
+    padding: 0.5rem 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+  }
+
+  html[data-client='pharmaflora'] .theme-switch-control {
+    display: none !important;
+  }
+
+  html[data-client='pharmaflora'] .header-inner {
+    gap: 0.5rem;
+  }
+
+  html[data-client='pharmaflora'] .brand-wordmark {
+    gap: 0.35rem;
+    font-size: 1rem;
+  }
+
+  html[data-client='pharmaflora'] .brand-wordmark::before {
+    width: 22px;
+    height: 22px;
+  }
+
+  html[data-client='pharmaflora'] .header-actions {
+    gap: 0.1rem;
+  }
+
+  html[data-client='pharmaflora'] .colatto-floating-card {
+    display: none;
+  }
+
+  html[data-client='pharmaflora'] .colatto-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html[data-client='pharmaflora'] .colatto-actions .btn,
+  html[data-client='pharmaflora'] .colatto-actions button {
+    width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-featured .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  html[data-client='pharmaflora'] .pharma-featured-grid {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='pharmaflora'] .pharma-bts-card {
+    max-width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-bts-frame {
+    max-height: none;
+  }
+}
+
+/* Modo escuro da Pharma Flora: verde profundo + creme + salmão ---------- */
+html[data-client='pharmaflora'][data-theme='dark'] {
+  --bg-primary: #101a14;
+  --bg-surface: #16241b;
+  --bg-elevated: #1c2b21;
+  --text-primary: #f4ebdd;
+  --text-secondary: #c9bcad;
+  --text-muted: #a69583;
+  --border-subtle: rgba(244, 235, 221, 0.14);
+  --border-strong: rgba(244, 235, 221, 0.3);
+  --header-bg: rgba(16, 26, 20, 0.92);
+
+  --accent-primary: #f29a7e;
+  --accent-primary-hover: #f6b09a;
+  --text-on-accent: #2a1712;
+  --accent-electric: #f2a48a;
+  --accent-electric-text: #f2a48a;
+  --accent-electric-ink: #2a1712;
+  --accent-soft: #24352a;
+
+  --band-ink: #0c1510;
+  --band-paper: #f4ebdd;
+
+  --background: #101a14;
+  --foreground: #f4ebdd;
+  --surface: #1c2b21;
+  --surface-foreground: #f4ebdd;
+  --surface-secondary: #16241b;
+  --surface-secondary-foreground: #f4ebdd;
+  --border: rgba(244, 235, 221, 0.16);
+  --muted: #c9bcad;
+  --field-background: #16241b;
+  --default: #1c2b21;
+  --accent: #f29a7e;
+  --accent-hover: #f6b09a;
+  --accent-foreground: #2a1712;
+}
+
+@media (max-width: 640px) {
+  html[data-client='pharmaflora'] .colatto-kicker {
+    gap: 0.5rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+}

@@ -1228,3 +1228,43 @@ label {
   color: var(--accent-electric-text);
   font-weight: 600;
 }
+
+/* Filtros compactos no mobile/tablet do catálogo */
+.catalog-filters-toggle {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .catalog-filters-toggle {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .catalog-layout .filters-panel {
+    display: none;
+  }
+
+  .catalog-layout .filters-panel.is-open {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .product-card-badge {
+    max-width: calc(100% - 3.8rem);
+  }
+
+  .product-card-badge .chip__label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .product-card-badge {
+    display: none !important;
+  }
+}
