@@ -221,7 +221,7 @@ def main() -> None:
         subtitle="Cada grama importa",
         dark=False,
         badge_label="ETAPA 01 · PESAGEM",
-        poster_at=11.8,
+        poster_at=19,
         zoom="in",
     )
     build(

@@ -10,7 +10,6 @@ import {
   EditorialFeature,
   FeaturedProducts,
   BehindTheScenes,
-  PharmaStory,
   QualityDelivery,
 } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
@@ -436,9 +435,6 @@ export function HomePage({ onOpenCart }) {
           </div>
         </div>
       </section>
-
-      {/* Nossa história */}
-      {brand.copy.story ? <PharmaStory content={brand.copy.story} /> : null}
 
       {/* Atalhos por objetivo */}
       <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>

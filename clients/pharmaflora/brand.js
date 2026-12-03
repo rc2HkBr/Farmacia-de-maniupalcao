@@ -132,6 +132,14 @@ export default {
       text: 'Pesagem, conferência e controle de qualidade: acompanhe o processo de produção da Pharma Flora, com a voz de quem manipula cada fórmula.',
       items: [
         {
+          title: 'Quem faz a Pharma Flora',
+          tag: 'Nossa equipe',
+          text: 'A equipe farmacêutica apresenta a rotina e o cuidado por trás de cada fórmula.',
+          video: '/assets/video/quemfaz.mp4',
+          poster: '/assets/video/quemfaz.jpg',
+          duration: '18 s',
+        },
+        {
           title: 'Pesagem e conferência',
           tag: 'Etapa 01',
           text: 'A farmacêutica confere a receita e acompanha a pesagem monitorada de cada ativo.',
@@ -169,18 +177,10 @@ export default {
     },
     owners: {
       sectionId: 'sobre-videos',
-      eyebrow: 'Quem faz a Pharma Flora',
+      eyebrow: 'Nossa equipe',
       title: 'Gente de Unaí, cuidando de Unaí',
       text: 'Conheça a equipe e a história de quem está à frente da farmácia há 25 anos.',
       items: [
-        {
-          title: 'Mérito Empresarial 2026',
-          tag: 'Nossa história',
-          text: 'A noite em que a Pharma Flora recebeu o Mérito Empresarial 2026.',
-          video: '/assets/video/premio.mp4',
-          poster: '/assets/video/premio.jpg',
-          duration: '36 s',
-        },
         {
           title: 'Quem faz a Pharma Flora',
           tag: 'Nossa equipe',
@@ -188,6 +188,14 @@ export default {
           video: '/assets/video/quemfaz.mp4',
           poster: '/assets/video/quemfaz.jpg',
           duration: '18 s',
+        },
+        {
+          title: 'Mérito Empresarial 2026',
+          tag: 'Nossa história',
+          text: 'A noite em que a Pharma Flora recebeu o Mérito Empresarial 2026.',
+          video: '/assets/video/premio.mp4',
+          poster: '/assets/video/premio.jpg',
+          duration: '36 s',
         },
       ],
       promo: {
