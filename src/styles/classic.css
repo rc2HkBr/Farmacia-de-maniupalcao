@@ -1279,3 +1279,99 @@ html[data-client='colatto'][data-theme='dark'] :is(.btn-outline, .button--outlin
     transform: none;
   }
 }
+
+/* Faixa de confiança flutuante, no nível do hero. */
+html[data-client='colatto'] .colatto-trust {
+  position: relative;
+  z-index: 2;
+  margin-top: -2.25rem;
+  padding-bottom: 1.75rem;
+  background: transparent;
+  border-bottom: 0;
+}
+
+html[data-client='colatto'] .colatto-trust-grid {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg-surface));
+  box-shadow:
+    0 1px 2px rgba(31, 59, 46, 0.04),
+    0 24px 48px -34px rgba(31, 59, 46, 0.45);
+}
+
+html[data-client='colatto'] .colatto-trust-item {
+  background: transparent;
+}
+
+html[data-client='colatto'] .colatto-trust-item svg {
+  color: var(--accent-electric-text);
+}
+
+@media (max-width: 767px) {
+  html[data-client='colatto'] .colatto-trust {
+    margin-top: -1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  html[data-client='colatto'] .colatto-trust-grid {
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='colatto'] .theme-switch-control {
+    display: none !important;
+  }
+
+  html[data-client='colatto'] .header-inner {
+    gap: 0.4rem;
+  }
+
+  html[data-client='colatto'] .brand-wordmark {
+    gap: 0.3rem;
+    font-size: 1.12rem;
+  }
+
+  html[data-client='colatto'] .brand-wordmark::before {
+    width: 22px;
+    height: 22px;
+  }
+
+  html[data-client='colatto'] .header-actions {
+    gap: 0.1rem;
+  }
+
+  html[data-client='colatto'] .colatto-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html[data-client='colatto'] .colatto-actions .btn,
+  html[data-client='colatto'] .colatto-actions button {
+    width: 100%;
+  }
+
+  html[data-client='colatto'] .colatto-trust {
+    margin-top: 0;
+    padding-top: 1rem;
+  }
+
+  html[data-client='colatto'] .colatto-trust-grid {
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-client='colatto'] .colatto-sub {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  html[data-client='colatto'] .colatto-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

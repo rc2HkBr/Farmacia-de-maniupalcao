@@ -384,6 +384,16 @@ export function HomePage({ onOpenCart }) {
                   <span>anos</span>
                 </div>
               ) : null}
+              <div className="colatto-floating-card colatto-floating-card--top">
+                <IconShield />
+                <strong>Manipulação própria</strong>
+                <span>Feita na farmácia, em Unaí</span>
+              </div>
+              <div className="colatto-floating-card colatto-floating-card--bottom">
+                <IconTruck />
+                <strong>Delivery em Unaí</strong>
+                <span>Motoboy após a manipulação</span>
+              </div>
             </div>
           )}
         </div>
