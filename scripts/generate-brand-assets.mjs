@@ -78,6 +78,15 @@ function labelLines(name) {
   return lines.slice(0, 4);
 }
 
+/** Tamanho de fonte que faz o nome da marca caber na largura do rótulo. */
+function wordmarkSize(base, maxWidth, spacing) {
+  const chars = Math.max(WORDMARK.length, 1);
+  const widthAt = (size) => chars * (size * 0.62 + spacing);
+  let size = base;
+  while (size > 7 && widthAt(size) > maxWidth) size -= 0.5;
+  return size;
+}
+
 function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, badge = 'MANIPULAÇÃO' }) {
   const lines = labelLines(name);
   const labelY = kind === 'jar' ? 402 : 452;
@@ -100,7 +109,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M238 300c0-11 9-20 20-20h26v390h-8c-21 0-38-17-38-38z" fill="#FFFFFF" opacity=".18"/>
         <rect x="232" y="${kind === 'jar' ? 340 : 360}" width="136" height="${kind === 'jar' ? 176 : 210}" rx="7" fill="${PALETTE.ivory}" opacity=".97"/>
         <rect x="244" y="${kind === 'jar' ? 352 : 372}" width="112" height="1.5" fill="${accent}" opacity=".55"/>
-        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
+        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${wordmarkSize(17, 100, 3)}" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
         <text x="300" y="${kind === 'jar' ? 405 : 417}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing="1.2" fill="${PALETTE.ink}" opacity=".62">${esc(SEGMENT)}</text>
         ${lines
           .map(
@@ -120,7 +129,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M224 264c0-12 10-22 22-22h108c12 0 22 10 22 22v382c0 28-22 50-50 50h-52c-28 0-50-22-50-50z" fill="${base}"/>
         <path d="M238 274c0-7 6-13 13-13h18v386h-5c-14 0-26-12-26-26z" fill="#FFFFFF" opacity=".16"/>
         <rect x="238" y="344" width="124" height="220" rx="6" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
+        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${wordmarkSize(17, 100, 3)}" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
         ${lines
           .map(
             (line, i) =>
