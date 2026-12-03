@@ -2410,3 +2410,471 @@ html[data-client='pharmaflora'] .colatto-step-number {
     0 14px 24px -14px rgba(0, 0, 0, 0.58);
   transform: rotate(-4deg);
 }
+
+/* ==========================================================================
+   Hero — embalagens Pharma Flora em composição 3D (CSS).
+   ========================================================================== */
+html[data-client='pharmaflora'] .hero-pack {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(58% 46% at 66% 16%, rgba(238, 138, 106, 0.24), transparent 66%),
+    radial-gradient(72% 62% at 28% 86%, rgba(88, 150, 116, 0.32), transparent 70%),
+    linear-gradient(180deg, #0c1a13 0%, #13251c 54%, #0a1610 100%);
+}
+
+html[data-client='pharmaflora'] .hero-pack::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 16, 11, 0) 58%, rgba(8, 16, 11, 0.42) 100%);
+}
+
+html[data-client='pharmaflora'] .hero-pack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html[data-client='pharmaflora'] .hero-pack__halo {
+  position: absolute;
+  left: 54%;
+  top: 44%;
+  z-index: 0;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(238, 138, 106, 0.28), transparent 64%);
+  filter: blur(8px);
+  transform: translate(-50%, -50%);
+}
+
+html[data-client='pharmaflora'] .hero-pack__ring {
+  position: absolute;
+  z-index: 0;
+  border: 1px solid rgba(251, 247, 241, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+html[data-client='pharmaflora'] .hero-pack__ring--one {
+  left: 50%;
+  top: 47%;
+  width: 96%;
+  aspect-ratio: 1 / 0.62;
+  transform: translate(-50%, -50%) rotate(-16deg);
+}
+
+html[data-client='pharmaflora'] .hero-pack__ring--two {
+  left: 50%;
+  top: 47%;
+  width: 78%;
+  aspect-ratio: 1 / 0.62;
+  border-color: rgba(214, 183, 124, 0.14);
+  transform: translate(-50%, -50%) rotate(14deg);
+}
+
+html[data-client='pharmaflora'] .hero-pack__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+html[data-client='pharmaflora'] .hero-pack__floor {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 7%;
+  z-index: 1;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%);
+  filter: blur(9px);
+}
+
+html[data-client='pharmaflora'] .pack {
+  position: absolute;
+  will-change: translate;
+  filter: drop-shadow(0 20px 16px rgba(0, 0, 0, 0.28));
+  animation: packFloat 7s ease-in-out infinite;
+}
+
+/* Pote de suplemento ------------------------------------------------------ */
+html[data-client='pharmaflora'] .pack--jar {
+  left: 14%;
+  bottom: 13%;
+  z-index: 3;
+  width: 47%;
+  height: 55%;
+  transform: rotate(-2deg);
+  animation-delay: -1.2s;
+}
+
+html[data-client='pharmaflora'] .pack-jar__lid {
+  position: absolute;
+  top: 0;
+  left: 3%;
+  z-index: 2;
+  width: 94%;
+  height: 23%;
+  border-radius: 999px / 32%;
+  background: linear-gradient(180deg, #3d5f4b 0%, #24402f 48%, #15271d 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.45),
+    0 12px 20px -12px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pack-jar__ridges {
+  position: absolute;
+  inset: 18% 0 12%;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.2) 0 1px,
+    transparent 1px 6px
+  );
+  opacity: 0.7;
+}
+
+html[data-client='pharmaflora'] .pack-jar__body {
+  position: absolute;
+  inset: 15% 0 0;
+  z-index: 1;
+  border-radius: 14% / 5%;
+  background: linear-gradient(
+    90deg,
+    #0f1f18 0%,
+    #2b5341 15%,
+    #47775d 34%,
+    #699a7c 48%,
+    #47775d 61%,
+    #2b5341 79%,
+    #13251c 100%
+  );
+  box-shadow:
+    inset -14px 0 26px rgba(0, 0, 0, 0.5),
+    inset 12px 0 22px rgba(255, 255, 255, 0.07),
+    0 28px 46px -26px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pack-jar__shine {
+  position: absolute;
+  top: 3%;
+  left: 26%;
+  width: 7%;
+  height: 80%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(2px);
+  opacity: 0.55;
+}
+
+html[data-client='pharmaflora'] .pack-label {
+  position: absolute;
+  top: 16%;
+  left: 7%;
+  right: 7%;
+  bottom: 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  padding: 6% 7%;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #cbbfa9 0%,
+    #f2e9db 13%,
+    #fffdf8 42%,
+    #fffdf8 58%,
+    #ede2d0 87%,
+    #c4b69e 100%
+  );
+  color: #1f3b2e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pack-label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(61, 44, 28, 0.16),
+    transparent 22%,
+    transparent 78%,
+    rgba(61, 44, 28, 0.16)
+  );
+}
+
+html[data-client='pharmaflora'] .pack-label__flower {
+  width: 24%;
+  max-width: 30px;
+  height: auto;
+  color: #2f5d46;
+}
+
+html[data-client='pharmaflora'] .pack-label__name {
+  font-family: var(--font-display);
+  font-size: clamp(8px, 3.5cqw, 14px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+html[data-client='pharmaflora'] .pack-label__line {
+  font-family: var(--font-body);
+  font-size: clamp(4px, 1.7cqw, 6.5px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b7a6f;
+  text-align: center;
+}
+
+html[data-client='pharmaflora'] .pack-jar__shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.34));
+}
+
+html[data-client='pharmaflora'] .pack-jar__body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 58%;
+  width: 9%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+/* Caixa ---------------------------------------------------------------- */
+html[data-client='pharmaflora'] .pack--box {
+  right: 5%;
+  bottom: 12%;
+  z-index: 2;
+  width: 33%;
+  height: 43%;
+  transform: rotateY(-16deg) rotateZ(1.5deg);
+  animation-delay: -3.4s;
+}
+
+html[data-client='pharmaflora'] .pack-box__front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.4%;
+  padding: 8% 7%;
+  border-radius: 3px;
+  background: linear-gradient(115deg, #f4ebdc 0%, #fffdf8 46%, #e9dcc8 100%);
+  box-shadow:
+    inset -12px 0 20px rgba(31, 59, 46, 0.1),
+    0 26px 44px -26px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pack-box__front::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7%;
+  background: linear-gradient(90deg, #2f5d46, #4a7a60);
+}
+
+html[data-client='pharmaflora'] .pack-box__side {
+  position: absolute;
+  top: 1%;
+  right: -7%;
+  z-index: -1;
+  width: 9%;
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, #c3b39a 0%, #9e8d73 100%);
+  transform: skewY(-6deg);
+  box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.2);
+}
+
+html[data-client='pharmaflora'] .pack-box__flower {
+  width: 26%;
+  max-width: 34px;
+  height: auto;
+  color: #2f5d46;
+}
+
+html[data-client='pharmaflora'] .pack-box__name {
+  font-family: var(--font-display);
+  font-size: clamp(7px, 3.1cqw, 12.5px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: #1f3b2e;
+}
+
+html[data-client='pharmaflora'] .pack-box__line {
+  font-family: var(--font-body);
+  font-size: clamp(4px, 1.6cqw, 6px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b7a6f;
+}
+
+html[data-client='pharmaflora'] .pack-box__seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2%;
+  padding: 3% 8%;
+  border-radius: 999px;
+  background: #ee8a6a;
+  color: #3f1e14;
+  font-family: var(--font-body);
+  font-size: clamp(3.6px, 1.4cqw, 5.5px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Frasco conta-gotas ---------------------------------------------------- */
+html[data-client='pharmaflora'] .pack--dropper {
+  left: 5%;
+  bottom: 10%;
+  z-index: 4;
+  width: 17%;
+  height: 36%;
+  transform: rotate(3deg);
+  animation-delay: -4.8s;
+}
+
+html[data-client='pharmaflora'] .pack-dropper__cap {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  z-index: 2;
+  width: 76%;
+  height: 18%;
+  border-radius: 6px 6px 4px 4px;
+  background: linear-gradient(180deg, #33513f 0%, #1d3626 55%, #12241a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 8px 12px -8px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pack-dropper__ridges {
+  position: absolute;
+  inset: 22% 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.16) 0 1px,
+    transparent 1px 5px
+  );
+}
+
+html[data-client='pharmaflora'] .pack-dropper__neck {
+  position: absolute;
+  top: 16%;
+  left: 30%;
+  z-index: 1;
+  width: 40%;
+  height: 12%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2a1a0d, #7a4a22 40%, #a9702f 55%, #5c3618 100%);
+}
+
+html[data-client='pharmaflora'] .pack-dropper__body {
+  position: absolute;
+  inset: 24% 0 0;
+  overflow: hidden;
+  border-radius: 36% 36% 16% 16% / 12% 12% 6% 6%;
+  background: linear-gradient(
+    90deg,
+    #2a1a0d 0%,
+    #6b3f1d 16%,
+    #b3733a 36%,
+    #e0a75f 48%,
+    #c48443 62%,
+    #7a4a22 82%,
+    #2a1a0d 100%
+  );
+  box-shadow:
+    inset -8px 0 16px rgba(0, 0, 0, 0.55),
+    inset 6px 0 12px rgba(255, 255, 255, 0.18),
+    0 20px 30px -18px rgba(0, 0, 0, 0.9);
+}
+
+html[data-client='pharmaflora'] .pack-dropper__shine {
+  position: absolute;
+  top: 8%;
+  left: 22%;
+  width: 8%;
+  height: 62%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  filter: blur(1.5px);
+}
+
+html[data-client='pharmaflora'] .pack-dropper__label {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(251, 247, 241, 0.55);
+  border-radius: 50%;
+  background: rgba(251, 247, 241, 0.1);
+  color: #fbf7f1;
+  font-family: var(--font-display);
+  font-size: clamp(6px, 2.6cqw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transform: translateX(-50%);
+}
+
+@keyframes packFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='pharmaflora'] .pack {
+    animation: none;
+  }
+}

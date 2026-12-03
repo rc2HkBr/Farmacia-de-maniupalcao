@@ -7,6 +7,7 @@ import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { PreparationFlow } from '../components/PreparationFlow.jsx';
 import { MutedVideo } from '../components/MutedVideo.jsx';
+import { HeroPackaging } from '../components/HeroPackaging.jsx';
 import {
   EditorialFeature,
   FeaturedProducts,
@@ -352,14 +353,18 @@ export function HomePage({ onOpenCart }) {
 
           {heroMedia ? (
             <figure className="colatto-hero-media pharma-hero-feature">
-              <MutedVideo
-                src={heroMedia.video}
-                poster={heroMedia.poster}
-                videoClassName="pharma-hero-video"
-                autoPlay
-                loop
-                ariaLabel={heroMedia.caption}
-              />
+              {heroMedia.package ? (
+                <HeroPackaging />
+              ) : (
+                <MutedVideo
+                  src={heroMedia.video}
+                  poster={heroMedia.poster}
+                  videoClassName="pharma-hero-video"
+                  autoPlay
+                  loop
+                  ariaLabel={heroMedia.caption}
+                />
+              )}
               <figcaption>{heroMedia.caption}</figcaption>
             </figure>
           ) : (

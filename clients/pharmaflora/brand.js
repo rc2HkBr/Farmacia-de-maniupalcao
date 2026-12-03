@@ -60,9 +60,8 @@ export default {
     announcement: 'Envie sua receita pelo WhatsApp • Entrega em Unaí-MG',
     heroTitle: { lead: 'Sua receita,', emphasis: 'manipulada em Unaí.' },
     heroMedia: {
-      video: '/assets/video/hero-film.mp4',
-      poster: '/assets/video/hero-film.jpg',
-      caption: 'Por dentro do laboratório da Pharma Flora',
+      package: true,
+      caption: 'Embalagens da linha Pharma Flora',
     },
     metaTitle: 'Farmácia Pharma Flora — Manipulação e Drogaria em Unaí-MG',
     metaDescription:

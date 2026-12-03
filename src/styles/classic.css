@@ -1389,6 +1389,8 @@ html[data-client='colatto'] .colatto-goals-sub {
 
 html[data-client='colatto'] .colatto-goals {
   gap: 0.9rem;
+  border: 0;
+  background: transparent;
 }
 
 html[data-client='colatto'] .colatto-goal {
@@ -1647,6 +1649,156 @@ html[data-client='colatto'] .colatto-goal:hover .colatto-goal-copy > span {
   }
 
   html[data-client='colatto'] .colatto-goal:hover {
+    transform: none;
+  }
+}
+
+
+/* Faixa de receita — cartão grande arredondado, estilo HeroUI 3. */
+html[data-client='colatto'] .colatto-rx-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.6rem, 3.6vw, 3rem);
+  border: 1px solid rgba(214, 183, 124, 0.26);
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 90% at 94% 4%, rgba(214, 183, 124, 0.2), transparent 58%),
+    radial-gradient(62% 84% at 2% 98%, rgba(47, 93, 70, 0.55), transparent 62%),
+    linear-gradient(135deg, #132019 0%, #1f3b2e 58%, #16281f 100%);
+  box-shadow:
+    0 40px 90px -54px rgba(15, 23, 18, 0.9),
+    inset 0 1px 0 rgba(244, 236, 223, 0.1);
+  color: var(--band-paper);
+}
+
+html[data-client='colatto'] .colatto-rx-band::before {
+  content: '';
+  position: absolute;
+  top: -34%;
+  right: -12%;
+  z-index: 0;
+  width: 58%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(214, 183, 124, 0.16);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 46px rgba(214, 183, 124, 0.045),
+    0 0 0 92px rgba(214, 183, 124, 0.025);
+  pointer-events: none;
+}
+
+html[data-client='colatto'] .colatto-rx-band > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-client='colatto'] .colatto-rx-band h2 {
+  color: var(--band-paper);
+  text-wrap: balance;
+}
+
+html[data-client='colatto'] .colatto-rx-band > div > p {
+  max-width: 46ch;
+  color: rgba(244, 236, 223, 0.74);
+}
+
+html[data-client='colatto'] .colatto-rx-band .colatto-kicker {
+  color: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-rx-band .colatto-kicker::before {
+  background: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-steps {
+  gap: 0.55rem;
+  background: transparent;
+}
+
+html[data-client='colatto'] .colatto-step {
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(244, 236, 223, 0.12);
+  border-radius: 16px;
+  background: rgba(244, 236, 223, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+html[data-client='colatto'] .colatto-step:hover {
+  border-color: rgba(214, 183, 124, 0.4);
+  background: rgba(244, 236, 223, 0.09);
+  transform: translateX(3px);
+}
+
+html[data-client='colatto'] .colatto-step-number {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #e6cd9a 0%, #b08d57 100%);
+  color: #1f1a14;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+
+html[data-client='colatto'] .colatto-step strong {
+  color: var(--band-paper);
+}
+
+html[data-client='colatto'] .colatto-step span {
+  color: rgba(244, 236, 223, 0.66);
+}
+
+html[data-client='colatto'] .colatto-rx-band .button--primary {
+  border: 1px solid rgba(31, 26, 20, 0.18);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e6cd9a 0%, #c4a166 55%, #b08d57 100%) !important;
+  color: #1f1a14 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 16px 30px -18px rgba(0, 0, 0, 0.75);
+}
+
+html[data-client='colatto'] .colatto-rx-band .btn-outline,
+html[data-client='colatto'] .colatto-rx-band .button--outline {
+  border: 1px solid rgba(244, 236, 223, 0.4) !important;
+  border-radius: 12px;
+  background: rgba(244, 236, 223, 0.06) !important;
+  color: #f4ecdf !important;
+}
+
+html[data-client='colatto'] .colatto-rx-band .btn-outline:hover,
+html[data-client='colatto'] .colatto-rx-band .button--outline:hover {
+  border-color: #f4ecdf !important;
+  background: #f4ecdf !important;
+  color: #1f3b2e !important;
+}
+
+@media (max-width: 767px) {
+  html[data-client='colatto'] .colatto-rx-band {
+    border-radius: 22px;
+  }
+
+  html[data-client='colatto'] .colatto-rx-band::before {
+    width: 90%;
+    top: -20%;
+    right: -30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='colatto'] .colatto-step {
+    transition: none;
+  }
+
+  html[data-client='colatto'] .colatto-step:hover {
     transform: none;
   }
 }
