@@ -441,17 +441,36 @@ export function HomePage({ onOpenCart }) {
             <h2 className="section-title" style={{ marginTop: '0.5rem' }}>
               Qual é o seu objetivo?
             </h2>
+            <p className="colatto-goals-sub">
+              Escolha o que você quer cuidar agora e veja as fórmulas certas para cada fase.
+            </p>
           </div>
           <Link href="/catalogo" className="section-link">
             Ver catálogo completo
           </Link>
         </div>
         <div className="colatto-goals">
-          {GOALS.map((goal) => (
+          {GOALS.map((goal, index) => (
             <Link key={goal.href} href={goal.href} className="colatto-goal">
+              <span className="colatto-goal-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
               <span className="colatto-goal-icon">{goal.icon}</span>
-              <strong>{goal.label}</strong>
-              <span>{goal.hint}</span>
+              <span className="colatto-goal-copy">
+                <strong>{goal.label}</strong>
+                <span>{goal.hint}</span>
+              </span>
+              <span className="colatto-goal-arrow" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
             </Link>
           ))}
         </div>

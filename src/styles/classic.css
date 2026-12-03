@@ -1375,3 +1375,263 @@ html[data-client='colatto'] .colatto-trust-item svg {
     align-items: stretch;
   }
 }
+
+/* ==========================================================================
+   Objetivos — vitrine editorial de caminhos de cuidado.
+   ========================================================================== */
+html[data-client='colatto'] .colatto-goals-sub {
+  margin: 0.6rem 0 0;
+  max-width: 48ch;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+html[data-client='colatto'] .colatto-goals {
+  gap: 0.9rem;
+}
+
+html[data-client='colatto'] .colatto-goal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-height: 164px;
+  padding: 1.15rem;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated) 92%, #ffffff) 0%, var(--bg-elevated) 100%);
+  box-shadow:
+    0 1px 2px rgba(31, 59, 46, 0.04),
+    0 14px 28px -24px rgba(31, 59, 46, 0.42);
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #e1c58f 0%, #b08d57 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-client='colatto'] .colatto-goal::after {
+  content: '';
+  position: absolute;
+  top: -42%;
+  right: -38%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(176, 141, 87, 0.16), transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent-electric) 55%, var(--border-subtle));
+  background: var(--bg-elevated);
+  box-shadow:
+    0 1px 2px rgba(31, 59, 46, 0.05),
+    0 22px 40px -26px rgba(31, 59, 46, 0.45);
+}
+
+html[data-client='colatto'] .colatto-goal:hover::before {
+  transform: scaleX(1);
+}
+
+html[data-client='colatto'] .colatto-goal:hover::after {
+  opacity: 1;
+}
+
+html[data-client='colatto'] .colatto-goal-index {
+  position: absolute;
+  top: 1rem;
+  right: 1.05rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  text-transform: none;
+  transition: color 220ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal:hover .colatto-goal-index {
+  color: var(--accent-electric-text);
+}
+
+html[data-client='colatto'] .colatto-goal-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, #b08d57 36%, var(--border-subtle));
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(214, 183, 124, 0.28), rgba(214, 183, 124, 0.06));
+  color: var(--accent-electric-text);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-client='colatto'] .colatto-goal-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-client='colatto'] .colatto-goal:hover .colatto-goal-icon {
+  border-color: var(--accent-electric);
+  background: linear-gradient(145deg, #e1c58f 0%, #b08d57 100%);
+  color: #1f1a14;
+  transform: rotate(-6deg) scale(1.05);
+}
+
+html[data-client='colatto'] .colatto-goal-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html[data-client='colatto'] .colatto-goal-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--text-primary);
+  transition: color 200ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal-copy > span {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 200ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal-arrow {
+  position: absolute;
+  right: 1.05rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  color: var(--text-muted);
+  opacity: 0.55;
+  transform: translateX(-4px);
+  transition:
+    opacity 240ms ease,
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal:hover .colatto-goal-arrow {
+  border-color: var(--accent-electric);
+  background: var(--accent-electric);
+  color: #1f1a14;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+html[data-client='colatto'] .colatto-goal:hover .colatto-goal-copy strong {
+  color: var(--text-primary);
+}
+
+html[data-client='colatto'] .colatto-goal:hover .colatto-goal-copy > span {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 767px) {
+  html[data-client='colatto'] .colatto-goals {
+    gap: 0.65rem;
+  }
+
+  html[data-client='colatto'] .colatto-goal {
+    min-height: 158px;
+    padding: 1rem;
+  }
+
+  html[data-client='colatto'] .colatto-goal-copy strong {
+    font-size: 1.16rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='colatto'] .colatto-goals {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='colatto'] .colatto-goal {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 0;
+    padding: 0.85rem 0.95rem;
+  }
+
+  html[data-client='colatto'] .colatto-goal-index {
+    display: none;
+  }
+
+  html[data-client='colatto'] .colatto-goal-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+  }
+
+  html[data-client='colatto'] .colatto-goal-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.18rem;
+  }
+
+  html[data-client='colatto'] .colatto-goal-copy strong {
+    font-size: 1.12rem;
+  }
+
+  html[data-client='colatto'] .colatto-goal-arrow {
+    position: static;
+    flex: 0 0 auto;
+    opacity: 0.8;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='colatto'] .colatto-goal,
+  html[data-client='colatto'] .colatto-goal::before,
+  html[data-client='colatto'] .colatto-goal::after,
+  html[data-client='colatto'] .colatto-goal-icon,
+  html[data-client='colatto'] .colatto-goal-arrow {
+    transition: none !important;
+  }
+
+  html[data-client='colatto'] .colatto-goal:hover {
+    transform: none;
+  }
+}
