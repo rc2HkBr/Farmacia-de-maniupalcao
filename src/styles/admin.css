@@ -598,3 +598,229 @@
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ==========================================================================
+   Refino do painel para a Pharma Flora — verde profundo, creme e salmão.
+   ========================================================================== */
+.admin-shell--pharmaflora {
+  --ad-bg: #fbf7f1;
+  --ad-surface: #fffdf8;
+  --ad-surface-2: #f2e9dd;
+  --ad-line: #e4d8c8;
+  --ad-ink: #20352b;
+  --ad-ink-2: #2e4a3c;
+  --ad-muted: #5e6b62;
+  --ad-side: #20352b;
+  --ad-side-2: #2e4a3c;
+  --ad-accent: #20352b;
+  --ad-accent-soft: #f6e6de;
+  --ad-electric: #ee8a6a;
+  --ad-success: #2f5d46;
+  --ad-success-soft: #e8f2ec;
+  --ad-warn: #8a5a00;
+  --ad-warn-soft: #fff6e5;
+  --ad-radius: 16px;
+  --ad-radius-sm: 10px;
+  --ad-shadow: 0 20px 44px -34px rgba(32, 53, 43, 0.4);
+
+  background:
+    radial-gradient(48% 60% at 100% 0%, rgba(238, 138, 106, 0.08), transparent 70%),
+    var(--ad-bg);
+}
+
+.admin-shell--pharmaflora .admin-sidebar {
+  border-right: 1px solid rgba(251, 247, 241, 0.14);
+  padding: 1.4rem 1rem;
+}
+
+.admin-shell--pharmaflora .admin-sidebar > .brand-wordmark {
+  font-size: 1.38rem;
+}
+
+.admin-shell--pharmaflora .admin-sidebar > .brand-wordmark span {
+  color: var(--ad-electric);
+}
+
+.admin-shell--pharmaflora .admin-nav-btn {
+  border-radius: 10px;
+  padding: 0.68rem 0.8rem;
+}
+
+.admin-shell--pharmaflora .admin-nav-btn:hover {
+  background: rgba(251, 247, 241, 0.1);
+}
+
+.admin-shell--pharmaflora .admin-nav-btn.is-active {
+  background: #fbf7f1;
+  color: #20352b;
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.45);
+}
+
+.admin-shell--pharmaflora .admin-main {
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+.admin-shell--pharmaflora .admin-main h1,
+.admin-shell--pharmaflora .admin-main .display-heading {
+  color: var(--ad-ink);
+  font-family: var(--font-display, 'Space Grotesk'), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.admin-shell--pharmaflora .admin-panel {
+  border: 1px solid var(--ad-line) !important;
+  border-radius: 18px !important;
+  background: var(--ad-surface) !important;
+  box-shadow: var(--ad-shadow) !important;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  overflow: hidden;
+}
+
+.admin-shell--pharmaflora .admin-table-wrap {
+  border: 1px solid var(--ad-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ad-surface);
+}
+
+.admin-shell--pharmaflora .admin-table th {
+  background: var(--ad-surface-2);
+  color: var(--ad-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-shell--pharmaflora .admin-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ad-electric) 7%, var(--ad-surface));
+}
+
+.admin-shell--pharmaflora .admin-input,
+.admin-shell--pharmaflora .admin-select,
+.admin-shell--pharmaflora .admin-textarea {
+  min-height: 44px;
+  border: 1.5px solid var(--ad-line);
+  border-radius: 10px;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+}
+
+.admin-shell--pharmaflora .admin-input:focus,
+.admin-shell--pharmaflora .admin-select:focus,
+.admin-shell--pharmaflora .admin-textarea:focus {
+  border-color: var(--ad-electric);
+  box-shadow: 0 0 0 4px rgba(238, 138, 106, 0.14);
+  outline: none;
+}
+
+.admin-shell--pharmaflora .admin-main .button--primary {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2f5d46 0%, #20352b 100%) !important;
+  color: #fbf7f1 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 24px -14px rgba(32, 53, 43, 0.7);
+}
+
+.admin-shell--pharmaflora .admin-main .button--outline,
+.admin-shell--pharmaflora .admin-main .button--ghost {
+  border-radius: 11px;
+  border-color: var(--ad-line);
+  color: var(--ad-ink);
+}
+
+.admin-shell--pharmaflora .admin-env-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.65rem;
+  border: 1px solid var(--ad-line);
+  border-radius: 999px;
+  background: var(--ad-surface);
+  color: var(--ad-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.admin-open-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, #ee8a6a 45%, #e4d8c8);
+  border-radius: 14px;
+  background: #fff3ed;
+  color: #5e3a2c;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.admin-open-banner strong {
+  color: #a84f33;
+  font-weight: 700;
+}
+
+.admin-test-badge {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(238, 138, 106, 0.55);
+  border-radius: 999px;
+  background: rgba(238, 138, 106, 0.16);
+  color: #ffd8cb;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-login-wrap--pharmaflora {
+  background:
+    radial-gradient(55% 65% at 78% 12%, rgba(238, 138, 106, 0.14), transparent 70%),
+    #fbf7f1;
+}
+
+.admin-login-wrap--pharmaflora .admin-login-card {
+  border: 1px solid #e4d8c8;
+  border-radius: 24px;
+  background: #fffdf8;
+  box-shadow: 0 30px 60px -40px rgba(32, 53, 43, 0.4);
+  padding: 2.25rem 2rem;
+}
+
+.admin-login-wrap--pharmaflora .admin-login-card h1 {
+  color: #20352b;
+}
+
+@media (max-width: 900px) {
+  .admin-shell--pharmaflora .admin-panel {
+    border-radius: 14px !important;
+  }
+}
+
+
+.admin-shell--pharmaflora .admin-main > h1 {
+  border-radius: 18px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(238, 138, 106, 0.2), transparent 58%),
+    var(--ad-side);
+  color: #fbf7f1 !important;
+  box-shadow: 0 22px 44px -34px rgba(32, 53, 43, 0.55);
+}
+
+.admin-shell--pharmaflora .kpi-card {
+  border: 1px solid var(--ad-line);
+  border-radius: 16px;
+  box-shadow: 0 18px 36px -30px rgba(32, 53, 43, 0.35);
+}
+
+.admin-shell--pharmaflora .kpi-card::before {
+  background: var(--ad-electric);
+  width: 4px;
+}
+
+.admin-shell--pharmaflora .kpi-value {
+  color: var(--ad-ink);
+}

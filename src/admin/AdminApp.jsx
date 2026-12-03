@@ -325,7 +325,7 @@ export function AdminApp() {
     };
 
     return (
-      <main className="admin-login-wrap">
+      <main className={`admin-login-wrap admin-login-wrap--${brand.slug}`}>
         <Card className="admin-login-card rounded-xl shadow-md border border-[var(--border)] bg-[var(--surface)]">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.5rem' }}>
             <div className="brand-wordmark">
@@ -679,10 +679,11 @@ export function AdminApp() {
   }
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell admin-shell--${brand.slug}`}>
       <aside className="admin-sidebar">
-        <div className="brand-wordmark" style={{ color: '#FFFFFF', marginBottom: '0.25rem' }}>
-          Farmácia <span>{brand.shortName}</span>
+        <div className="brand-wordmark" style={{ color: '#FFFFFF', marginBottom: '0.25rem', whiteSpace: 'nowrap' }}>
+          {brand.shortName.split(' ')[0]}{' '}
+          <span>{brand.shortName.split(' ').slice(1).join(' ')}</span>
         </div>
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
@@ -718,20 +719,33 @@ export function AdminApp() {
           <a href="/" className="admin-nav-btn" style={{ textAlign: 'center', border: '1px solid rgba(255,255,255,0.2)' }}>
             Ver Loja
           </a>
-          <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
-            Encerrar todas sessões
-          </button>
-          <button type="button" id="adm-logout" className="admin-nav-btn" onClick={handleLogout}>
-            Sair
-          </button>
+          {admin.open_access ? (
+            <div className="admin-test-badge">Modo teste · sem senha</div>
+          ) : (
+            <>
+              <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
+                Encerrar todas sessões
+              </button>
+              <button type="button" id="adm-logout" className="admin-nav-btn" onClick={handleLogout}>
+                Sair
+              </button>
+            </>
+          )}
         </div>
       </aside>
 
       <main className="admin-main" id="admin-content">
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
-          <span className="admin-env-label">Painel operacional</span>
+          <span className="admin-env-label">{admin.open_access ? 'Modo teste · sem senha' : 'Painel operacional'}</span>
         </div>
-        {!admin.totp_enabled ? (
+        {admin.open_access ? (
+          <div className="admin-open-banner" role="status">
+            <strong>Modo teste</strong>
+            <span>Painel liberado sem senha. Reative a autenticação antes de publicar.</span>
+          </div>
+        ) : null}
+
+        {!admin.open_access && !admin.totp_enabled ? (
           <Card className="admin-panel rounded-none shadow-none mb-4" style={{ borderColor: 'var(--color-warning, #d97706)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
               <div>
@@ -834,7 +848,7 @@ export function AdminApp() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
               <Card className="admin-panel rounded-none shadow-none">
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  {brandHelpers.cityUfDash} vs. Brasil (Correios)
+                  {brandHelpers.cityUfDash} vs. outras localidades
                 </h2>
                 <p style={{ margin: '0.35rem 0' }}>
                   <strong>{brandHelpers.cityUfDash}:</strong> {tabData.metrics.region_comparison.unai.count} pedidos aprovados (

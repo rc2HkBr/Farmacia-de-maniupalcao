@@ -189,8 +189,8 @@ async function getOwnerAdmin() {
 }
 
 export async function authenticateAdminRequest(req) {
-  // ATENÇÃO: acesso aberto ao /admin (sem login). Só com ADMIN_OPEN_ACCESS=true na Vercel.
-  // Usa o primeiro admin ativo do banco como identidade, para que 2FA e auditoria funcionem.
+  // ATENÇÃO: acesso aberto ao /admin (sem login) só com ADMIN_OPEN_ACCESS=true.
+  // Em produção, use apenas em janela de teste e reative a autenticação depois.
   if (process.env.ADMIN_OPEN_ACCESS === 'true') {
     const owner = await getOwnerAdmin();
     return {
@@ -200,6 +200,7 @@ export async function authenticateAdminRequest(req) {
       role: owner?.role || 'owner',
       totp_enabled: Boolean(owner?.totp_enabled),
       sessionId: null,
+      open_access: true,
       ip: getClientIp(req),
     };
   }
