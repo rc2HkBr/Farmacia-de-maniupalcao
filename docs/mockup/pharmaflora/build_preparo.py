@@ -15,6 +15,10 @@ SOURCE = {
     "processo": Path("/tmp/opencode/pharma-reel.mp4"),
     "qualidade": Path("/tmp/opencode/quality-reel.mp4"),
 }
+AUDIO = {
+    "processo": Path("/tmp/opencode/bastidores-audio.m4a"),
+    "qualidade": Path("/tmp/opencode/quality-audio.m4a"),
+}
 WORK = Path("/tmp/opencode/pharma-preparo")
 OUT = ROOT / "clients" / "pharmaflora" / "public" / "assets" / "video"
 
@@ -34,7 +38,7 @@ STEPS = [
         "number": "01",
         "title": "Seu pedido chega até nós",
         "text": "Você envia a receita pelo site ou WhatsApp. A farmacêutica confere a prescrição, monta o orçamento e acompanha cada etapa.",
-        "segments": [("processo", 0, 6), ("processo", 22, 26)],
+        "segments": [("processo", 0, 8)],
     },
     {
         "id": "pesagem",
@@ -48,14 +52,14 @@ STEPS = [
         "number": "03",
         "title": "Controle de qualidade",
         "text": "As cápsulas passam por conferência de dose, encapsulamento e identificação. Lote e validade acompanham o seu pedido.",
-        "segments": [("qualidade", 15, 30), ("qualidade", 45, 52)],
+        "segments": [("qualidade", 15, 35)],
     },
     {
         "id": "entrega",
         "number": "04",
         "title": "Pronto para você",
         "text": "O pedido é conferido, embalado e entregue por motoboy em Unaí ou retirado na farmácia. Você acompanha tudo pelo WhatsApp.",
-        "segments": [("processo", 34, 48), ("processo", 48, 52)],
+        "segments": [("processo", 34, 52)],
     },
 ]
 
@@ -65,40 +69,36 @@ def run(args: list[str]) -> None:
 
 
 def make_overlay(step: dict) -> Path:
+    """Selo mínimo no topo; o vídeo fica limpo para ser visto por inteiro."""
     image = Image.new("RGBA", (720, 1280), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
 
-    for y in range(0, 180):
-        alpha = int(150 * (1 - y / 180))
-        draw.line([(0, y), (720, y)], fill=(20, 31, 24, alpha))
-    for y in range(760, 900):
-        alpha = int(230 * ((y - 760) / 140))
-        draw.line([(0, y), (720, y)], fill=(20, 31, 24, alpha))
-    draw.rectangle((0, 900, 720, 1280), fill=GREEN)
-    draw.rectangle((0, 900, 720, 903), fill=SALMON)
+    # Marca no canto superior esquerdo
+    draw.rounded_rectangle((24, 24, 306, 92), radius=24, fill=(32, 53, 43, 210))
+    logo = Image.open(ROOT / "clients" / "pharmaflora" / "public" / "brand" / "logo-mark.png")
+    logo = logo.convert("RGBA").resize((38, 38), Image.LANCZOS)
+    image.alpha_composite(logo, (38, 38))
+    draw.text(
+        (86, 38),
+        "Pharma Flora",
+        font=ImageFont.truetype(str(FONT_BOLD), 18),
+        fill=CREAM,
+    )
+    draw.text(
+        (86, 62),
+        "MANIPULAÇÃO E DROGARIA",
+        font=ImageFont.truetype(str(FONT_MEDIUM), 8),
+        fill=SALMON,
+    )
 
-    brand = ImageFont.truetype(str(FONT_BOLD), 24)
-    brand_sub = ImageFont.truetype(str(FONT_MEDIUM), 11)
-    counter = ImageFont.truetype(str(FONT_MEDIUM), 14)
-    number = ImageFont.truetype(str(FONT_BOLD), 54)
-    title = ImageFont.truetype(str(FONT_BOLD), 31)
-    body = ImageFont.truetype(str(FONT_REGULAR), 20)
-    footer = ImageFont.truetype(str(FONT_MEDIUM), 12)
-
-    draw.text((38, 34), "PHARMA FLORA", font=brand, fill=CREAM)
-    draw.text((38, 66), "MANIPULAÇÃO E DROGARIA", font=brand_sub, fill=SALMON)
-    draw.text((600, 38), f'{step["number"]} / 04', font=counter, fill=MUTED)
-
-    draw.text((38, 926), step["number"], font=number, fill=SALMON)
-    draw.text((125, 938), step["title"], font=title, fill=CREAM)
-
-    lines = textwrap.wrap(step["text"], width=44)
-    y = 1002
-    for line in lines[:4]:
-        draw.text((40, y), line, font=body, fill=MUTED)
-        y += 28
-
-    draw.text((40, 1238), "Pharma Flora · Unaí-MG", font=footer, fill=MUTED)
+    # Contador discreto no canto superior direito
+    draw.rounded_rectangle((598, 30, 696, 76), radius=23, fill=(32, 53, 43, 150))
+    draw.text(
+        (616, 45),
+        f'{step["number"]} / 04',
+        font=ImageFont.truetype(str(FONT_MEDIUM), 13),
+        fill=CREAM,
+    )
 
     path = WORK / f'overlay-{step["id"]}.png'
     image.save(path)
@@ -110,10 +110,13 @@ def extract(source_key: str, start: float, end: float, destination: Path) -> Non
     run(
         [
             "ffmpeg", "-y", "-v", "error",
-            "-ss", str(start), "-i", str(SOURCE[source_key]), "-t", str(duration),
-            "-vf", "crop=iw:ih*0.58:0:0,scale=720:900,setsar=1",
-            "-an", "-c:v", "libx264", "-crf", "20", "-preset", "medium",
-            "-pix_fmt", "yuv420p", str(destination),
+            "-ss", str(start), "-t", str(duration), "-i", str(SOURCE[source_key]),
+            "-ss", str(start), "-t", str(duration), "-i", str(AUDIO[source_key]),
+            "-map", "0:v", "-map", "1:a",
+            "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1",
+            "-c:v", "libx264", "-crf", "20", "-preset", "medium",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+            "-shortest", str(destination),
         ]
     )
 
@@ -143,9 +146,11 @@ def build_step(step: dict) -> None:
         [
             "ffmpeg", "-y", "-v", "error",
             "-i", str(source), "-i", str(overlay),
-            "-filter_complex", "[0:v]pad=720:1280:0:0:color=0x20352B[base];[base][1:v]overlay=0:0,fade=t=in:st=0:d=0.35",
-            "-an", "-c:v", "libx264", "-crf", "22", "-preset", "medium",
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
+            "-filter_complex", "[0:v][1:v]overlay=0:0,fade=t=in:st=0:d=0.35[out]",
+            "-map", "[out]", "-map", "0:a",
+            "-c:v", "libx264", "-crf", "22", "-preset", "medium",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+            "-movflags", "+faststart", str(output),
         ]
     )
 

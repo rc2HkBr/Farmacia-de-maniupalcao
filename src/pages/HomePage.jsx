@@ -329,6 +329,14 @@ export function HomePage({ onOpenCart }) {
               </p>
             )}
             <p className="colatto-kicker">{brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}</p>
+            <div className="pharma-hero-award">
+              <span className="pharma-hero-award__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9l6-.9L12 3.5Z" />
+                </svg>
+              </span>
+              Mérito Empresarial 2026
+            </div>
             <h1 className="colatto-title">
               {brand.copy.heroTitle.lead} <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
@@ -390,6 +398,10 @@ export function HomePage({ onOpenCart }) {
                 fetchPriority="high"
               />
             </picture>
+            <div className="pharma-hero-seal" aria-hidden="true">
+              <strong>25</strong>
+              <span>anos</span>
+            </div>
             <div className="colatto-floating-card colatto-floating-card--top">
               <IconFlask />
               <strong>Manipulado em {brand.address.city}</strong>
