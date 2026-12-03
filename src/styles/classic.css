@@ -1457,19 +1457,34 @@ html[data-client='colatto'] .colatto-goal:hover::after {
 
 html[data-client='colatto'] .colatto-goal-index {
   position: absolute;
-  top: 1rem;
-  right: 1.05rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  top: 0.95rem;
+  right: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 23px;
+  padding: 0 0.5rem;
+  border: 1px solid color-mix(in srgb, #b08d57 38%, var(--border-subtle));
+  border-radius: 999px;
+  background: color-mix(in srgb, #d6b77c 18%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--accent-electric-text);
   text-transform: none;
-  transition: color 220ms ease;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
 }
 
 html[data-client='colatto'] .colatto-goal:hover .colatto-goal-index {
-  color: var(--accent-electric-text);
+  border-color: var(--accent-electric);
+  background: linear-gradient(145deg, #e1c58f 0%, #b08d57 100%);
+  color: #1f1a14;
 }
 
 html[data-client='colatto'] .colatto-goal-icon {
