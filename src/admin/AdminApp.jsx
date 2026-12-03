@@ -120,6 +120,160 @@ const MAGISTRAL_ORDER_STATUSES = [
   'cancelado',
 ];
 
+const ORDER_STATUS_META = {
+  recebido: { label: 'Recebido', tone: 'new', next: 'em_conferencia_farmaceutica', cta: 'Iniciar conferência' },
+  pagamento_confirmado: { label: 'Pagamento confirmado', tone: 'new', next: 'em_conferencia_farmaceutica', cta: 'Iniciar conferência' },
+  aprovado: { label: 'Aprovado', tone: 'new', next: 'em_conferencia_farmaceutica', cta: 'Iniciar conferência' },
+  pedido_fornecedor: { label: 'Pedido ao fornecedor', tone: 'new', next: 'em_conferencia_farmaceutica', cta: 'Iniciar conferência' },
+  em_conferencia_farmaceutica: { label: 'Em conferência', tone: 'conference', next: 'em_manipulacao', cta: 'Liberar para manipulação' },
+  em_manipulacao: { label: 'Em manipulação', tone: 'production', next: 'controle_de_qualidade', cta: 'Enviar para qualidade' },
+  controle_de_qualidade: { label: 'Controle de qualidade', tone: 'quality', next: 'pronto_para_retirada', cta: 'Marcar como pronto' },
+  pronto_para_retirada: { label: 'Pronto', tone: 'ready', next: 'delivery_or_pickup', cta: 'delivery_or_pickup' },
+  saiu_entrega_unai: { label: 'Saiu para entrega', tone: 'delivery', next: 'entregue', cta: 'Confirmar entrega' },
+  postado: { label: 'Postado', tone: 'delivery', next: 'em_transito', cta: 'Marcar em trânsito' },
+  em_transito: { label: 'Em trânsito', tone: 'delivery', next: 'entregue', cta: 'Confirmar entrega' },
+  entregue: { label: 'Entregue', tone: 'done', next: null, cta: '' },
+  cancelado: { label: 'Cancelado', tone: 'cancelled', next: null, cta: '' },
+};
+
+const ORDER_FILTERS = [
+  { id: '', label: 'Todos' },
+  { id: 'fila', label: 'Na fila' },
+  { id: 'producao', label: 'Em produção' },
+  { id: 'prontos', label: 'Prontos' },
+  { id: 'entrega', label: 'Em entrega' },
+  { id: 'concluidos', label: 'Concluídos' },
+  { id: 'cancelados', label: 'Cancelados' },
+];
+
+const ORDER_STEPS = ['Recebido', 'Conferência', 'Manipulação', 'Qualidade', 'Pronto', 'Entrega', 'Entregue'];
+
+const ORDER_PRIORITY = {
+  recebido: 0,
+  pagamento_confirmado: 0,
+  aprovado: 0,
+  pedido_fornecedor: 0,
+  em_conferencia_farmaceutica: 1,
+  em_manipulacao: 2,
+  controle_de_qualidade: 3,
+  pronto_para_retirada: 4,
+  saiu_entrega_unai: 5,
+  postado: 5,
+  em_transito: 5,
+  entregue: 6,
+  cancelado: 7,
+};
+
+const PAYMENT_STATUS_LABELS = {
+  pending: 'Aguardando pagamento',
+  approved: 'Pago',
+  rejected: 'Recusado',
+  cancelled: 'Cancelado',
+  expired: 'Expirado',
+};
+
+const PAYMENT_METHOD_LABELS = {
+  pix: 'Pix',
+  credit_card: 'Cartão de crédito',
+  debit_card: 'Cartão de débito',
+  boleto: 'Boleto',
+  cash: 'Dinheiro na entrega',
+  pix_pickup: 'Pix na retirada',
+  card_machine_credit: 'Cartão na máquina',
+  card_machine_debit: 'Débito na máquina',
+  whatsapp_arrange: 'Combinar no WhatsApp',
+};
+
+function orderStatusMeta(status) {
+  return ORDER_STATUS_META[status] || { label: status || '—', tone: 'new', next: null, cta: '' };
+}
+
+function nextStatusFor(order) {
+  const meta = orderStatusMeta(order.order_status);
+  if (!meta.next) return null;
+  if (meta.next === 'delivery_or_pickup') {
+    return order.shipping_method === 'unai_motoboy' ? 'saiu_entrega_unai' : 'entregue';
+  }
+  return meta.next;
+}
+
+function nextActionLabelFor(order) {
+  const meta = orderStatusMeta(order.order_status);
+  if (meta.cta === 'delivery_or_pickup') {
+    return order.shipping_method === 'unai_motoboy' ? 'Saiu para entrega' : 'Confirmar retirada';
+  }
+  return meta.cta || 'Avançar etapa';
+}
+
+function orderGroup(status) {
+  if (['recebido', 'pagamento_confirmado', 'aprovado', 'pedido_fornecedor'].includes(status)) return 'fila';
+  if (['em_conferencia_farmaceutica', 'em_manipulacao', 'controle_de_qualidade'].includes(status)) return 'producao';
+  if (status === 'pronto_para_retirada') return 'prontos';
+  if (['saiu_entrega_unai', 'postado', 'em_transito'].includes(status)) return 'entrega';
+  if (status === 'entregue') return 'concluidos';
+  if (status === 'cancelado') return 'cancelados';
+  return 'fila';
+}
+
+function orderStepIndex(status) {
+  if (['recebido', 'pagamento_confirmado', 'aprovado', 'pedido_fornecedor'].includes(status)) return 0;
+  if (status === 'em_conferencia_farmaceutica') return 1;
+  if (status === 'em_manipulacao') return 2;
+  if (status === 'controle_de_qualidade') return 3;
+  if (status === 'pronto_para_retirada') return 4;
+  if (['saiu_entrega_unai', 'postado', 'em_transito'].includes(status)) return 5;
+  if (status === 'entregue') return 6;
+  return -1;
+}
+
+function orderAgeHours(iso) {
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return 0;
+  return Math.max(0, (Date.now() - ts) / 36e5);
+}
+
+function orderAge(iso) {
+  const hours = orderAgeHours(iso);
+  if (hours < 1 / 60) return 'agora';
+  if (hours < 1) return `há ${Math.max(1, Math.round(hours * 60))} min`;
+  if (hours < 24) return `há ${Math.floor(hours)} h`;
+  return `há ${Math.floor(hours / 24)} d`;
+}
+
+function paymentStatusLabel(status) {
+  return PAYMENT_STATUS_LABELS[status] || status || '—';
+}
+
+function orderPaymentLabel(order) {
+  if (order.payment_mode === 'in_person' && order.payment_status === 'pending') {
+    return order.payment_method === 'cash' ? 'Cobrar na entrega' : 'Pagar no recebimento';
+  }
+  return paymentStatusLabel(order.payment_status);
+}
+
+function paymentMethodLabel(method) {
+  return PAYMENT_METHOD_LABELS[method] || method || '—';
+}
+
+const SHIPPING_METHOD_LABELS = {
+  unai_motoboy: 'Motoboy em Unaí',
+  unai_hub_recebimento: 'Retirada no hub',
+  unai_retirada: 'Retirada na farmácia',
+};
+
+function shippingMethodLabel(method) {
+  return SHIPPING_METHOD_LABELS[method] || method || 'A combinar';
+}
+
+function orderWhatsAppHref(order) {
+  const digits = String(order.customer_phone || '').replace(/\D+/g, '');
+  if (!digits) return null;
+  const phone = digits.startsWith('55') ? digits : `55${digits}`;
+  const firstName = String(order.customer_name || '').trim().split(' ')[0] || '';
+  const text = `Olá${firstName ? `, ${firstName}` : ''}! Falamos da ${brand.name} sobre o pedido ${order.order_number}.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 function escHtml(v) {
   return String(v ?? '')
     .replace(/&/g, '&amp;')
@@ -232,6 +386,8 @@ export function AdminApp() {
   const [tabData, setTabData] = useState(null);
   const [tabError, setTabError] = useState('');
   const [orderStageFilter, setOrderStageFilter] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderActionId, setOrderActionId] = useState(null);
 
   // Import CSV state
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
@@ -487,6 +643,52 @@ export function AdminApp() {
     loadTabData('orders');
   };
 
+  const handleAdvanceOrder = async (order) => {
+    const nextStatus = nextStatusFor(order);
+    if (!nextStatus) return;
+    setOrderActionId(order.id);
+    try {
+      const res = await adminFetch('/api/admin/orders', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          order_id: order.id,
+          version: order.version,
+          order_status: nextStatus,
+        }),
+      });
+      setTabData((prev) =>
+        prev && Array.isArray(prev.orders)
+          ? {
+              ...prev,
+              orders: prev.orders.map((o) =>
+                Number(o.id) === Number(order.id) ? { ...o, ...(res.order || {}) } : o
+              ),
+            }
+          : prev
+      );
+      showToast(`${order.order_number}: ${orderStatusMeta(nextStatus).label}`, { variant: 'success' });
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    } finally {
+      setOrderActionId(null);
+    }
+  };
+
+  const handleCopyOrderAddress = async (order) => {
+    const address = [
+      `${order.customer_name} — ${order.customer_phone}`,
+      `${order.shipping_street}, ${order.shipping_number}${order.shipping_complement ? ` (${order.shipping_complement})` : ''}`,
+      `${order.shipping_neighborhood} — ${order.shipping_city}/${order.shipping_state}`,
+      `CEP ${order.shipping_cep}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(address);
+      showToast('Endereço copiado.', { variant: 'success' });
+    } catch {
+      showToast('Não foi possível copiar o endereço.', { variant: 'warning' });
+    }
+  };
+
   const handleCreateProduct = async (e) => {
     e.preventDefault();
     const formEl = e.target;
@@ -677,6 +879,35 @@ export function AdminApp() {
       ];
     }
   }
+
+  const ordersForBoard =
+    currentTab === 'orders' && tabData?.orders
+      ? [...tabData.orders].sort((a, b) => {
+          const pa = ORDER_PRIORITY[a.order_status] ?? 9;
+          const pb = ORDER_PRIORITY[b.order_status] ?? 9;
+          if (pa !== pb) return pa - pb;
+          return new Date(a.created_at) - new Date(b.created_at);
+        })
+      : [];
+
+  const orderStageCounts = { fila: 0, producao: 0, prontos: 0, entrega: 0 };
+  ordersForBoard.forEach((o) => {
+    const group = orderGroup(o.order_status);
+    if (group in orderStageCounts) orderStageCounts[group] += 1;
+  });
+  const lateOrders = ordersForBoard.filter(
+    (o) => !['entregue', 'cancelado'].includes(o.order_status) && orderAgeHours(o.created_at) >= 24
+  ).length;
+  const orderSearchTerm = orderSearch.trim().toLowerCase();
+  const visibleOrders = ordersForBoard.filter((o) => {
+    if (orderStageFilter && orderGroup(o.order_status) !== orderStageFilter) return false;
+    if (!orderSearchTerm) return true;
+    return [o.order_number, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(orderSearchTerm);
+  });
 
   return (
     <div className={`admin-shell admin-shell--${brand.slug}`}>
@@ -958,204 +1189,321 @@ export function AdminApp() {
         {/* ORDERS */}
         {currentTab === 'orders' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>
-              Pedidos &amp; Bancada Magistral ({tabData.orders.length})
-            </h1>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1rem' }}>
-              {[
-                { id: '', label: 'Todos' },
-                { id: 'em_conferencia_farmaceutica', label: 'Em conferência' },
-                { id: 'em_manipulacao', label: 'Em manipulação' },
-                { id: 'controle_de_qualidade', label: 'Controle de qualidade' },
-                { id: 'pronto_para_retirada', label: 'Pronto p/ retirada' },
-                { id: 'postado', label: 'Postado' },
-              ].map((st) => (
-                <Button
-                  key={st.id || 'all'}
-                  type="button"
-                  size="sm"
-                  variant={orderStageFilter === st.id ? 'primary' : 'outline'}
-                  onPress={() => setOrderStageFilter(st.id)}
-                >
-                  {st.label}
-                </Button>
-              ))}
+            <div className="admin-orders-head">
+              <div>
+                <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.15rem' }}>
+                  Central de Pedidos
+                </h1>
+                <p className="admin-orders-sub">
+                  Fila organizada por etapa. Avance com um clique e fale com o cliente na hora.
+                </p>
+              </div>
+              <div className="admin-orders-kpis">
+                <div className="admin-orders-kpi">
+                  <span>Na fila</span>
+                  <strong>{orderStageCounts.fila}</strong>
+                </div>
+                <div className="admin-orders-kpi">
+                  <span>Em produção</span>
+                  <strong>{orderStageCounts.producao}</strong>
+                </div>
+                <div className="admin-orders-kpi">
+                  <span>Prontos</span>
+                  <strong>{orderStageCounts.prontos}</strong>
+                </div>
+                <div className={`admin-orders-kpi${lateOrders ? ' is-alert' : ''}`}>
+                  <span>+24 h</span>
+                  <strong>{lateOrders}</strong>
+                </div>
+              </div>
             </div>
+
             {tabData.motoboy_manifest?.length ? (
-              <Card className="admin-panel rounded-none shadow-none" style={{ borderLeft: '4px solid var(--color-success)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
-                    Romaneio Motoboy {brandHelpers.cityUfDash} ({tabData.motoboy_manifest.length})
-                  </h2>
+              <details className="admin-orders-manifest">
+                <summary>
+                  Romaneio motoboy {brandHelpers.cityUfDash} · {tabData.motoboy_manifest.length} entrega(s)
+                </summary>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     onPress={() => openMotoboyManifestPrint(tabData.motoboy_manifest)}
                   >
-                    Imprimir Romaneio
+                    Imprimir romaneio
                   </Button>
                 </div>
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Pedido</th>
-                      <th>Cliente</th>
-                      <th>Bairro / Endereço</th>
-                      <th>Pagamento</th>
-                      <th>Itens</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tabData.motoboy_manifest.map((m) => (
-                      <tr key={m.order_number}>
-                        <td>
-                          <strong>{m.order_number}</strong>
-                        </td>
-                        <td>
-                          {m.customer_name}
-                          <br />
-                          <small>{m.customer_phone}</small>
-                        </td>
-                        <td>
-                          <strong>{m.neighborhood}</strong> — {m.address}
-                        </td>
-                        <td>{m.payment_note || 'Pago online'}</td>
-                        <td>{m.items_summary}</td>
+                <div className="admin-table-wrap" style={{ marginTop: '0.5rem' }}>
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Pedido</th>
+                        <th>Cliente</th>
+                        <th>Bairro / Endereço</th>
+                        <th>Pagamento</th>
+                        <th>Itens</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Card>
+                    </thead>
+                    <tbody>
+                      {tabData.motoboy_manifest.map((m) => (
+                        <tr key={m.order_number}>
+                          <td>
+                            <strong>{m.order_number}</strong>
+                          </td>
+                          <td>
+                            {m.customer_name}
+                            <br />
+                            <small>{m.customer_phone}</small>
+                          </td>
+                          <td>
+                            <strong>{m.neighborhood}</strong> — {m.address}
+                          </td>
+                          <td>{m.payment_note || 'Pago online'}</td>
+                          <td>{m.items_summary}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             ) : null}
 
-            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
-              {tabData.orders.filter((o) => !orderStageFilter || o.order_status === orderStageFilter).length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)' }}>Nenhum pedido neste filtro.</p>
-              ) : (
-                tabData.orders
-                  .filter((o) => !orderStageFilter || o.order_status === orderStageFilter)
-                  .map((o) => (
-                  <div
-                    key={o.id}
-                    style={{ border: '1px solid var(--border-subtle)', padding: '1rem', marginBottom: '0.85rem' }}
-                  >
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <strong>
-                          {o.order_number} • {o.customer_name}
-                        </strong>
-                        <Chip color={o.is_unai ? 'success' : 'default'} variant="soft" size="sm">
-                          {o.is_unai ? brandHelpers.cityUfDash : 'Brasil'}
-                        </Chip>
-                      </div>
-                      <div className="tabular-nums">
-                        <strong>{formatBRL(o.total_cents)}</strong> ({o.payment_method} • {o.payment_status} •{' '}
-                        <strong>{o.order_status}</strong>)
-                      </div>
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
-                      Entrega: {o.shipping_carrier} — {o.shipping_neighborhood}, {o.shipping_city}/{o.shipping_state}
-                      {o.payment_method === 'cash' ? (
-                        <>
-                          {' '}
-                          • <strong>Dinheiro · {o.cash_line || formatCashLine(o.cash)}</strong>
-                        </>
-                      ) : null}
-                      {o.tracking_code ? (
-                        <>
-                          {' '}
-                          • Rastreio: <strong>{o.tracking_code}</strong>
-                        </>
-                      ) : null}
-                      {o.nfe_number ? (
-                        <>
-                          {' '}
-                          • NF-e: <strong>{o.nfe_number}</strong>
-                        </>
-                      ) : null}
-                      {o.amount_mismatch ? (
-                        <> • <strong style={{ color: 'var(--color-danger)' }}>Divergência de valor MP</strong></>
-                      ) : null}
-                      {o.paid_after_cancel ? (
-                        <> • <strong style={{ color: 'var(--color-warning)' }}>Pago após cancelamento</strong></>
-                      ) : null}
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onPress={() => openWeighingSheetPrint(o)}
-                      >
-                        Imprimir Ficha de Pesagem
-                      </Button>
-                      {o.payment_mode === 'in_person' && o.payment_status !== 'approved' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onPress={() => handleConfirmInPersonPayment(o.id, o.version)}
-                        >
-                          Confirmar pagamento presencial
-                        </Button>
-                      ) : null}
-                      {o.payment_status !== 'approved' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="danger"
-                          onPress={() => handleDeleteOrder(o.id)}
-                        >
-                          Apagar pedido
-                        </Button>
-                      ) : null}
-                    </div>
-                    <form
-                      className="order-action-form"
-                      onSubmit={(e) => handleOrderPatch(o.id, o.version, e)}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
-                        gap: '0.5rem',
-                        marginTop: '0.75rem',
-                      }}
+            <div className="admin-orders-toolbar">
+              <input
+                type="search"
+                className="admin-input admin-orders-search"
+                placeholder="Buscar pedido, cliente, telefone ou bairro"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                aria-label="Buscar pedidos"
+              />
+              <div className="admin-orders-filters" role="group" aria-label="Filtrar por etapa">
+                {ORDER_FILTERS.map((filter) => {
+                  const count = filter.id
+                    ? ordersForBoard.filter((o) => orderGroup(o.order_status) === filter.id).length
+                    : ordersForBoard.length;
+                  return (
+                    <button
+                      key={filter.id || 'all'}
+                      type="button"
+                      className={`admin-order-filter${orderStageFilter === filter.id ? ' is-active' : ''}`}
+                      onClick={() => setOrderStageFilter(filter.id)}
                     >
-                      <select name="order_status" className="admin-select" aria-label="Status do pedido" defaultValue={o.order_status}>
-                        {MAGISTRAL_ORDER_STATUSES.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
+                      {filter.label}
+                      <span>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {visibleOrders.length === 0 ? (
+              <Card className="admin-panel">
+                <div className="admin-orders-empty">
+                  <strong>Nenhum pedido nesta visão.</strong>
+                  <span>Ajuste a busca ou selecione outra etapa.</span>
+                </div>
+              </Card>
+            ) : (
+              <div className="admin-order-list">
+                {visibleOrders.map((o) => {
+                  const meta = orderStatusMeta(o.order_status);
+                  const nextStatus = nextStatusFor(o);
+                  const step = orderStepIndex(o.order_status);
+                  const waHref = orderWhatsAppHref(o);
+                  const busy = orderActionId === o.id;
+                  return (
+                    <article key={o.id} className={`admin-order-card admin-order-card--${meta.tone}`}>
+                      <header className="admin-order-card__head">
+                        <div className="admin-order-card__id">
+                          <strong>{o.order_number}</strong>
+                          <span className="admin-order-status">{meta.label}</span>
+                          <span className={`admin-order-pay admin-order-pay--${o.payment_status}`}>
+                            {orderPaymentLabel(o)}
+                          </span>
+                          {o.is_unai ? <span className="admin-order-region">Unaí</span> : null}
+                        </div>
+                        <span className="admin-order-age">{orderAge(o.created_at)}</span>
+                      </header>
+
+                      <div className="admin-order-card__body">
+                        <div className="admin-order-customer">
+                          <strong>{o.customer_name}</strong>
+                          <span>{o.customer_phone}</span>
+                          <span>
+                            {o.shipping_neighborhood} · {o.shipping_city}/{o.shipping_state} · {shippingMethodLabel(o.shipping_method)}
+                          </span>
+                        </div>
+                        <div className="admin-order-total">
+                          <span>Total</span>
+                          <strong>{formatBRL(o.total_cents)}</strong>
+                          <span>{paymentMethodLabel(o.payment_method)}</span>
+                        </div>
+                      </div>
+
+                      <div className="admin-order-items">
+                        {(o.items || []).slice(0, 3).map((item) => (
+                          <span key={item.id}>
+                            {item.quantity}× {item.product_name}
+                          </span>
                         ))}
-                      </select>
-                      <input
-                        name="tracking_code"
-                        className="admin-input"
-                        aria-label="Código de rastreio dos Correios" placeholder="Código Correios (ex.: AA123456789BR)"
-                        defaultValue={o.tracking_code || ''}
-                      />
-                      <input
-                        name="nfe_number"
-                        className="admin-input"
-                        aria-label="Número da NF-e" placeholder="Número NF-e"
-                        defaultValue={o.nfe_number || ''}
-                      />
-                      <Button type="submit" variant="secondary" className="btn-dark rounded-sm font-semibold">
-                        Salvar Alteração
-                      </Button>
-                    </form>
-                    <details style={{ marginTop: '0.65rem' }}>
-                      <summary style={{ cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>
-                        Ver Ordem de Compra p/ Fornecedor ({o.items.length} itens)
-                      </summary>
-                      <pre style={{ background: 'var(--bg-surface)', padding: '0.75rem', fontSize: '0.78rem', overflowX: 'auto', marginTop: '0.4rem' }}>
-                        {o.supplier_po_text}
-                      </pre>
-                    </details>
-                  </div>
-                ))
-              )}
-            </Card>
+                        {(o.items || []).length > 3 ? <span>+{o.items.length - 3} item(ns)</span> : null}
+                        {o.payment_method === 'cash' ? (
+                          <span className="is-money">Troco: {o.cash_line || 'sem troco'}</span>
+                        ) : null}
+                      </div>
+
+                      {step >= 0 ? (
+                        <div className="admin-order-steps" aria-label={`Etapa atual: ${meta.label}`}>
+                          {ORDER_STEPS.map((label, index) => (
+                            <span
+                              key={label}
+                              className={`admin-order-step${index <= step ? ' is-done' : ''}${index === step ? ' is-current' : ''}`}
+                            >
+                              <i aria-hidden="true" />
+                              {label}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="admin-order-cancelled">Pedido cancelado — estoque estornado.</p>
+                      )}
+
+                      <div className="admin-order-card__actions">
+                        {nextStatus ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            className="admin-order-next"
+                            isDisabled={busy}
+                            onPress={() => handleAdvanceOrder(o)}
+                          >
+                            {busy ? 'Salvando…' : nextActionLabelFor(o)}
+                          </Button>
+                        ) : (
+                          <span className="admin-order-done">
+                            {o.order_status === 'entregue' ? 'Pedido entregue' : 'Pedido encerrado'}
+                          </span>
+                        )}
+                        {waHref ? (
+                          <a className="admin-order-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+                            WhatsApp do cliente
+                          </a>
+                        ) : null}
+                        <Button variant="outline" size="sm" onPress={() => openWeighingSheetPrint(o)}>
+                          Ficha de pesagem
+                        </Button>
+                        <Button variant="ghost" size="sm" onPress={() => handleCopyOrderAddress(o)}>
+                          Copiar endereço
+                        </Button>
+                        {o.payment_mode === 'in_person' && o.payment_status !== 'approved' ? (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onPress={() => handleConfirmInPersonPayment(o.id, o.version)}
+                          >
+                            Confirmar pagamento
+                          </Button>
+                        ) : null}
+                      </div>
+
+                      <details className="admin-order-details">
+                        <summary>Endereço completo, itens e ajustes</summary>
+                        <div className="admin-order-details__grid">
+                          <div>
+                            <h4>Entrega</h4>
+                            <p>
+                              {o.shipping_street}, {o.shipping_number}
+                              {o.shipping_complement ? ` — ${o.shipping_complement}` : ''}
+                            </p>
+                            <p>
+                              {o.shipping_neighborhood} — {o.shipping_city}/{o.shipping_state} · CEP{' '}
+                              {o.shipping_cep}
+                            </p>
+                            {o.shipping_reference ? <p>Referência: {o.shipping_reference}</p> : null}
+                            <p>
+                              {o.shipping_carrier ? `${o.shipping_carrier} · ` : ''}
+                              {shippingMethodLabel(o.shipping_method)}
+                            </p>
+                            {o.prescription_protocol ? (
+                              <p>
+                                Receita: <strong>{o.prescription_protocol}</strong>
+                              </p>
+                            ) : null}
+                            {o.tracking_code ? (
+                              <p>
+                                Rastreio: <strong>{o.tracking_code}</strong>
+                              </p>
+                            ) : null}
+                            {o.nfe_number ? (
+                              <p>
+                                NF-e: <strong>{o.nfe_number}</strong>
+                              </p>
+                            ) : null}
+                          </div>
+                          <div>
+                            <h4>Itens ({o.items.length})</h4>
+                            <ul>
+                              {o.items.map((item) => (
+                                <li key={item.id}>
+                                  {item.quantity}× {item.product_name} — {item.color_name}/{item.size}
+                                </li>
+                              ))}
+                            </ul>
+                            {o.supplier_po_text ? (
+                              <details>
+                                <summary>Ordem de compra p/ fornecedor</summary>
+                                <pre>{o.supplier_po_text}</pre>
+                              </details>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <form className="admin-order-form" onSubmit={(e) => handleOrderPatch(o.id, o.version, e)}>
+                          <select
+                            name="order_status"
+                            className="admin-select"
+                            aria-label="Status do pedido"
+                            defaultValue={o.order_status}
+                          >
+                            {MAGISTRAL_ORDER_STATUSES.map((status) => (
+                              <option key={status} value={status}>
+                                {orderStatusMeta(status).label}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            name="tracking_code"
+                            className="admin-input"
+                            aria-label="Código de rastreio"
+                            placeholder="Rastreio (opcional)"
+                            defaultValue={o.tracking_code || ''}
+                          />
+                          <input
+                            name="nfe_number"
+                            className="admin-input"
+                            aria-label="Número da NF-e"
+                            placeholder="Número NF-e (opcional)"
+                            defaultValue={o.nfe_number || ''}
+                          />
+                          <Button type="submit" variant="secondary" size="sm">
+                            Salvar ajustes
+                          </Button>
+                        </form>
+
+                        {o.payment_status !== 'approved' ? (
+                          <div className="admin-order-danger">
+                            <Button type="button" variant="danger" size="sm" onPress={() => handleDeleteOrder(o.id)}>
+                              Apagar pedido e estornar estoque
+                            </Button>
+                          </div>
+                        ) : null}
+                      </details>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </>
         ) : null}
 
