@@ -78,22 +78,26 @@ export function StoreFooter({ settings = {} }) {
 
           <p className="footer-anvisa">{anvisaNotice}</p>
 
-          <a
-            className="rc2-credit"
-            href="https://rc2kakui.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Desenvolvido por RC2. Conheça nosso trabalho, abre em nova aba"
-          >
-            <span className="t-shimmer" data-text="Desenvolvido por RC2">Desenvolvido por RC2</span>
-            <span className="rc2-logo-shimmer" aria-hidden="true">RC2</span>
-            <small className="t-shimmer" data-text="Conheça nosso trabalho">Conheça nosso trabalho</small>
-          </a>
-
           <div className="footer-bottom">
-            <div>© {new Date().getFullYear()} {storeName} · {legalName} · CNPJ {cnpj}</div>
-            <div>{address}</div>
-            <div>Fórmulas manipuladas sob prescrição. Retirada na farmácia ou entrega em {brand.address.city}.</div>
+            <div className="studio-credit">
+              <a
+                href="https://rc2kakui.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Desenvolvido por RC2. Conheça nosso trabalho, abre em nova aba"
+              >
+                <span className="t-shimmer" data-text="Desenvolvido por RC2">Desenvolvido por RC2</span>
+                <span className="studio-logo-shimmer">
+                  <img src="/brand/rc2-logo.png" alt="RC2" width="150" height="84" loading="lazy" />
+                </span>
+                <small className="t-shimmer" data-text="Conheça nosso trabalho">Conheça nosso trabalho</small>
+              </a>
+            </div>
+            <div className="footer-legal">
+              <div>© {new Date().getFullYear()} {storeName} · {legalName} · CNPJ {cnpj}</div>
+              <div>{address}</div>
+              <div>Fórmulas manipuladas sob prescrição. Retirada na farmácia ou entrega em {brand.address.city}.</div>
+            </div>
           </div>
         </div>
       </div>

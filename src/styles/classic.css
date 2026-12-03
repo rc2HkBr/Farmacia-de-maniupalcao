@@ -131,10 +131,26 @@ html[data-client='colatto'] .brand-wordmark {
   letter-spacing: -0.02em;
 }
 
-html[data-client='colatto'] .brand-wordmark::before {
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--accent-electric);
+html[data-client='colatto'] .brand-wordmark::before,
+html[data-client='colatto'] .footer-brand::before {
+  content: '';
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2rem;
+  border-radius: 0;
+  background: url('/brand/logo.svg') center / contain no-repeat;
+}
+
+html[data-client='colatto'] .footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+html[data-client='colatto'] .footer-brand::before {
+  width: 2.6rem;
+  height: 2.5rem;
 }
 
 html[data-client='colatto'] .header-nav a {

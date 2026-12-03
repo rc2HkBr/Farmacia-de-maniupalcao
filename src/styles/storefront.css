@@ -2436,71 +2436,86 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
   }
 }
 
-/* Crédito RC2 no rodapé: logo com reflexo animado que segue o desenho da marca */
-.rc2-credit {
-  display: flex;
+/* Crédito RC2 (estúdio) no rodapé: logo pixel-art com brilho em loop ---- */
+.studio-credit {
+  flex: 0 0 auto;
+}
+
+.studio-credit > a {
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  margin: 1.5rem auto 0.5rem;
-  color: var(--text-secondary);
+  gap: 4px;
+  min-height: 48px;
   text-decoration: none;
-  text-align: center;
-  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.66);
 }
 
-.rc2-credit > span:first-child {
-  --shimmer-base: var(--text-secondary);
-  --shimmer-highlight: rgba(255, 255, 255, 0.9);
-  --shimmer-band: 400% 100%;
+.studio-credit > a > span,
+.studio-credit small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.studio-credit .t-shimmer {
+  --shimmer-base: rgba(255, 255, 255, 0.66);
   --shimmer-dur: 3200ms;
+  --shimmer-highlight: #ffe0ae;
+  --shimmer-band: 400% 100%;
   --shimmer-ease: linear;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
-.rc2-credit small {
-  --shimmer-base: var(--text-secondary);
-  --shimmer-highlight: rgba(255, 255, 255, 0.9);
-  --shimmer-band: 300% 100%;
-  --shimmer-dur: 3600ms;
-  --shimmer-ease: linear;
-  font-size: 0.75rem;
+.studio-credit .t-shimmer::before {
+  content: attr(data-text) / "";
+  background-position: 100% 0;
 }
 
-.rc2-logo-shimmer {
+.studio-logo-shimmer {
   position: relative;
   display: inline-flex;
 }
 
-.rc2-logo-shimmer img {
+.studio-credit img {
   display: block;
   width: 150px;
-  height: auto;
-  max-width: 60vw;
+  height: 84px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
 }
 
-.rc2-logo-shimmer::after {
+.studio-logo-shimmer::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask: url('/brand/rc2-logo-transparente.png') center / contain no-repeat;
-  -webkit-mask: url('/brand/rc2-logo-transparente.png') center / contain no-repeat;
-  background: linear-gradient(90deg, transparent 40%, rgba(255, 224, 174, 0.6) 50%, transparent 60%) 100% 0 / 400% 100% no-repeat;
+  -webkit-mask: url('/brand/rc2-logo.png') center / cover no-repeat;
+  mask: url('/brand/rc2-logo.png') center / cover no-repeat;
+  background: linear-gradient(90deg, transparent 40%, #ffe0ae99 50%, transparent 60%) 100% 0 / 400% 100% no-repeat;
   animation: t-shimmer 3200ms linear infinite;
 }
 
-.rc2-credit:focus-visible {
-  outline: 2px solid var(--accent-primary, #B6543A);
-  outline-offset: 4px;
+.studio-credit a:focus-visible {
+  outline: 2px solid var(--accent-electric, #ffe0ae);
+  outline-offset: 5px;
   border-radius: 6px;
 }
 
+@media (max-width: 767px) {
+  .studio-credit > a > span,
+  .studio-credit small {
+    font-size: 9px;
+  }
+
+  .studio-credit img {
+    width: 120px;
+    height: 70px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rc2-logo-shimmer::after,
-  .rc2-credit .t-shimmer::before {
-    animation: none !important;
+  .studio-credit .t-shimmer::before,
+  .studio-logo-shimmer::after {
     display: none;
   }
 }
@@ -2529,8 +2544,67 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
   line-height: 1.5;
 }
 
-.footer-bottom > div + div {
+.footer-legal > div + div {
   margin-top: 0.25rem;
+}
+
+/* Rodapé enxuto: menos altura, crédito ao lado do texto legal */
+.site-footer {
+  padding-block: 2.25rem 1.25rem;
+}
+
+.footer-grid {
+  padding-bottom: 1.25rem;
+}
+
+.footer-anvisa {
+  margin: 1rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-top: 1rem;
+}
+
+.footer-legal {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    padding-block: 1.75rem 6rem;
+  }
+
+  .footer-grid,
+  .footer-grid--compact {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1rem;
+  }
+
+  .footer-col--brand,
+  .footer-grid > .footer-col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-col h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-legal {
+    flex-basis: auto;
+  }
 }
 
 /* Adaptação para telas grandes e monitores ultrawide (1440px–1920px+) */

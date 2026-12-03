@@ -1023,24 +1023,6 @@ label {
   letter-spacing: 0.02em;
 }
 
-/* Crédito RC2 — wordmark tipográfico no lugar do logo raster ausente */
-.rc2-credit {
-  font-family: var(--font-mono);
-}
-
-.rc2-logo-shimmer {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  color: #FFFFFF;
-}
-
-.rc2-logo-shimmer::after {
-  content: none;
-}
-
 /* Ajustes responsivos ---------------------------------------------------- */
 /* A tipografia mono do menu é mais larga: usa o menu compacto até 1120px
    para o cabeçalho não estourar a largura em notebooks/tablets. */
