@@ -1,0 +1,213 @@
+/**
+ * Vivi Naturalis — Farmácia de Manipulação (Unaí-MG).
+ *
+ * Identidade extraída do perfil público @vivinaturalis_unai:
+ * verde profundo, coral, creme, marca em caligrafia e coração.
+ * Dados legais, endereço, horário e produtos ainda não confirmados estão
+ * marcados como pendentes e não são exibidos no site quando são placeholders.
+ */
+export default {
+  slug: 'vivinaturalis',
+
+  // Identidade
+  name: 'Vivi Naturalis',
+  shortName: 'Vivi Naturalis',
+  wordmark: 'VIVI NATURALIS',
+  legalName: 'Vivi Naturalis (razão social a confirmar)', // TODO cliente
+  cnpj: '00.000.000/0000-00', // TODO cliente
+  segment: 'Farmácia de manipulação',
+  foundedYear: null,
+
+  // Web
+  domain: 'vivinaturalis.com.br' /* TODO confirmar */,
+  baseUrl: 'https://vivinaturalis.com.br' /* TODO confirmar */,
+  email: 'contato@vivinaturalis.com.br' /* TODO confirmar */,
+  emailConfirmed: false,
+  emailFrom: 'Vivi Naturalis <pedidos@vivinaturalis.com.br>' /* TODO confirmar */,
+  instagram: '@vivinaturalis_unai',
+  instagramUrl: 'https://www.instagram.com/vivinaturalis_unai/',
+
+  // Contato público (link da bio do Instagram)
+  whatsapp: '5538999678072',
+  phones: ['(38) 99967-8072'],
+
+  // Endereço e área de entrega local
+  address: {
+    street: 'Endereço a confirmar',
+    number: 's/n',
+    district: 'Centro',
+    city: 'Unaí',
+    uf: 'MG',
+    cep: '38610-000' /* TODO confirmar */,
+  },
+  localDelivery: { cepStart: '38610000', cepEnd: '38629999' },
+  shipping: {
+    localOnly: true,
+    label: 'Entrega em Unaí-MG',
+    note: 'Entregamos em Unaí-MG. Para outras cidades, fale com a equipe pelo WhatsApp.',
+  },
+  hours: {
+    full: 'Atendimento pelo WhatsApp',
+    short: 'Atendimento pelo WhatsApp',
+    schema: [],
+  },
+
+  // Responsável técnica (confirmar nome e CRF)
+  pharmacist: { name: 'Farmacêutica Responsável', crf: 'CRF-MG a confirmar' },
+
+  // Navegação principal
+  nav: [
+    { href: '/catalogo', label: 'Manipulação' },
+    { href: '/tv', label: 'Vivi TV' },
+    { href: '/blog', label: 'Universo' },
+    { href: '/sobre', label: 'Sobre' },
+    { href: '/enviar-receita', label: 'Enviar Receita' },
+  ],
+  menuCategories: [
+    { href: '/catalogo', label: 'Todo o catálogo' },
+    { href: '/categoria/manipulacao', label: 'Manipulação & Fórmulas' },
+    { href: '/categoria/emagrecimento', label: 'Emagrecimento & Metabolismo' },
+    { href: '/categoria/dermocosmeticos', label: 'Beleza & Skincare' },
+    { href: '/categoria/queda-capilar', label: 'Saúde Capilar' },
+    { href: '/categoria/imunidade-vitaminas', label: 'Imunidade & Vitaminas' },
+    { href: '/categoria/suplementos', label: 'Suplementos' },
+    { href: '/categoria/viver-de-melhor-idade', label: 'Viver de Melhor Idade' },
+    { href: '/categoria/sono-ansiedade', label: 'Sono & Bem-estar' },
+    { href: '/enviar-receita', label: 'Enviar receita para orçamento' },
+  ],
+
+  // Textos de marketing
+  copy: {
+    tagline: 'A farmácia de manipulação queridinha de Unaí.',
+    announcement:
+      'Manipulação com cuidado farmacêutico • Envie sua receita pelo WhatsApp • Unaí-MG',
+    heroTitle: { lead: 'Cuidado que nasce', emphasis: 'da natureza.' },
+    kicker: 'Vivi Naturalis · Farmácia de manipulação · Unaí-MG',
+    heroIntro:
+      'Fórmulas manipuladas sob prescrição, com atendimento farmacêutico próximo e a qualidade que você merece. Envie sua receita e receba o orçamento pelo WhatsApp.',
+    heroMedia: {
+      image: '/assets/media/vivi-hero.jpg',
+      caption: 'Vivi, à frente da Vivi Naturalis',
+      videoPending: true,
+      video: '',
+      poster: '/assets/media/vivi-hero.jpg',
+    },
+    metaTitle: 'Vivi Naturalis — Farmácia de Manipulação em Unaí-MG',
+    metaDescription:
+      'Vivi Naturalis, farmácia de manipulação em Unaí-MG. Fórmulas personalizadas, atendimento farmacêutico e a qualidade que você merece. Envie sua receita pelo WhatsApp.',
+    ogTitle: 'Vivi Naturalis — manipulação com cuidado em Unaí',
+    ogDescription:
+      'A farmácia de manipulação queridinha de Unaí. Fórmulas personalizadas, atendimento farmacêutico e cuidado de verdade.',
+    footerBlurb:
+      'Farmácia de manipulação em Unaí-MG. Fórmulas personalizadas e atendimento farmacêutico próximo.',
+    footerAddress: 'Unaí-MG',
+    pickupNote: 'retirada na farmácia, em Unaí-MG',
+    pickupLabel: 'Retirada na farmácia, em Unaí-MG',
+    pickupAddress: 'Vivi Naturalis — Unaí-MG (endereço confirmado no orçamento)',
+    stockBadge: 'Feito em Unaí',
+    story: {
+      eyebrow: 'Nossa essência',
+      title: 'A farmácia de manipulação queridinha de Unaí.',
+      paragraphs: [
+        'A Vivi Naturalis nasceu para cuidar de perto: cada fórmula é preparada com atenção, cada receita é conferida pela equipe farmacêutica e cada cliente recebe orientação de verdade, sem pressa.',
+        'Qualidade e confiança que você merece — do primeiro contato à entrega. É esse cuidado que construiu uma comunidade que acompanha a farmácia todos os dias no Instagram.',
+      ],
+      facts: [
+        { value: 'Unaí-MG', label: 'atendimento local' },
+        { value: 'Manipulação', label: 'fórmulas personalizadas' },
+        { value: 'Farmacêutico', label: 'conferência e orientação' },
+      ],
+      image: '/assets/media/vivi-fundadora.jpg',
+      imageAlt: 'Vivi, representante da Vivi Naturalis, em frente à farmácia',
+      badge: 'Vivi Naturalis',
+      cta: { label: 'Falar com a equipe', whatsapp: true },
+    },
+    aboutHero: {
+      title: 'A farmácia de manipulação queridinha de Unaí.',
+      text: 'Conheça a história, o cuidado e as pessoas por trás da Vivi Naturalis — uma farmácia feita de atendimento próximo e fórmulas preparadas com atenção.',
+    },
+    heroSubtitle:
+      'Manipulação, suplementos e cuidado farmacêutico em Unaí-MG. Envie sua receita ou fale com a equipe.',
+    welcomeCoupon: 'PRIMEIRAVIVI',
+    localCoupon: 'UNAI5',
+    testimonials: [],
+    featured: {
+      eyebrow: 'Destaques da Vivi',
+      title: 'O que a nossa comunidade está vendo',
+      text: 'Conteúdos e produtos que fazem parte da rotina de quem acompanha a Vivi Naturalis.',
+      items: [
+        {
+          name: 'Morosil',
+          tag: 'Metabolismo',
+          text: 'Extrato da laranja Moro, apresentado pela Vivi nos conteúdos da farmácia.',
+          image: '/assets/products/morosil-card.webp',
+        },
+        {
+          name: 'Cactinea',
+          tag: 'Rotina',
+          text: 'Ativo vegetal que aparece na linha de cuidado da Vivi Naturalis.',
+          image: '/assets/products/cactinea-card.webp',
+        },
+        {
+          name: 'Metabody',
+          tag: 'Metabolismo',
+          text: 'Fórmula de apoio à rotina metabólica, sob orientação farmacêutica.',
+          image: '/assets/products/metabody-card.webp',
+        },
+        {
+          name: 'Shake Morosil',
+          tag: 'Suplemento',
+          text: 'Praticidade para a rotina, com a assinatura Vivi Naturalis.',
+          image: '/assets/products/shake-morosil-card.webp',
+        },
+      ],
+      cta: { label: 'Ver catálogo', href: '/catalogo' },
+    },
+    qualityDelivery: {
+      eyebrow: 'Cuidado em cada etapa',
+      title: 'Da conferência da receita à sua casa.',
+      text: 'Cada fórmula passa pela conferência farmacêutica e é identificada com lote e validade antes de chegar até você.',
+      items: [
+        {
+          title: 'Conferência farmacêutica',
+          text: 'Receita, dose e compatibilidade são revisadas antes da manipulação.',
+        },
+        {
+          title: 'Manipulação própria',
+          text: 'Fórmulas preparadas com registro de lote e validade.',
+        },
+        {
+          title: 'Atendimento próximo',
+          text: 'A equipe acompanha o pedido e responde pelo WhatsApp.',
+        },
+      ],
+      cta: { label: 'Enviar receita', href: '/enviar-receita' },
+      delivery: {
+        eyebrow: 'Entrega',
+        title: 'Como você recebe',
+        options: [
+          {
+            title: 'Entrega em Unaí',
+            text: 'Combine o recebimento com a equipe pelo WhatsApp.',
+          },
+          {
+            title: 'Retirada na farmácia',
+            text: 'Endereço confirmado no orçamento.',
+          },
+        ],
+        note: 'Entregamos em Unaí-MG. Frete e prazo são confirmados no orçamento, antes de você pagar.',
+      },
+    },
+  },
+
+  // Cores extraídas do logo e do perfil oficial
+  colors: {
+    ink: '#1B4D3A',
+    inkHover: '#143B2C',
+    electric: '#E87363',
+    electricInk: '#2A1511',
+    electricDark: '#D45A4C',
+    brand: '#2F6B52',
+    background: '#FBF8F2',
+  },
+};

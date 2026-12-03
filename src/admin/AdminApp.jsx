@@ -19,6 +19,7 @@ import {
 import { ThemeToggleButton } from '../components/ThemeToggleButton.jsx';
 import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoaders.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
+import { BLOG_POSTS, INSTAGRAM_POSTS, TV_PROGRAMS } from '../data/viviContent.js';
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -87,6 +88,7 @@ const ADMIN_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'prescriptions', label: 'Receitas & Orçamentos' },
   { id: 'orders', label: 'Pedidos & Logística' },
+  ...(brand.slug === 'vivinaturalis' ? [{ id: 'content', label: 'Conteúdo & Mídia' }] : []),
   { id: 'products', label: 'Produtos & Estoque' },
   { id: 'import', label: 'Importação CSV / Sync' },
   { id: 'fiscal', label: 'Nota Fiscal (NF-e)' },
@@ -419,7 +421,7 @@ export function AdminApp() {
   const loadTabData = async (tab = currentTab) => {
     setTabError('');
     setTabData(null);
-    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions') return;
+    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions' || tab === 'content') return;
     try {
       const endpointMap = {
         dashboard: '/api/admin/dashboard',
@@ -1041,7 +1043,7 @@ export function AdminApp() {
               <Alert.Description>Erro: {tabError}</Alert.Description>
             </Alert.Content>
           </Alert>
-        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'abc' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && !tabData ? (
+        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'abc' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && currentTab !== 'content' && !tabData ? (
           <AdminModuleSkeleton />
         ) : null}
 
@@ -1504,6 +1506,129 @@ export function AdminApp() {
                 })}
               </div>
             )}
+          </>
+        ) : null}
+
+        {/* CONTENT — Vivi Naturalis */}
+        {currentTab === 'content' && brand.slug === 'vivinaturalis' ? (
+          <>
+            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.35rem' }}>
+              Conteúdo &amp; Mídia
+            </h1>
+            <p style={{ color: 'var(--ad-muted)', margin: '0 0 1rem', maxWidth: '70ch' }}>
+              Visão editorial da Vivi TV e do Universo Naturalis. Os vídeos oficiais entram no
+              player quando o arquivo autorizado é publicado em
+              <code style={{ marginLeft: 4 }}>public/assets/video/tv/</code>.
+            </p>
+
+            <div className="admin-orders-kpis" style={{ marginBottom: '1rem' }}>
+              <div className="admin-orders-kpi">
+                <span>Programas</span>
+                <strong>{TV_PROGRAMS.length}</strong>
+              </div>
+              <div className="admin-orders-kpi">
+                <span>No ar</span>
+                <strong>{TV_PROGRAMS.filter((program) => program.video).length}</strong>
+              </div>
+              <div className="admin-orders-kpi">
+                <span>Em produção</span>
+                <strong>{TV_PROGRAMS.filter((program) => !program.video).length}</strong>
+              </div>
+              <div className="admin-orders-kpi">
+                <span>Artigos</span>
+                <strong>{BLOG_POSTS.length}</strong>
+              </div>
+            </div>
+
+            <Card className="admin-panel" style={{ marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
+                <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
+                  Vivi Naturalis TV
+                </h2>
+                <Button type="button" size="sm" variant="outline" onPress={() => window.open('/tv', '_blank', 'noopener,noreferrer')}>
+                  Abrir a TV
+                </Button>
+              </div>
+              <div className="admin-table-wrap" style={{ marginTop: '0.7rem' }}>
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Programa</th>
+                      <th>Categoria</th>
+                      <th>Formato</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TV_PROGRAMS.map((program) => (
+                      <tr key={program.id}>
+                        <td><strong>{program.title}</strong></td>
+                        <td>{program.category}</td>
+                        <td>{program.video ? 'Player próprio' : 'Fallback Instagram'}</td>
+                        <td>
+                          <span className={`admin-order-pay ${program.video ? 'admin-order-pay--approved' : 'admin-order-pay--pending'}`}>
+                            {program.video ? 'Publicado' : 'Em produção'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+
+            <Card className="admin-panel" style={{ marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem', alignItems: 'center' }}>
+                <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
+                  Universo Naturalis
+                </h2>
+                <Button type="button" size="sm" variant="outline" onPress={() => window.open('/blog', '_blank', 'noopener,noreferrer')}>
+                  Abrir o blog
+                </Button>
+              </div>
+              <div className="admin-table-wrap" style={{ marginTop: '0.7rem' }}>
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Artigo</th>
+                      <th>Categoria</th>
+                      <th>Data</th>
+                      <th>Validação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {BLOG_POSTS.map((post) => (
+                      <tr key={post.slug}>
+                        <td><strong>{post.title}</strong></td>
+                        <td>{post.category}</td>
+                        <td>{new Date(`${post.date}T12:00:00`).toLocaleDateString('pt-BR')}</td>
+                        <td>
+                          <span className="admin-order-pay admin-order-pay--pending">Revisar com a farmacêutica</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+
+            <Card className="admin-panel">
+              <h2 className="display-heading" style={{ fontSize: '1.2rem', marginTop: 0 }}>
+                Direto do Instagram
+              </h2>
+              <p style={{ color: 'var(--ad-muted)', fontSize: '0.82rem', margin: '0 0 0.7rem' }}>
+                {INSTAGRAM_POSTS.length} publicações oficiais mapeadas. O site incorpora o post mais
+                recente e mantém os demais como link para o perfil.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                onPress={() => window.open(brand.instagramUrl, '_blank', 'noopener,noreferrer')}
+              >
+                Abrir {brand.instagram}
+              </Button>
+            </Card>
           </>
         ) : null}
 

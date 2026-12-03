@@ -12,12 +12,15 @@ import demo from './demo/brand.js';
 import { createCatalog as demoCatalog } from './demo/seed.js';
 import pharmaflora from './pharmaflora/brand.js';
 import { createCatalog as pharmafloraCatalog } from './pharmaflora/seed.js';
+import vivinaturalis from './vivinaturalis/brand.js';
+import { createCatalog as vivinaturalisCatalog } from './vivinaturalis/seed.js';
 // @new-client-imports (não remova: usado por scripts/new-client.mjs)
 
 export const clients = {
   colatto: { brand: colatto, createCatalog: colattoCatalog },
   'demo': { brand: demo, createCatalog: demoCatalog },
   'pharmaflora': { brand: pharmaflora, createCatalog: pharmafloraCatalog },
+  'vivinaturalis': { brand: vivinaturalis, createCatalog: vivinaturalisCatalog },
   // @new-client-entries (não remova: usado por scripts/new-client.mjs)
 };
 

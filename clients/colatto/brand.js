@@ -58,6 +58,11 @@ export default {
     ogTitle: 'Farmácia Colatto — Fórmulas feitas para o seu corpo',
     ogDescription:
       'Manipulação sob medida, controle de qualidade e acompanhamento farmacêutico em Unaí-MG.',
+    // Hero da página Sobre
+    aboutHero: {
+      title: 'Tradição e cuidado, desde 2012.',
+      text: 'Conheça a história da Farmácia Colatto, a equipe de Unaí e o cuidado que acompanha cada fórmula.',
+    },
     // Linha acima do título da home
     kicker: 'Manipulação, homeopatia e drogaria · Unaí-MG',
     // Parágrafo do hero da home

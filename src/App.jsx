@@ -12,6 +12,7 @@ import { WhatsAppSupportWidget } from './components/WhatsAppSupportWidget.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { MatrixLoader } from './components/PageLoaders.jsx';
 import { brand } from './config/brand.js';
+import { BLOG_POSTS } from './data/viviContent.js';
 
 // A home vem no pacote inicial; as outras páginas só carregam quando o cliente abre.
 // Assim o visualizador 3D (Three.js) e o checkout não pesam no primeiro acesso.
@@ -25,6 +26,9 @@ const LegalPage = lazyPage(() => import('./pages/LegalPage.jsx'), 'LegalPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage');
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
+const ViviHomePage = lazyPage(() => import('./pages/ViviHomePage.jsx'), 'ViviHomePage');
+const ViviTVPage = lazyPage(() => import('./pages/ViviTVPage.jsx'), 'ViviTVPage');
+const ViviBlogPage = lazyPage(() => import('./pages/ViviBlogPage.jsx'), 'ViviBlogPage');
 
 function PageFallback() {
   return (
@@ -110,6 +114,22 @@ export function App() {
       applySeo({ title: `Catálogo de Fórmulas — ${brand.name}`, settings });
     } else if (pathname === '/enviar-receita') {
       applySeo({ title: `Enviar Receita para Orçamento — ${brand.name}`, settings });
+    } else if (pathname === '/tv' && brand.slug === 'vivinaturalis') {
+      applySeo({
+        title: 'Vivi Naturalis TV — Farmácia de manipulação em Unaí',
+        description:
+          'Vídeos, bastidores e conteúdos da Vivi Naturalis: a farmácia de manipulação de Unaí-MG em vídeo.',
+        settings,
+      });
+    } else if (pathname.startsWith('/blog') && brand.slug === 'vivinaturalis') {
+      const slug = pathname.replace('/blog/', '').replace('/blog', '');
+      const article = slug ? BLOG_POSTS.find((item) => item.slug === slug) : null;
+      applySeo({
+        title: article ? `${article.title} — ${brand.name}` : `Universo Naturalis — ${brand.name}`,
+        description: article?.excerpt ||
+          'Conteúdo editorial sobre manipulação, saúde, beleza e os bastidores da Vivi Naturalis.',
+        settings,
+      });
     } else if (pathname === '/sobre') {
       applySeo({
         title: `Sobre nós — ${brand.name}`,
@@ -152,7 +172,19 @@ export function App() {
 
   let pageNode = null;
   if (pathname === '/' || pathname === '') {
-    pageNode = <HomePage onOpenCart={() => setCartOpen(true)} />;
+    pageNode =
+      brand.slug === 'vivinaturalis' ? (
+        <ViviHomePage onOpenCart={() => setCartOpen(true)} />
+      ) : (
+        <HomePage onOpenCart={() => setCartOpen(true)} />
+      );
+  } else if (pathname === '/tv' && brand.slug === 'vivinaturalis') {
+    pageNode = <ViviTVPage />;
+  } else if (pathname === '/blog' && brand.slug === 'vivinaturalis') {
+    pageNode = <ViviBlogPage />;
+  } else if (pathname.startsWith('/blog/') && brand.slug === 'vivinaturalis') {
+    const slug = decodeURIComponent(pathname.replace('/blog/', '').split('/')[0]);
+    pageNode = <ViviBlogPage slug={slug} />;
   } else if (pathname === '/catalogo' || pathname === '/moletons') {
     pageNode = (
       <CategoryPage currentUrl={fullPath} settings={settings} onOpenCart={() => setCartOpen(true)} />

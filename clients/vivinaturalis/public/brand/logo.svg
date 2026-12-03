@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+  <rect width="720" height="240" fill="#FBF8F2"/>
+  <path transform="translate(590 100) scale(0.9)" d="M0 18C-18 4-34-8-34-24c0-14 10-24 23-24 8 0 14 4 19 11 5-7 11-11 19-11 13 0 23 10 23 24 0 16-16 28-34 42Z" fill="#E87363"/>
+  <text x="60" y="128" font-family="DejaVu Serif" font-style="italic" font-size="92" fill="#1B4D3A">Vivi Naturalis</text>
+  <text x="64" y="176" font-family="DejaVu Sans" font-size="17" letter-spacing="10" fill="#2F6B52">FARMÁCIA DE MANIPULAÇÃO</text>
+</svg>

@@ -335,7 +335,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
             {isUnaiVariant ? (
               <>
-                <strong>Manipulado em {brand.address.city}:</strong> retirada na {brandHelpers.streetLine}, ou entrega por
+                <strong>Manipulado em {brand.address.city}:</strong> {brand.copy.pickupNote || `retirada na ${brandHelpers.streetLine}`}, ou entrega por
                 motoboy após a fórmula ficar pronta. O prazo é confirmado no orçamento.
               </>
             ) : (

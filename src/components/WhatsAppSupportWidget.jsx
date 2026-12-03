@@ -8,7 +8,7 @@ const SUPPORT_TOPICS = [
   { id: 'receita', label: 'Enviar receita', hint: 'Foto ou PDF para orçamento', href: '/enviar-receita' },
   { id: 'orcamento', label: 'Acompanhar orçamento', hint: 'Status do protocolo RX', href: '/receita' },
   { id: 'farmaceutico', label: 'Dúvida com farmacêutico', hint: 'Posologia, ativos ou alergias' },
-  { id: 'entrega_unai', label: `Entrega em ${brand.address.city}`, hint: `Motoboy ou retirada na ${brandHelpers.streetLine}` },
+  { id: 'entrega_unai', label: `Entrega em ${brand.address.city}`, hint: `Motoboy ou ${brand.copy.pickupLabel ? brand.copy.pickupLabel.toLowerCase() : `retirada na ${brandHelpers.streetLine}`}` },
   { id: 'correios', label: 'Envio para todo o Brasil', hint: 'Prazos de manipulação + Correios' },
   { id: 'troca', label: 'Troca ou avaria', hint: 'Lacre violado, transporte ou fórmula' },
 ];

@@ -15,23 +15,24 @@ export function AboutPage() {
   const storyContent = story
     ? {
         ...story,
-        videoHref: '#sobre-videos',
+        videoHref: owners ? '#sobre-videos' : undefined,
         cta: { label: 'Falar com a equipe', whatsapp: true },
-        secondaryCta: { label: 'Assistir ao vídeo da premiação', href: '#sobre-videos' },
+        secondaryCta: owners
+          ? { label: 'Assistir ao vídeo da premiação', href: '#sobre-videos' }
+          : null,
       }
     : null;
+
+  const aboutHero = brand.copy.aboutHero || {};
 
   return (
     <div className="page-reveal pharma-about">
       <section className="container pharma-about-hero" aria-labelledby="pharma-about-title">
         <span className="eyebrow">Sobre nós</span>
         <h1 id="pharma-about-title" className="section-title">
-          25 anos de cuidado, feitos em Unaí.
+          {aboutHero.title || `Conheça a ${brand.name}`}
         </h1>
-        <p>
-          Conheça a história da Pharma Flora, a equipe que atende em Unaí e o registro da
-          entrega do Mérito Empresarial 2026.
-        </p>
+        <p>{aboutHero.text || brand.copy.metaDescription}</p>
       </section>
 
       {storyContent ? <PharmaStory content={storyContent} /> : null}

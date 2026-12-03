@@ -13,3 +13,7 @@ transitions/
 .env*
 # O modelo sem valores é versionado
 !.env.example
+
+# Mídia original da Vivi Naturalis (não versionar os brutos)
+clients/vivinaturalis/media/originais/*
+!clients/vivinaturalis/media/originais/.gitkeep

@@ -29,7 +29,7 @@ export function PharmaStory({ content }) {
 
   const openWhatsApp = () => {
     window.open(
-      brandHelpers.whatsappLink('Olá! Quero conhecer melhor a Pharma Flora.'),
+      brandHelpers.whatsappLink(`Olá! Quero conhecer melhor a ${brand.name}.`),
       '_blank',
       'noopener,noreferrer'
     );
@@ -39,7 +39,7 @@ export function PharmaStory({ content }) {
     content.videoHref ||
     (content.secondaryCta?.href?.startsWith('#') ? content.secondaryCta.href : null);
   const secondaryHref = content.secondaryCta?.whatsapp
-    ? brandHelpers.whatsappLink('Olá! Quero falar com a equipe da Pharma Flora.')
+    ? brandHelpers.whatsappLink(`Olá! Quero falar com a equipe da ${brand.name}.`)
     : content.secondaryCta?.href;
 
   return (
@@ -386,7 +386,7 @@ export function QualityDelivery({ content }) {
             <a
               className="btn btn-outline"
               href={brandHelpers.whatsappLink(
-                'Olá! Quero saber sobre a qualidade e a entrega dos produtos da Pharma Flora.'
+                `Olá! Quero saber sobre a qualidade e a entrega dos produtos da ${brand.name}.`
               )}
               target="_blank"
               rel="noopener noreferrer"

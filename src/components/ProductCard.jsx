@@ -85,7 +85,7 @@ export function ProductCard({
     badgeText = 'Sob prescrição';
     badgeColor = 'warning';
   } else if (product.has_unai_ready) {
-    badgeText = `Manipulado em ${brand.address.city}`;
+    badgeText = brand.copy.stockBadge || `Manipulado em ${brand.address.city}`;
     badgeColor = 'success';
   } else if (product.sales_count >= 30) {
     badgeText = 'Mais Vendido';

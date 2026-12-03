@@ -1,117 +1,249 @@
-# Farmácia Colatto — Loja Online e Gestão Farmacêutica (Unaí-MG)
+# Vivi Naturalis — Plataforma Digital (Demonstração RC2)
 
-Plataforma completa para a **Farmácia Colatto**, em **Unaí - MG**, unindo loja online, catálogo de fórmulas magistrais, envio de receitas para orçamento, retirada/entrega local, envio nacional e painel administrativo com PDV, curva ABC, NF-e, auditoria e conformidade LGPD.
+Demonstração comercial da nova plataforma da **Vivi Naturalis — Farmácia de Manipulação**, em **Unaí-MG**, desenvolvida pela **RC2 Tecnologia**.
 
-- **Farmácia:** Farmácia Colatto
-- **Razão social:** Floriano Antonio Ratkiewicz Ltda – ME
-- **CNPJ:** 15.515.874/0001-59
-- **Endereço:** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000
-- **Telefones:** (38) 3676-1498 / (38) 3676-7002
-- **WhatsApp:** (38) 99826-9950
-- **Instagram:** @farmaciacolatto
-- **Horário:** Seg–Sex 07h–19h · Sáb 07h–12h · Dom fechado
+O projeto parte da base white-label de farmácias já usada nos projetos Colatto e Pharma Flora, com uma identidade própria construída a partir do perfil oficial [@vivinaturalis_unai](https://www.instagram.com/vivinaturalis_unai/).
 
-## Ambiente publicado
+- **Pasta local:** `/home/kakuiaorus/Documents/Vivi Naturalis`
+- **Branch:** `feat/vivi-naturalis`
+- **Histórico Git:** preservado a partir do repositório `Farmacia-de-maniupalcao`
+- **Cliente no build:** `CLIENT=vivinaturalis`
 
-- **Loja:** https://farmacia-one-sable.vercel.app
-- **Painel:** https://farmacia-one-sable.vercel.app/admin
-- **Banco:** Neon Postgres provisionado pelo Vercel Marketplace (projeto `farmacia`, recurso `farmacia-db`)
-- **Migrações aplicadas:** `001` a `011`, com seed de 14 fórmulas, 8 categorias, 16 bairros e 5 insumos.
+> **Status:** demonstração navegável e pronta para apresentação. Dados legais, endereço, horários, preços, produtos e mídias oficiais ainda dependem de confirmação da farmácia. Nada foi inventado como se fosse dado oficial.
 
-Pendências para operação completa (variáveis de ambiente na Vercel):
-- `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` e `VITE_MERCADOPAGO_PUBLIC_KEY` para Pix, cartão e boleto.
-- `RESEND_API_KEY` e `EMAIL_FROM` para e-mails transacionais.
-- `BLOB_READ_WRITE_TOKEN` para armazenar arquivos de receita no Vercel Blob (sem ele, ficam no Postgres).
-- Domínio próprio, se desejado, em **Vercel → Domains**.
+---
 
-## Principais fluxos
+## 1. Como rodar
 
-### Loja
-- Home editorial com fórmulas, dermocosméticos, protocolos, avaliações e FAQ.
-- Catálogo com 14 produtos, 8 categorias, filtros por apresentação, embalagem, modalidade e busca tolerante a acentos.
-- Protocolo com **10% de desconto em cada grupo de 3 fórmulas distintas**.
-- Produto com controle de estoque, prazo de manipulação, retirada em Unaí e cálculo de frete por CEP.
-- Checkout com Pix, cartão, boleto, dinheiro na retirada e pedido via WhatsApp.
-- Rastreamento de pedido, trocas/devoluções e solicitações LGPD.
-
-### Receita & orçamento
-- `/enviar-receita`: upload de até 3 arquivos (JPG, PNG, WebP ou PDF), consentimento LGPD e geração de protocolo `RX-XXXXXXXX`.
-- `/receita`: acompanhamento por protocolo + WhatsApp/CPF, com linha do tempo, orçamento e link de pagamento online.
-- Receitas controladas sinalizadas para conferência da prescrição física/digital.
-- CPF armazenado criptografado e receitas acessíveis apenas pela equipe farmacêutica autorizada.
-
-### Painel administrativo (`/admin`)
-- Fila de receitas com filtros, visualização dos arquivos, montagem de orçamento (ativo, excipiente, cápsula, custo, margem e preço), prazo de manipulação e envio por WhatsApp.
-- Dashboard com vendas, margem, alertas de estoque e insumos.
-- Pedidos e logística, produtos e estoque, importação CSV, NF-e, integrações, PDV, curva ABC, bairros/frete, cupons, Q&A, trocas e auditoria.
-- Login com hash scrypt, 2FA TOTP, cookie `HttpOnly` e trilha de auditoria.
-
-## Stack
-
-- **Front-end:** Vite + React 19, HeroUI v3, Tailwind CSS v4, Animate UI, CSS modular com tokens, PWA instalável.
-- **Back-end:** funções serverless `/api` + camada de domínio em `/server`.
-- **Banco:** Postgres (Neon) com migrações SQL versionadas em `/db/migrations` (001–010) e valores monetários sempre em **centavos (`INTEGER`)**.
-- **Pagamentos:** Mercado Pago (Pix, cartão e boleto) com webhook HMAC e expiração automática por cron.
-- **Storage:** Vercel Blob para fotos/receitas; fallback local em desenvolvimento.
-- **Testes:** `node --test` (`npm test`).
-
-## Como rodar localmente
+Requisitos: Node.js 20+.
 
 ```bash
-npm ci
-cp .env.example .env   # opcional em modo demonstração
-npm run dev
+cd "/home/kakuiaorus/Documents/Vivi Naturalis"
+npm install
+CLIENT=vivinaturalis npm run dev -- --port 5239
 ```
 
-- Vitrine: `http://localhost:5230`
-- Admin: `http://localhost:5230/admin`
-- Código 2FA local: `npm run dev:check`
+Acesse:
 
-Sem `DATABASE_URL`, o modo demonstração usa o seed em memória com 14 produtos, 8 categorias, 16 bairros de Unaí, cupons e dados de exemplo.
+- Loja: `http://localhost:5239`
+- Vivi TV: `http://localhost:5239/tv`
+- Universo Naturalis (blog): `http://localhost:5239/blog`
+- Painel: `http://localhost:5239/admin`
 
-## Banco de dados
+Build de produção:
 
 ```bash
-npm run db:migrate
-npm run db:seed
+CLIENT=vivinaturalis npm run build
 ```
 
-As migrações são aditivas e usam `IF NOT EXISTS`. A migração `010_prescriptions_and_quotes.sql` cria `prescriptions`, `prescription_files` e `prescription_events`.
-
-## Testes e build
+Testes:
 
 ```bash
 npm test
-npm run build
 ```
 
-## Variáveis de ambiente
+### Acesso ao painel na demonstração
 
-Consulte `.env.example`. Nunca versione segredos reais. Em produção, `DATA_ENCRYPTION_KEY` é obrigatória e o modo de armazenamento em memória é bloqueado.
+O arquivo local `.env.local` contém:
 
-Principais grupos:
-- Identidade da farmácia (`STORE_*`)
-- Banco (`DATABASE_URL`)
-- Mercado Pago (`MERCADOPAGO_*`, `VITE_MERCADOPAGO_PUBLIC_KEY`)
-- Criptografia (`DATA_ENCRYPTION_KEY`)
-- Cron (`CRON_SECRET`)
-- E-mail (`RESEND_API_KEY`, `EMAIL_FROM`)
-- Storage e NF-e (`BLOB_READ_WRITE_TOKEN`, `NFE_*`)
-- Admin inicial (`ADMIN_INITIAL_*`)
+```
+ADMIN_OPEN_ACCESS=true
+```
 
-## Checklist antes de publicar
+Isso libera o painel **somente neste ambiente de teste**. Em produção, remova a
+variável: o login e o 2FA voltam a ser obrigatórios.
 
-- [ ] Revisar razão social, CNPJ, endereço, telefones e WhatsApp no `.env` e no painel.
-- [ ] Confirmar farmacêutico(a) responsável e CRF.
-- [ ] Conferir NCMs com o contador antes da primeira NF-e em produção.
-- [ ] Rodar migrações e seed no Postgres de produção.
-- [ ] Configurar chaves do Mercado Pago e validar webhook.
-- [ ] Testar: home → produto → receita → orçamento → pagamento → acompanhamento.
-- [ ] Validar acessibilidade e Lighthouse mobile no domínio final.
+---
 
-## Segurança e privacidade
+## 2. O que foi implementado
 
-- Dados sensíveis (CPF, receitas, TOTP) criptografados com AES-256-GCM.
-- Receitas acessadas apenas por administradores autenticados, com registro de auditoria.
-- Consentimento LGPD explícito no envio de receita e opt-in separado para marketing.
-- Cabeçalhos CSP/HSTS/X-Frame-Options configurados no `vercel.json`.
+### Identidade
+
+- Marca em caligrafia **“Vivi Naturalis”**, coração coral e assinatura “Farmácia de Manipulação”.
+- Paleta: verde profundo, coral, creme e areia.
+- Tipografia editorial: **Cormorant Garamond** para títulos, **Inter** para interface e **Parisienne** para a marca.
+- Header, rodapé, checkout, e-mails e painel seguem a mesma identidade.
+
+### Home
+
+- Hero cinematográfico com a representante **Vivi**, moldura premium, animação suave de câmera e chamadas para:
+  - enviar receita;
+  - ver catálogo;
+  - falar no WhatsApp;
+  - assistir à Vivi TV.
+- Estrutura preparada para vídeo em autoplay mudo, loop, poster e `playsInline`.
+  Enquanto a farmácia não envia o vídeo autorizado, o hero usa uma **foto real do perfil oficial**.
+- Faixa de confiança, categorias, mais pedidos, Projeto Viver de Melhor Idade, prévia do blog, história da Vivi e faixa de receita.
+- Layout responsivo com prioridade mobile.
+
+### Vivi Naturalis TV (`/tv`)
+
+- Página no estilo plataforma de streaming, com palco escuro, moldura de TV e identidade própria.
+- Programa em destaque com player próprio (quando o MP4 autorizado é cadastrado) e fallback para o Instagram oficial.
+- Busca, categorias, cards de programas, compartilhamento nativo/clipboard.
+- Incorporação da publicação oficial mais recente do Instagram.
+- Lista de publicações oficiais com link para o post original.
+- Estrutura pronta para receber MP4/WebM, thumbnails e legendas (ver seção 5).
+
+### Universo Naturalis (`/blog`)
+
+- Central editorial com categorias:
+  - Saúde e bem-estar;
+  - Curiosidades farmacêuticas;
+  - Bastidores do laboratório;
+  - Beleza e cuidados pessoais;
+  - Novidades;
+  - Vídeos e informações educativas.
+- Página de artigo com capa, tempo de leitura, conteúdo, aviso de validação farmacêutica e leitura relacionada.
+- Conteúdo inicial é **editorial de demonstração**, sem recomendação de medicamentos. Deve ser validado pela farmacêutica antes de publicar.
+
+### Plataforma comercial
+
+Herdada e adaptada da base white-label:
+
+- catálogo com categorias, busca e filtros;
+- página de produto com apresentações, preços, estoque e prazo;
+- sacola;
+- checkout em 4 etapas (dados, entrega, pagamento, conferência);
+- Pix, cartão e boleto (sujeitos às chaves de produção);
+- retirada e entrega em Unaí;
+- envio de receita com protocolo;
+- acompanhamento de receita e pedido;
+- cadastro/login de cliente;
+- área do cliente com pedidos;
+- integração com WhatsApp;
+- PWA instalável (manifest, service worker e ícones).
+
+### Painel administrativo
+
+- Dashboard, receitas/orçamentos, pedidos, produtos e estoque, importação CSV, NF-e, integrações, PDV, curva ABC, bairros/frete, plantão, cupons/Q&A, auditoria e ajuda.
+- **Central de Pedidos** operacional: fila por etapa, KPIs, busca, filtros, avanço com um clique, WhatsApp, ficha de pesagem, endereço, ajustes e romaneio do motoboy.
+- **Conteúdo & Mídia:** visão editorial da Vivi TV e do blog, com status de publicação, contagem e atalhos. A edição em si entra na fase de CMS.
+- Tema próprio da Vivi Naturalis (verde, creme, coral, cantos arredondados).
+- Login + 2FA em produção; modo teste sem senha apenas com `ADMIN_OPEN_ACCESS=true`.
+
+### Conteúdo e mídia
+
+- Estrutura de pastas e pipeline `scripts/vivi-media.sh` para:
+  - normalização de áudio;
+  - correção de cor/enquadramento;
+  - MP4 H.264, WebM VP9;
+  - thumbnails;
+  - legendas embutidas.
+- Instruções em [clients/vivinaturalis/media/README.md](clients/vivinaturalis/media/README.md).
+- Posts oficiais do Instagram são incorporados/linkados, não copiados como se fossem produção própria.
+
+### Segurança, LGPD e Anvisa
+
+- Receitas e dados sensíveis seguem a base: criptografia/hash, controle de acesso e auditoria.
+- Nenhuma recomendação automática de medicamentos.
+- Conteúdo farmacêutico exibe aviso e depende de validação profissional.
+- Dados legais/endereço não confirmados são ocultados ou marcados como pendentes.
+
+---
+
+## 3. O que é real e o que é demonstração
+
+### Real (fonte pública oficial)
+
+- Nome, segmento e posicionamento: “A farmácia de manipulação queridinha de Unaí”.
+- Instagram `@vivinaturalis_unai` e link da bio.
+- WhatsApp público `+55 38 99667-8072`.
+- Cidade: Unaí-MG.
+- Produtos citados nos conteúdos: **Morosil**, **Cactinea**, **Metabody**, **Shake Morosil**.
+- Projeto **Viver de Melhor Idade** ( letreiro da fachada no conteúdo oficial).
+- Foto da representante **Vivi** e posts incorporados do perfil.
+
+### Demonstração (não publicar sem confirmação)
+
+- Preços, custos, estoque e prazos dos produtos.
+- Fotos/artes de produto (geradas para a apresentação; não são fotos oficiais).
+- Textos do blog (conteúdo editorial de demonstração).
+- Programas da Vivi TV marcados como “Em produção”.
+- Endereço completo, CNPJ, razão social, CRF, horário, domínio e e-mail.
+- Depoimentos (não foram inventados; a lista está vazia).
+
+---
+
+## 4. Estrutura do projeto
+
+```
+clients/vivinaturalis/
+  brand.js                 identidade, textos, cores, navegação
+  seed.js                  catálogo de demonstração (19 produtos)
+  public/
+    brand/                 logo, marca, OG image, ícones
+    assets/media/          foto real da representante
+    assets/products/       artes de produto (demonstração)
+    assets/video/tv/       MP4/WebM oficiais (a receber)
+    assets/video/thumbs/   capas dos vídeos
+    assets/video/legendas/ .srt/.vtt
+  media/
+    originais/             brutos (não versionados)
+    tratados/              intermediários
+src/
+  pages/ViviHomePage.jsx   home premium
+  pages/ViviTVPage.jsx     plataforma de vídeo
+  pages/ViviBlogPage.jsx   blog e artigo
+  data/viviContent.js      TV, posts do Instagram e artigos
+  styles/vivinaturalis.css tema da loja
+scripts/
+  vivi-assets.mjs          gera marca e artes de produto
+  vivi-media.sh            pipeline audiovisual
+docs/
+  VIVI-PESQUISA.md         pesquisa do Instagram
+  VIVI-PENDENCIAS.md       backlog e dados a confirmar
+```
+
+---
+
+## 5. Mídia e posts oficiais
+
+- Perfil: https://www.instagram.com/vivinaturalis_unai/
+- Posts usados como referência/embed: códigos listados em `src/data/viviContent.js`.
+- O embed oficial é carregado diretamente do Instagram; o vídeo não é baixado nem redistribuído.
+- Para publicar um vídeo no player próprio, coloque o arquivo autorizado em
+  `clients/vivinaturalis/public/assets/video/tv/` e preencha `video` + `poster` em
+  `TV_PROGRAMS`.
+
+Consulte [docs/VIVI-PESQUISA.md](docs/VIVI-PESQUISA.md) e
+[clients/vivinaturalis/media/README.md](clients/vivinaturalis/media/README.md).
+
+---
+
+## 6. Pendências e dependências
+
+O backlog completo está em [docs/VIVI-PENDENCIAS.md](docs/VIVI-PENDENCIAS.md).
+Resumo:
+
+| Item | Status |
+| --- | --- |
+| Endereço, CNPJ, razão social, CRF e horário | aguardando cliente |
+| Domínio e e-mail oficiais | aguardando cliente |
+| Lista real de produtos, preços e fotos | aguardando cliente |
+| Vídeos autorizados da manipulação e da Vivi | aguardando cliente |
+| Validação dos artigos pela farmacêutica | aguardando cliente |
+| Chaves Mercado Pago / e-mail / Blob | configuração de produção |
+| CMS de vídeos/artigos e usuários/permissões | próxima fase |
+| Perfis de impressão 58 mm / 80 mm | próxima fase |
+| Analytics e pixels | definir com a RC2 |
+
+---
+
+## 7. Testes executados
+
+```bash
+npm test
+```
+
+- **124 testes passando**
+- Builds validados: `vivinaturalis`, `colatto`, `pharmaflora` e `demo`
+- Home, TV, blog, catálogo, produto, checkout, receita, sobre e admin verificados em desktop e mobile.
+
+---
+
+## 8. Créditos
+
+Desenvolvido pela **RC2 Tecnologia** para apresentação comercial à **Vivi Naturalis**.
+A base white-label, o painel e os fluxos comerciais são compartilhados entre os
+projetos de farmácia da RC2.

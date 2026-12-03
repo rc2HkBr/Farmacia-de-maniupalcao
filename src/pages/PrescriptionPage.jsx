@@ -331,7 +331,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
 
   const reviewDeliveryLabel =
     deliveryPreference === 'retirada'
-      ? `Retirada na ${brandHelpers.streetLine}`
+      ? brand.copy.pickupLabel || `Retirada na ${brandHelpers.streetLine}`
       : deliveryPreference === 'entrega'
         ? `Entrega por motoboy em ${brand.address.city}`
         : 'Orçamento pelo WhatsApp';
@@ -765,7 +765,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               <ul className="rx-side-list">
                 <li><IconShield /> Receita e dados pessoais tratados conforme a LGPD.</li>
                 <li><IconClock /> Resposta em até 1 dia útil, de segunda a sábado.</li>
-                <li><IconTruck /> Retirada na {brandHelpers.streetLine}, ou entrega por motoboy em {brand.address.city}.</li>
+                <li><IconTruck /> {brand.copy.pickupLabel || `Retirada na ${brandHelpers.streetLine}`}, ou entrega por motoboy em {brand.address.city}.</li>
               </ul>
             </div>
           </aside>

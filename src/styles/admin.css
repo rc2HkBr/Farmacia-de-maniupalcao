@@ -1350,3 +1350,184 @@
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   Admin Vivi Naturalis — verde profundo, creme e coral.
+   ========================================================================== */
+.admin-shell--vivinaturalis {
+  --ad-bg: #fbf8f2;
+  --ad-surface: #fffdf8;
+  --ad-surface-2: #f2e9dd;
+  --ad-line: #e7dccb;
+  --ad-ink: #1e3a2c;
+  --ad-ink-2: #2f5d46;
+  --ad-muted: #5c6b60;
+  --ad-side: #143a2c;
+  --ad-side-2: #1b4d3a;
+  --ad-accent: #1b4d3a;
+  --ad-accent-soft: #fbe9e4;
+  --ad-electric: #e87363;
+  --ad-success: #2f6b52;
+  --ad-success-soft: #e8f2ec;
+  --ad-warn: #8a5a00;
+  --ad-warn-soft: #fff6e5;
+  --ad-radius: 16px;
+  --ad-radius-sm: 10px;
+  --ad-shadow: 0 20px 44px -34px rgba(30, 58, 44, 0.4);
+
+  background:
+    radial-gradient(48% 60% at 100% 0%, rgba(232, 115, 99, 0.08), transparent 70%),
+    var(--ad-bg);
+}
+
+.admin-shell--vivinaturalis .admin-sidebar {
+  border-right: 1px solid rgba(251, 248, 242, 0.14);
+  padding: 1.4rem 1rem;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark {
+  font-family: 'Parisienne', 'Cormorant Garamond', cursive;
+  font-size: 1.85rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.admin-shell--vivinaturalis .admin-sidebar > .brand-wordmark span {
+  color: var(--ad-electric);
+}
+
+.admin-shell--vivinaturalis .admin-nav-btn {
+  border-radius: 10px;
+  padding: 0.68rem 0.8rem;
+}
+
+.admin-shell--vivinaturalis .admin-nav-btn:hover {
+  background: rgba(251, 248, 242, 0.1);
+}
+
+.admin-shell--vivinaturalis .admin-nav-btn.is-active {
+  background: #fbf8f2;
+  color: #1e3a2c;
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.45);
+}
+
+.admin-shell--vivinaturalis .admin-main {
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+.admin-shell--vivinaturalis .admin-main h1,
+.admin-shell--vivinaturalis .admin-main .display-heading {
+  color: var(--ad-ink);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.admin-shell--vivinaturalis .admin-main > h1 {
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(232, 115, 99, 0.24), transparent 58%),
+    var(--ad-side);
+  color: #fbf8f2 !important;
+  box-shadow: 0 22px 44px -34px rgba(20, 58, 44, 0.55);
+}
+
+.admin-shell--vivinaturalis .admin-panel {
+  border: 1px solid var(--ad-line) !important;
+  border-radius: 18px !important;
+  background: var(--ad-surface) !important;
+  box-shadow: var(--ad-shadow) !important;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  overflow: hidden;
+}
+
+.admin-shell--vivinaturalis .admin-table-wrap {
+  border: 1px solid var(--ad-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ad-surface);
+}
+
+.admin-shell--vivinaturalis .admin-table th {
+  background: var(--ad-surface-2);
+  color: var(--ad-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-shell--vivinaturalis .admin-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ad-electric) 7%, var(--ad-surface));
+}
+
+.admin-shell--vivinaturalis .admin-input,
+.admin-shell--vivinaturalis .admin-select,
+.admin-shell--vivinaturalis .admin-textarea {
+  min-height: 44px;
+  border: 1.5px solid var(--ad-line);
+  border-radius: 10px;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-input:focus,
+.admin-shell--vivinaturalis .admin-select:focus,
+.admin-shell--vivinaturalis .admin-textarea:focus {
+  border-color: var(--ad-electric);
+  box-shadow: 0 0 0 4px rgba(232, 115, 99, 0.14);
+  outline: none;
+}
+
+.admin-shell--vivinaturalis .admin-main .button--primary {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2f6b52 0%, #1b4d3a 100%) !important;
+  color: #fbf8f2 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 24px -14px rgba(20, 58, 44, 0.7);
+}
+
+.admin-shell--vivinaturalis .admin-main .button--outline,
+.admin-shell--vivinaturalis .admin-main .button--ghost {
+  border-radius: 11px;
+  border-color: var(--ad-line);
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .kpi-card {
+  border: 1px solid var(--ad-line);
+  border-radius: 16px;
+  box-shadow: 0 18px 36px -30px rgba(30, 58, 44, 0.35);
+}
+
+.admin-shell--vivinaturalis .kpi-card::before {
+  background: var(--ad-electric);
+  width: 4px;
+}
+
+.admin-shell--vivinaturalis .kpi-value {
+  color: var(--ad-ink);
+}
+
+.admin-shell--vivinaturalis .admin-open-banner {
+  border: 1px solid color-mix(in srgb, #e87363 45%, #e7dccb);
+  border-radius: 14px;
+  background: #fff3ed;
+  color: #5e3a2c;
+}
+
+.admin-shell--vivinaturalis .admin-open-banner strong {
+  color: #a84f33;
+}
+
+.admin-shell--vivinaturalis .admin-test-badge {
+  border: 1px solid rgba(232, 115, 99, 0.55);
+  border-radius: 999px;
+  background: rgba(232, 115, 99, 0.16);
+  color: #ffd8cb;
+}
+
+.admin-shell--vivinaturalis .admin-order-card {
+  border-radius: 18px;
+}

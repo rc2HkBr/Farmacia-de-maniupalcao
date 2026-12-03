@@ -69,6 +69,11 @@ export default {
     ogTitle: 'Farmácia Pharma Flora — 25 anos cuidando de Unaí',
     ogDescription:
       'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Atendimento farmacêutico e pedidos pelo WhatsApp.',
+    // Hero da página Sobre
+    aboutHero: {
+      title: '25 anos de cuidado, feitos em Unaí.',
+      text: 'Conheça a história da Pharma Flora, a equipe que atende em Unaí e o registro da entrega do Mérito Empresarial 2026.',
+    },
     // Linha acima do título da home
     kicker: 'Pharma Flora · 25 anos em Unaí',
     // Parágrafo do hero da home

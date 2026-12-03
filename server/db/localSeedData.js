@@ -70,7 +70,7 @@ export function createInitialLocalState() {
     phone_secondary: brand.phones[1] || '',
     instagram: brand.instagram,
     email: brand.email,
-    address: brandHelpers.fullAddress,
+    address: brand.copy.footerAddress || brandHelpers.fullAddress,
     support_hours: brand.hours.full,
     announcement_text:
       brand.copy.announcement ||
@@ -84,7 +84,7 @@ export function createInitialLocalState() {
     free_shipping_mg_df_cents: 25000,
     free_shipping_national_cents: 35000,
     local_pickup_enabled: true,
-    local_pickup_address: `${brand.name} — ${brandHelpers.shortAddress}`,
+    local_pickup_address: brand.copy.pickupAddress || `${brand.name} — ${brandHelpers.shortAddress}`,
     local_pickup_hours: brand.hours.short,
     pharmacist_name: brand.pharmacist.name,
     pharmacist_crf: brand.pharmacist.crf,

@@ -164,6 +164,43 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
               </a>
             </div>
 
+            {brand.nav?.length ? (
+              <nav className="header-nav" aria-label="Navegação principal">
+                {brand.nav
+                  .filter((item) => item.href !== '/enviar-receita')
+                  .map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      aria-current={currentPath === item.href ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                <Dropdown>
+                  <Dropdown.Trigger className="nav-dropdown-trigger">
+                    Categorias <span aria-hidden="true" style={{ fontSize: '0.6rem' }}>▾</span>
+                  </Dropdown.Trigger>
+                  <Dropdown.Popover>
+                    <Dropdown.Menu onAction={(key) => navigate(String(key))}>
+                      {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
+                        <Dropdown.Item key={cat.href} id={cat.href} textValue={cat.label}>
+                          {cat.label}
+                        </Dropdown.Item>
+                      ))}
+                    </Dropdown.Menu>
+                  </Dropdown.Popover>
+                </Dropdown>
+                <a
+                  href="/enviar-receita"
+                  aria-current={currentPath === '/enviar-receita' ? 'page' : undefined}
+                  className="header-rx-link"
+                >
+                  <IconRx />
+                  Enviar Receita
+                </a>
+              </nav>
+            ) : (
             <nav className="header-nav" aria-label="Navegação principal">
               <a
                 href={NAV_LINKS[0].href}
@@ -215,6 +252,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                 {NAV_LINKS[4].label}
               </a>
             </nav>
+            )}
 
             <div className="header-actions">
               <a
@@ -274,13 +312,13 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
 
           {mobileNavOpen ? (
             <nav id="mobile-nav-panel" className="mobile-nav-panel" aria-label="Menu principal">
-              {NAV_LINKS.map((item) => (
+              {(brand.nav || NAV_LINKS).map((item) => (
                 <a key={item.href} href={item.href} onClick={() => setMobileNavOpen(false)}>
                   {item.label}
                 </a>
               ))}
               <p className="mobile-nav-group-title">Categorias</p>
-              {CATEGORY_MENU_LINKS.map((cat) => (
+              {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
                 <a key={cat.href} className="mobile-nav-sub-link" href={cat.href} onClick={() => setMobileNavOpen(false)}>
                   {cat.label}
                 </a>

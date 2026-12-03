@@ -272,7 +272,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
               <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>
                 <strong>Prazo de manipulação:</strong> fórmulas manipuladas ficam prontas em até{' '}
                 <strong>{maxManipulationDays} dia(s) útil(eis)</strong> após a confirmação do pedido,
-                antes do envio ou retirada na {brandHelpers.streetLine}.
+                antes do envio ou {brand.copy.pickupLabel ? brand.copy.pickupLabel.toLowerCase() : `retirada na ${brandHelpers.streetLine}`}.
               </div>
             ) : null}
 
