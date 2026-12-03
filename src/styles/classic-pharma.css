@@ -1,11 +1,11 @@
 /* ==========================================================================
    Camada clássica da Pharma Flora — apothecary contemporâneo.
    Substitui o visual "tech minimal" apenas quando data-client="pharmaflora".
-   Creme, verde profundo, salmão, serifada e cantos suaves.
+   Creme, verde profundo, salmão, tipografia limpa e cantos suaves.
    ========================================================================== */
 
 html[data-client='pharmaflora'] {
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -45,13 +45,13 @@ html[data-client='pharmaflora'] h4,
 html[data-client='pharmaflora'] .display-heading,
 html[data-client='pharmaflora'] .section-title {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-weight: 600;
 }
 
 html[data-client='pharmaflora'] .section-title {
-  font-size: clamp(2.35rem, 4vw, 3.65rem);
-  line-height: 1.02;
+  font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+  line-height: 1.06;
 }
 
 html[data-client='pharmaflora'] .eyebrow {
@@ -106,9 +106,9 @@ html[data-client='pharmaflora'] .site-header {
 
 html[data-client='pharmaflora'] .brand-wordmark {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 
 html[data-client='pharmaflora'] .brand-wordmark::before,
@@ -242,16 +242,16 @@ html[data-client='pharmaflora'] .colatto-kicker::before {
 }
 
 html[data-client='pharmaflora'] .colatto-title {
-  max-width: 13ch;
+  max-width: 14ch;
   font-family: var(--font-display);
-  font-size: clamp(3.6rem, 6.7vw, 6.3rem);
+  font-size: clamp(3.15rem, 5.8vw, 5.4rem);
   font-weight: 600;
-  letter-spacing: -0.018em;
-  line-height: 0.94;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
 }
 
 html[data-client='pharmaflora'] .colatto-title em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 600;
   color: var(--accent-electric-text);
   background: none;
