@@ -11,7 +11,6 @@ import { HeroPackaging } from '../components/HeroPackaging.jsx';
 import {
   EditorialFeature,
   FeaturedProducts,
-  PharmaStory,
   QualityDelivery,
 } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
@@ -750,7 +749,6 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {brand.copy.story ? <PharmaStory content={brand.copy.story} /> : null}
 
       {/* Sobre a farmácia */}
       {!brand.copy.story && brand.copy.about ? (
