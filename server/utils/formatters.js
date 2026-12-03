@@ -7,6 +7,15 @@ const brlFormatter = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
+// Versão dos arquivos locais em /assets: muda a cada deploy para furar o cache
+// "immutable" de 1 ano quando uma imagem é trocada mantendo o mesmo nome.
+const ASSET_VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 8);
+
+export function versionAssetUrl(url) {
+  if (!ASSET_VERSION || typeof url !== 'string' || !url.startsWith('/assets/') || url.includes('?')) return url;
+  return `${url}?v=${ASSET_VERSION}`;
+}
+
 export function formatCentsToBRL(cents) {
   const numeric = Number.isFinite(Number(cents)) ? Math.round(Number(cents)) : 0;
   return brlFormatter.format(numeric / 100);
@@ -251,9 +260,9 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
         id: img.id,
         color_name: img.color_name,
         view_type: img.view_type,
-        url_thumb: img.url_thumb,
-        url_card: img.url_card,
-        url_full: img.url_full,
+        url_thumb: versionAssetUrl(img.url_thumb),
+        url_card: versionAssetUrl(img.url_card),
+        url_full: versionAssetUrl(img.url_full),
         alt_text: img.alt_text,
       })),
     variants: activeVariants.map((v) => ({

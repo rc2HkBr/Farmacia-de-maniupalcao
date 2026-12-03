@@ -103,6 +103,9 @@ export function PreparationFlow({ preparation }) {
               </button>
             )}
           </div>
+          <p className="prep-active-text" aria-live="polite">
+            <span>{current.number}</span> {current.text}
+          </p>
           <p className="prep-caption">{preparation.note}</p>
         </div>
       </div>
