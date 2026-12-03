@@ -1,6 +1,124 @@
 import React from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
+import { brandHelpers } from '../config/brand.js';
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.2-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5Z" />
+  </svg>
+);
+
+function scrollToHash(event) {
+  const href = event.currentTarget.getAttribute('href');
+  if (!href?.startsWith('#')) return;
+  const target = document.querySelector(href);
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m5 12 4 4 10-10" />
+  </svg>
+);
+
+export function PharmaStory({ content }) {
+  if (!content) return null;
+
+  const openWhatsApp = () => {
+    window.open(
+      brandHelpers.whatsappLink('Olá! Quero conhecer melhor a Pharma Flora.'),
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
+  const videoHref =
+    content.videoHref ||
+    (content.secondaryCta?.href?.startsWith('#') ? content.secondaryCta.href : null);
+  const secondaryHref = content.secondaryCta?.whatsapp
+    ? brandHelpers.whatsappLink('Olá! Quero falar com a equipe da Pharma Flora.')
+    : content.secondaryCta?.href;
+
+  return (
+    <section className="section-block container pharma-story" aria-labelledby="pharma-story-title">
+      <div className="pharma-story-grid">
+        <div className="pharma-story-media">
+          <img
+            src={content.image}
+            alt={content.imageAlt || ''}
+            width="900"
+            height="1125"
+            loading="lazy"
+          />
+          {content.badge ? (
+            <Chip color="accent" variant="soft" className="pharma-story-badge font-semibold">
+              {content.badge}
+            </Chip>
+          ) : null}
+          {videoHref ? (
+            <a
+              className="pharma-story-play"
+              href={videoHref}
+              onClick={scrollToHash}
+              aria-label="Assistir aos vídeos da Pharma Flora"
+              title="Assistir aos vídeos da Pharma Flora"
+            >
+              <PlayIcon />
+            </a>
+          ) : null}
+        </div>
+
+        <div className="pharma-story-copy">
+          <span className="eyebrow">{content.eyebrow}</span>
+          <h2 id="pharma-story-title" className="section-title">
+            {content.title}
+          </h2>
+          {(content.paragraphs || []).map((paragraph) => (
+            <p key={paragraph.slice(0, 36)}>{paragraph}</p>
+          ))}
+          {content.facts?.length ? (
+            <dl className="pharma-story-facts">
+              {content.facts.map((fact) => (
+                <div key={fact.value}>
+                  <dt>{fact.value}</dt>
+                  <dd>{fact.label}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <div className="pharma-story-actions">
+            {content.cta ? (
+              <Button
+                variant="primary"
+                className="rounded-sm font-semibold"
+                onPress={() => {
+                  if (content.cta.whatsapp) openWhatsApp();
+                  else navigate(content.cta.href || '/');
+                }}
+              >
+                {content.cta.label}
+              </Button>
+            ) : null}
+            {content.secondaryCta && secondaryHref ? (
+              <a
+                className="btn btn-outline"
+                href={secondaryHref}
+                target={content.secondaryCta.whatsapp ? '_blank' : undefined}
+                rel={content.secondaryCta.whatsapp ? 'noopener noreferrer' : undefined}
+                onClick={secondaryHref.startsWith('#') ? scrollToHash : undefined}
+              >
+                {content.secondaryCta.label}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function EditorialFeature({ content }) {
   if (!content) return null;
@@ -108,49 +226,193 @@ export function FeaturedProducts({ content }) {
 }
 
 export function BehindTheScenes({ content }) {
-  if (!content?.video && !content?.embed) return null;
+  const sectionId = content?.sectionId || 'pharma-videos';
+  const items = content?.items?.length
+    ? content.items
+    : content?.video || content?.embed
+      ? [
+          {
+            title: content.title,
+            video: content.video,
+            poster: content.poster,
+            embed: content.embed,
+          },
+        ]
+      : [];
+
+  if (!items.length) return null;
+
+  const pauseOtherVideos = (event) => {
+    const rail = event.currentTarget.closest('.pharma-video-rail');
+    if (!rail) return;
+    rail.querySelectorAll('video').forEach((video) => {
+      if (video !== event.currentTarget) video.pause();
+    });
+  };
 
   return (
-    <section className="section-block container pharma-bts" aria-labelledby="pharma-bts-title">
-      <div className="pharma-bts-copy">
-        <span className="eyebrow">{content.eyebrow}</span>
-        <h2 id="pharma-bts-title" className="section-title">
-          {content.title}
-        </h2>
-        <p>{content.text}</p>
-        <Button
-          variant="outline"
-          className="rounded-sm font-semibold"
-          onPress={() => window.open(content.link, '_blank', 'noopener,noreferrer')}
-        >
-          {content.linkLabel || 'Ver no Instagram'}
-        </Button>
+    <section
+      id={sectionId}
+      className="section-block container pharma-videos"
+      aria-labelledby={`${sectionId}-title`}
+    >
+      <div className="section-head pharma-videos-head">
+        <div>
+          <span className="eyebrow">{content.eyebrow}</span>
+          <h2 id={`${sectionId}-title`} className="section-title" style={{ marginTop: '0.6rem' }}>
+            {content.title}
+          </h2>
+          <p>{content.text}</p>
+        </div>
+        {content.link ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-sm font-semibold"
+            onPress={() => window.open(content.link, '_blank', 'noopener,noreferrer')}
+          >
+            {content.linkLabel || 'Ver no Instagram'}
+          </Button>
+        ) : null}
       </div>
 
-      <Card className="pharma-bts-card rounded-none shadow-none">
-        <div className="pharma-bts-frame">
-          {content.video ? (
-            <video
-              src={content.video}
-              poster={content.poster}
-              controls
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label={content.title}
-            />
-          ) : (
-            <iframe
-              src={content.embed}
-              title={content.title}
-              loading="lazy"
-              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-              allowFullScreen
-            />
-          )}
+      <div className="pharma-video-rail">
+        {items.map((item) => (
+          <article className="pharma-video-card" key={item.title}>
+            <div className="pharma-video-frame">
+              {item.video ? (
+                <video
+                  src={item.video}
+                  poster={item.poster}
+                  controls
+                  loop
+                  playsInline
+                  preload="none"
+                  aria-label={item.title}
+                  onPlay={pauseOtherVideos}
+                />
+              ) : (
+                <iframe
+                  src={item.embed}
+                  title={item.title}
+                  loading="lazy"
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </div>
+            {item.tag || item.text ? (
+              <div className="pharma-video-body">
+                <div className="pharma-video-meta">
+                  {item.tag ? (
+                    <Chip size="sm" variant="soft" className="pharma-video-tag font-semibold">
+                      {item.tag}
+                    </Chip>
+                  ) : (
+                    <span />
+                  )}
+                  {item.duration ? <span>{item.duration}</span> : null}
+                </div>
+                <h3>{item.title}</h3>
+                {item.text ? <p>{item.text}</p> : null}
+              </div>
+            ) : null}
+          </article>
+        ))}
+
+        {content.promo ? (
+          <a
+            className="pharma-video-card pharma-video-card--promo"
+            href={content.promo.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="pharma-video-promo">
+              <img src="/brand/logo-mark.png" alt="" width="72" height="72" loading="lazy" />
+              {content.promo.tagline ? (
+                <p className="pharma-video-promo-tagline">{content.promo.tagline}</p>
+              ) : null}
+              <div>
+                <span className="eyebrow">{content.promo.eyebrow}</span>
+                <h3>{content.promo.title}</h3>
+                <p>{content.promo.text}</p>
+                <span className="btn btn-outline">{content.promo.label} ↗</span>
+              </div>
+            </div>
+          </a>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function QualityDelivery({ content }) {
+  if (!content) return null;
+
+  return (
+    <section className="section-block container pharma-quality" aria-labelledby="pharma-quality-title">
+      <div className="pharma-quality-band">
+        <div className="pharma-quality-copy">
+          <span className="eyebrow">{content.eyebrow}</span>
+          <h2 id="pharma-quality-title" className="section-title">
+            {content.title}
+          </h2>
+          <p>{content.text}</p>
+          {content.items?.length ? (
+            <ul className="pharma-quality-list">
+              {content.items.map((item) => (
+                <li key={item.title}>
+                  <span className="pharma-quality-check" aria-hidden="true">
+                    <CheckIcon />
+                  </span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <span>{item.text}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="pharma-quality-actions">
+            {content.cta ? (
+              <Button
+                variant="primary"
+                className="rounded-sm font-semibold"
+                onPress={() => navigate(content.cta.href)}
+              >
+                {content.cta.label}
+              </Button>
+            ) : null}
+            <a
+              className="btn btn-outline"
+              href={brandHelpers.whatsappLink(
+                'Olá! Quero saber sobre a qualidade e a entrega dos produtos da Pharma Flora.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Falar no WhatsApp
+            </a>
+          </div>
         </div>
-      </Card>
+
+        <Card className="pharma-delivery-card rounded-none shadow-none">
+          <span className="eyebrow">{content.delivery.eyebrow}</span>
+          <h3>{content.delivery.title}</h3>
+          <ul>
+            {content.delivery.options.map((option) => (
+              <li key={option.title}>
+                <span className="pharma-delivery-dot" aria-hidden="true" />
+                <div>
+                  <strong>{option.title}</strong>
+                  <span>{option.text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="pharma-delivery-note">{content.delivery.note}</p>
+        </Card>
+      </div>
     </section>
   );
 }

@@ -120,7 +120,7 @@ html[data-client='pharmaflora'] .pharma-feature-body {
 html[data-client='pharmaflora'] .pharma-feature-tag {
   align-self: flex-start;
   background: var(--accent-soft) !important;
-  color: var(--brand) !important;
+  color: var(--brand-color) !important;
   border-radius: 999px !important;
 }
 
@@ -278,6 +278,607 @@ html[data-client='pharmaflora'] .button--primary .t-shimmer {
   }
 }
 
+/* Sobre nós ------------------------------------------------------------- */
+html[data-client='pharmaflora'] .pharma-about-hero {
+  padding-block: clamp(2.5rem, 5vw, 4rem) 0;
+  max-width: 940px;
+}
+
+html[data-client='pharmaflora'] .pharma-about-hero .section-title {
+  max-width: 18ch;
+  margin: 0.6rem 0 1rem;
+}
+
+html[data-client='pharmaflora'] .pharma-about-hero p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* Nossa história --------------------------------------------------------- */
+html[data-client='pharmaflora'] .pharma-story {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+html[data-client='pharmaflora'] .pharma-story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+html[data-client='pharmaflora'] .pharma-story-media {
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-client='pharmaflora'] .pharma-story-media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  z-index: 1;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(to top, rgba(20, 31, 24, 0.5), transparent);
+  pointer-events: none;
+}
+
+html[data-client='pharmaflora'] .pharma-story-media img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+}
+
+html[data-client='pharmaflora'] .pharma-story-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  background: var(--accent-electric) !important;
+  color: var(--accent-electric-ink) !important;
+  border-radius: 999px !important;
+}
+
+html[data-client='pharmaflora'] .pharma-story-play {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--accent-electric-text);
+  box-shadow: 0 14px 30px -12px rgba(16, 26, 20, 0.55);
+  transition: transform 200ms ease, background 200ms ease, color 200ms ease;
+}
+
+html[data-client='pharmaflora'] .pharma-story-play svg {
+  width: 20px;
+  height: 20px;
+  margin-left: 3px;
+}
+
+html[data-client='pharmaflora'] .pharma-story-play:hover {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+  transform: scale(1.06);
+}
+
+html[data-client='pharmaflora'] .pharma-story-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+html[data-client='pharmaflora'] .pharma-story-copy .section-title {
+  max-width: 18ch;
+  margin: 0.25rem 0 0;
+}
+
+html[data-client='pharmaflora'] .pharma-story-copy p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+html[data-client='pharmaflora'] .pharma-story-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.4rem 0 0;
+  padding: 1.15rem 0 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+html[data-client='pharmaflora'] .pharma-story-facts dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+html[data-client='pharmaflora'] .pharma-story-facts dd {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+html[data-client='pharmaflora'] .pharma-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+/* Vídeos da Pharma Flora ------------------------------------------------- */
+html[data-client='pharmaflora'] .pharma-videos-head p {
+  max-width: 62ch;
+}
+
+html[data-client='pharmaflora'] .pharma-video-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(250px, 21vw, 330px);
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.2rem 0.2rem 1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-electric) transparent;
+}
+
+html[data-client='pharmaflora'] .pharma-video-rail::-webkit-scrollbar {
+  height: 6px;
+}
+
+html[data-client='pharmaflora'] .pharma-video-rail::-webkit-scrollbar-thumb {
+  background: var(--accent-electric);
+  border-radius: 999px;
+}
+
+html[data-client='pharmaflora'] .pharma-video-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  transition: border-color 220ms ease, transform 220ms ease;
+}
+
+html[data-client='pharmaflora'] .pharma-video-card:hover {
+  border-color: var(--accent-electric);
+  transform: translateY(-2px);
+}
+
+html[data-client='pharmaflora'] .pharma-video-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: #0b120e;
+}
+
+html[data-client='pharmaflora'] .pharma-video-frame video,
+html[data-client='pharmaflora'] .pharma-video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+html[data-client='pharmaflora'] .pharma-video-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+html[data-client='pharmaflora'] .pharma-video-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+html[data-client='pharmaflora'] .pharma-video-meta > span {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+html[data-client='pharmaflora'] .pharma-video-tag {
+  background: var(--accent-soft) !important;
+  color: var(--brand-color) !important;
+  border-radius: 999px !important;
+}
+
+html[data-client='pharmaflora'] .pharma-video-body h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html[data-client='pharmaflora'] .pharma-video-body p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+html[data-client='pharmaflora'] .pharma-video-card--promo {
+  border-color: transparent;
+  background: linear-gradient(160deg, #20352b 0%, #2e4a3c 100%);
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-video-card--promo:hover {
+  border-color: var(--accent-electric);
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 100%;
+  padding: 1.4rem;
+  overflow: hidden;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(238, 138, 106, 0.38), transparent 70%);
+  pointer-events: none;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo img {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo-tagline {
+  position: relative;
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: rgba(251, 247, 241, 0.92);
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo .eyebrow {
+  color: #f29a7e;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo p {
+  margin: 0;
+  color: rgba(251, 247, 241, 0.78);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo .btn {
+  margin-top: 0.45rem;
+  border-color: rgba(251, 247, 241, 0.35);
+  background: transparent;
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-video-promo .btn:hover {
+  border-color: var(--accent-electric);
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+/* Qualidade e entrega ---------------------------------------------------- */
+html[data-client='pharmaflora'] .pharma-quality-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding: clamp(1.6rem, 4vw, 3rem);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #20352b 0%, #2e4a3c 100%);
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-copy .eyebrow,
+html[data-client='pharmaflora'] .pharma-delivery-card .eyebrow {
+  color: #f29a7e;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-copy .section-title {
+  max-width: 18ch;
+  margin: 0.5rem 0 1rem;
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-copy > p {
+  max-width: 58ch;
+  margin: 0 0 1.2rem;
+  color: rgba(251, 247, 241, 0.8);
+  line-height: 1.75;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-list {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.4rem;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-check {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(238, 138, 106, 0.18);
+  color: #f29a7e;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-list strong {
+  display: block;
+  color: #fbf7f1;
+  font-size: 0.92rem;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-list li span {
+  display: block;
+  margin-top: 0.15rem;
+  color: rgba(251, 247, 241, 0.72);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-actions button {
+  border-color: transparent;
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+html[data-client='pharmaflora'] .pharma-quality-actions .btn-outline {
+  border-color: rgba(251, 247, 241, 0.35);
+  background: transparent;
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-quality-actions .btn-outline:hover {
+  border-color: var(--accent-electric);
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: clamp(1.25rem, 2.5vw, 1.8rem);
+  border: 1px solid rgba(251, 247, 241, 0.16);
+  border-radius: 16px;
+  background: rgba(251, 247, 241, 0.06);
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card h3 {
+  margin: 0.2rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #fbf7f1;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card ul {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.45rem;
+  border-radius: 50%;
+  background: #f29a7e;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card strong {
+  display: block;
+  color: #fbf7f1;
+  font-size: 0.9rem;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-card li span {
+  display: block;
+  margin-top: 0.15rem;
+  color: rgba(251, 247, 241, 0.72);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+html[data-client='pharmaflora'] .pharma-delivery-note {
+  margin: 0.5rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(251, 247, 241, 0.14);
+  color: rgba(251, 247, 241, 0.65);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1023px) {
+  html[data-client='pharmaflora'] .pharma-story-grid {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-media {
+    max-width: 520px;
+  }
+
+  html[data-client='pharmaflora'] .pharma-video-rail {
+    grid-auto-columns: min(78vw, 320px);
+  }
+
+  html[data-client='pharmaflora'] .pharma-quality-band {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='pharmaflora'] .pharma-story {
+    padding-block: 2rem;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-media {
+    max-width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-copy .section-title {
+    max-width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-facts {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-facts > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-facts dt {
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-facts dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html[data-client='pharmaflora'] .pharma-story-actions .btn,
+  html[data-client='pharmaflora'] .pharma-story-actions button {
+    width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-about-hero {
+    padding-block: 2rem 0;
+  }
+
+  html[data-client='pharmaflora'] .pharma-quality-band {
+    gap: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  html[data-client='pharmaflora'] .pharma-quality-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html[data-client='pharmaflora'] .pharma-quality-actions .btn,
+  html[data-client='pharmaflora'] .pharma-quality-actions button {
+    width: 100%;
+  }
+
+  html[data-client='pharmaflora'] .pharma-videos-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  html[data-client='pharmaflora'] .pharma-video-rail {
+    grid-auto-columns: min(78vw, 300px);
+    gap: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+}
+
 /* Modo escuro da Pharma Flora: verde profundo + creme + salmão ---------- */
 html[data-client='pharmaflora'][data-theme='dark'] {
   --bg-primary: #101a14;
@@ -314,6 +915,16 @@ html[data-client='pharmaflora'][data-theme='dark'] {
   --accent: #f29a7e;
   --accent-hover: #f6b09a;
   --accent-foreground: #2a1712;
+}
+
+html[data-client='pharmaflora'][data-theme='dark'] .pharma-story-play {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+html[data-client='pharmaflora'][data-theme='dark'] .pharma-quality-band {
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(145deg, #1b2f23 0%, #243b2c 100%);
 }
 
 @media (max-width: 640px) {

@@ -15,6 +15,18 @@ export function StoreFooter({ settings = {} }) {
   const phoneSecondary = settings.phone_secondary || brand.phones[1];
   const pharmacist = settings.pharmacist_name || brand.pharmacist.name;
   const crf = settings.pharmacist_crf || brand.pharmacist.crf;
+  const isPlaceholder = (value, marker) => {
+    const text = String(value || '').trim();
+    if (!text) return true;
+    if (/a confirmar/i.test(text)) return true;
+    return marker ? text.includes(marker) : false;
+  };
+  const showPharmacist = !isPlaceholder(pharmacist) && !isPlaceholder(crf);
+  const showLegalName = !isPlaceholder(legalName);
+  const showCnpj = !isPlaceholder(cnpj, '00.000.000/0000-00');
+  const showEmail =
+    Boolean(settings.email) &&
+    (settings.email !== brand.email || brand.emailConfirmed !== false);
   const dutyMessage = getDutyMessage(settings?.duty);
   const anvisaNotice =
     settings.anvisa_notice ||
@@ -30,9 +42,11 @@ export function StoreFooter({ settings = {} }) {
                 {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
               </div>
               <p>{brand.copy.footerBlurb || `Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em ${brandHelpers.cityUfDash}.`}</p>
-              <p style={{ marginTop: '0.5rem' }}>
-                <strong>{pharmacist}</strong> · {crf}
-              </p>
+              {showPharmacist ? (
+                <p style={{ marginTop: '0.5rem' }}>
+                  <strong>{pharmacist}</strong> · {crf}
+                </p>
+              ) : null}
               <p style={{ marginTop: '0.4rem' }}>Instagram: <strong>{instagram}</strong></p>
             </div>
 
@@ -50,6 +64,7 @@ export function StoreFooter({ settings = {} }) {
             <div className="footer-col">
               <h3>Receita & Ajuda</h3>
               <ul>
+                <li><a href="/sobre">Sobre nós</a></li>
                 <li><a href="/enviar-receita">Enviar receita</a></li>
                 <li><a href="/rastrear">Acompanhar orçamento</a></li>
                 <li><a href="/trocas">Trocas e devoluções</a></li>
@@ -70,7 +85,7 @@ export function StoreFooter({ settings = {} }) {
                   <li key={phone}><a href={`tel:+55${phone.replace(/\D+/g, '')}`}>{phone}</a></li>
                 ))}
                 {dutyMessage && <li className="footer-duty">{dutyMessage.text}</li>}
-                <li><a href={`mailto:${email}`}>{email}</a></li>
+                {showEmail ? <li><a href={`mailto:${email}`}>{email}</a></li> : null}
                 <li>{hours}</li>
               </ul>
             </div>
@@ -94,7 +109,11 @@ export function StoreFooter({ settings = {} }) {
               </a>
             </div>
             <div className="footer-legal">
-              <div>© {new Date().getFullYear()} {storeName} · {legalName} · CNPJ {cnpj}</div>
+              <div>
+                © {new Date().getFullYear()} {storeName}
+                {showLegalName ? ` · ${legalName}` : ''}
+                {showCnpj ? ` · CNPJ ${cnpj}` : ''}
+              </div>
               <div>{address}</div>
               <div>Fórmulas manipuladas sob prescrição. Retirada na farmácia ou entrega em {brand.address.city}.</div>
             </div>

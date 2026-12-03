@@ -22,6 +22,7 @@ export default {
   domain: 'pharmafloraunai.com.br' /* TODO confirmar domínio */,
   baseUrl: 'https://pharmafloraunai.com.br' /* TODO confirmar domínio */,
   email: 'atendimento@pharmafloraunai.com.br' /* TODO confirmar */,
+  emailConfirmed: false /* TODO: true quando o domínio/e-mail forem confirmados */,
   emailFrom: 'Pharma Flora <pedidos@pharmafloraunai.com.br>' /* TODO confirmar domínio */,
   instagram: '@pharmafloraunai',
 
@@ -67,20 +68,25 @@ export default {
     // Texto curto do rodapé
     footerBlurb:
       'Há 25 anos em Unaí, unindo manipulação, drogaria e cuidado farmacêutico.',
-    // Seção "Sobre" da home (opcional: remova `about` para esconder a seção)
-    about: {
-      eyebrow: '25 anos de tradição',
-      title: 'Cuidado que acompanha Unaí',
+    // Seção "Nossa história" da home (opcional: remova `story` para esconder)
+    story: {
+      eyebrow: 'Nossa história',
+      title: 'Uma farmácia de Unaí, feita de gente de Unaí.',
       paragraphs: [
-        'A Pharma Flora nasceu em Unaí e construiu 25 anos de história com manipulação, drogaria e atendimento próximo. São duas décadas e meia de fórmulas, histórias e confiança de quem faz parte da nossa rotina.',
-        'Em 2026, recebemos o Mérito Empresarial, um reconhecimento da nossa trajetória e do compromisso com a qualidade em cada etapa: da conferência da receita à manipulação, envase e entrega. Trabalhamos com fórmulas personalizadas e suplementos como Creatina Gummy, Coenzima Q10, Morosil e ProGo, sempre com orientação profissional.',
+        'Há 25 anos, a Pharma Flora cuida da saúde de Unaí com manipulação, drogaria e atendimento próximo. São duas décadas e meia de fórmulas, histórias e confiança construídas no dia a dia — com quem entra na farmácia para uma orientação rápida e com quem acompanha um tratamento de perto.',
+        'Em 2026, recebemos o Mérito Empresarial, um reconhecimento da nossa trajetória e do compromisso com a qualidade em cada etapa: da conferência da receita à manipulação, envase e entrega.',
       ],
-      highlights: [
-        '25 anos de tradição',
-        'Mérito Empresarial 2026',
-        'Manipulação e drogaria',
-        'Creatina Gummy, Q10, Morosil e ProGo',
+      facts: [
+        { value: '25 anos', label: 'de histórias e confiança' },
+        { value: '2026', label: 'Mérito Empresarial' },
+        { value: 'Unaí-MG', label: 'manipulação e drogaria' },
       ],
+      image: '/assets/story/premio.jpg',
+      imageAlt: 'Equipe da Pharma Flora no evento do Mérito Empresarial 2026',
+      badge: 'Mérito Empresarial 2026',
+      cta: { label: 'Conhecer nossa história', href: '/sobre' },
+      secondaryCta: { label: 'Falar no WhatsApp', whatsapp: true },
+      videoHref: '/sobre',
     },
     heroSubtitle:
       'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Envie sua receita ou fale com a equipe.',
@@ -121,13 +127,118 @@ export default {
       cta: { label: 'Falar com a equipe', href: '/enviar-receita' },
     },
     behindTheScenes: {
-      eyebrow: 'Bastidores',
-      title: 'Veja como o seu medicamento é preparado',
-      text: 'Pesagem monitorada, conferência e manipulação: é assim que cuidamos de cada fórmula, com atenção e precisão do início ao fim.',
-      video: '/assets/video/bastidores.mp4',
-      poster: '/assets/video/bastidores.jpg',
+      eyebrow: 'Processo de produção',
+      title: 'Como a sua fórmula é produzida',
+      text: 'Pesagem, conferência e controle de qualidade: acompanhe o processo de produção da Pharma Flora, com a voz de quem manipula cada fórmula.',
+      items: [
+        {
+          title: 'Pesagem e conferência',
+          tag: 'Etapa 01',
+          text: 'A farmacêutica confere a receita e acompanha a pesagem monitorada de cada ativo.',
+          video: '/assets/video/bastidores.mp4',
+          poster: '/assets/video/bastidores.jpg',
+          duration: '24 s',
+        },
+        {
+          title: 'Conferência e identificação',
+          tag: 'Etapa 02',
+          text: 'Depois da pesagem, cada fórmula é conferida e identificada, com registro do procedimento.',
+          video: '/assets/video/conferencia.mp4',
+          poster: '/assets/video/conferencia.jpg',
+          duration: '24 s',
+        },
+        {
+          title: 'Controle de qualidade',
+          tag: 'Etapa 03',
+          text: 'A farmacêutica explica por que cada detalhe da dose e da cápsula importa.',
+          video: '/assets/video/qualidade.mp4',
+          poster: '/assets/video/qualidade.jpg',
+          duration: '34 s',
+        },
+      ],
+      promo: {
+        tagline: 'Cuidar de Unaí há 25 anos.',
+        eyebrow: 'Siga a Pharma Flora',
+        title: '@pharmafloraunai',
+        text: 'Bastidores, novidades e dicas de saúde no Instagram.',
+        href: 'https://www.instagram.com/pharmafloraunai/',
+        label: 'Abrir Instagram',
+      },
       link: 'https://www.instagram.com/pharmafloraunai/',
       linkLabel: 'Ver mais no Instagram',
+    },
+    owners: {
+      sectionId: 'sobre-videos',
+      eyebrow: 'Quem faz a Pharma Flora',
+      title: 'Gente de Unaí, cuidando de Unaí',
+      text: 'Conheça a equipe e a história de quem está à frente da farmácia há 25 anos.',
+      items: [
+        {
+          title: 'Mérito Empresarial 2026',
+          tag: 'Nossa história',
+          text: 'A noite em que a Pharma Flora recebeu o Mérito Empresarial 2026.',
+          video: '/assets/video/premio.mp4',
+          poster: '/assets/video/premio.jpg',
+          duration: '36 s',
+        },
+        {
+          title: 'Quem faz a Pharma Flora',
+          tag: 'Nossa equipe',
+          text: 'A equipe farmacêutica apresenta a rotina e o cuidado por trás de cada fórmula.',
+          video: '/assets/video/quemfaz.mp4',
+          poster: '/assets/video/quemfaz.jpg',
+          duration: '18 s',
+        },
+      ],
+      promo: {
+        tagline: 'Rua Djalma Torres, 436.',
+        eyebrow: 'Venha nos visitar',
+        title: 'Centro, Unaí-MG',
+        text: 'Segunda a sexta, 07h30 às 18h30. Sábado, 07h30 às 12h.',
+        href: 'https://www.google.com/maps/search/?api=1&query=Rua+Djalma+Torres,+436,+Una%C3%AD,+MG',
+        label: 'Abrir no mapa',
+      },
+      link: 'https://www.instagram.com/pharmafloraunai/',
+      linkLabel: 'Ver mais no Instagram',
+    },
+    qualityDelivery: {
+      eyebrow: 'Qualidade e entrega',
+      title: 'Do laboratório para a sua casa, sem perder o cuidado.',
+      text: 'Cada fórmula é manipulada na Pharma Flora, conferida pela equipe farmacêutica e identificada com lote e validade. Depois, chega até você do jeito que combinar.',
+      items: [
+        {
+          title: 'Manipulação própria',
+          text: 'Fórmulas preparadas na farmácia, com registro de lote e validade.',
+        },
+        {
+          title: 'Conferência farmacêutica',
+          text: 'Receita, dose e compatibilidade revisadas antes de manipular.',
+        },
+        {
+          title: 'Insumos rastreados',
+          text: 'Ativos com procedência e controle de qualidade.',
+        },
+      ],
+      cta: { label: 'Ver produtos', href: '/catalogo' },
+      delivery: {
+        eyebrow: 'Entrega',
+        title: 'Como você recebe',
+        options: [
+          {
+            title: 'Motoboy em Unaí',
+            text: 'Entrega após a manipulação, combinada pelo WhatsApp.',
+          },
+          {
+            title: 'Correios para todo o Brasil',
+            text: 'Envio com rastreamento após a fórmula ficar pronta.',
+          },
+          {
+            title: 'Retirada na farmácia',
+            text: 'Rua Djalma Torres, 436 — Centro, Unaí-MG.',
+          },
+        ],
+        note: 'Frete e prazo são confirmados no orçamento, antes de você pagar.',
+      },
     },
   },
 

@@ -13,6 +13,23 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
   const address = settings.address || brandHelpers.fullAddress;
   const pharmacist = settings.pharmacist_name || brand.pharmacist.name;
   const crf = settings.pharmacist_crf || brand.pharmacist.crf;
+  const isPlaceholder = (value, marker) => {
+    const text = String(value || '').trim();
+    if (!text) return true;
+    if (/a confirmar/i.test(text)) return true;
+    return marker ? text.includes(marker) : false;
+  };
+  const identity =
+    !isPlaceholder(legalName) && !isPlaceholder(cnpj, '00.000.000/0000-00')
+      ? ` (${legalName}, CNPJ ${cnpj})`
+      : '';
+  const pharmacistLine =
+    !isPlaceholder(pharmacist) && !isPlaceholder(crf)
+      ? `, Responsável Técnico: ${pharmacist} — ${crf}`
+      : '';
+  const showEmail =
+    Boolean(settings.email) &&
+    (settings.email !== brand.email || brand.emailConfirmed !== false);
 
   const [feedback, setFeedback] = useState({ message: '', ok: false });
   const feedbackRef = useRef(null);
@@ -86,7 +103,7 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           Termos de Uso — {storeName}
         </h1>
         <p>
-          Estes Termos regulam a navegação, o envio de receitas para orçamento e a aquisição de produtos na loja online <strong>{storeName}</strong> ({legalName}, CNPJ {cnpj}, sediada em {address}, Responsável Técnico: {pharmacist} — {crf}).
+          Estes Termos regulam a navegação, o envio de receitas para orçamento e a aquisição de produtos na loja online <strong>{storeName}</strong>{identity}, sediada em {address}{pharmacistLine}.
         </p>
         <h2>1. Prescrições, Medicamentos Controlados e Antimicrobianos</h2>
         <p>
@@ -98,11 +115,17 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
         </p>
         <h2>3. Atendimento ao Cliente</h2>
         <p>
-          Dúvidas ou orientações farmacêuticas podem ser encaminhadas pelo e-mail{' '}
-          <a href={`mailto:${email}`} style={{ textDecoration: 'underline' }}>
-            {email}
-          </a>
-          , telefone{brand.phones.length > 1 ? 's' : ''} {brand.phones.join(' / ')} ou WhatsApp {brandHelpers.whatsappDisplay}.
+          Dúvidas ou orientações farmacêuticas podem ser encaminhadas pelos telefones{' '}
+          {brand.phones.join(' / ')} ou pelo WhatsApp {brandHelpers.whatsappDisplay}
+          {showEmail ? (
+            <>
+              {' '}ou pelo e-mail{' '}
+              <a href={`mailto:${email}`} style={{ textDecoration: 'underline' }}>
+                {email}
+              </a>
+            </>
+          ) : null}
+          .
         </p>
       </section>
     );
@@ -132,7 +155,7 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
         Política de Privacidade, Sigilo de Saúde &amp; LGPD — {storeName}
       </h1>
       <p>
-        A <strong>{storeName}</strong> ({legalName}, CNPJ {cnpj}) trata seus dados pessoais e <strong>dados sensíveis de saúde</strong> em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, Art. 11) e com o sigilo profissional farmacêutico.
+        A <strong>{storeName}</strong>{identity} trata seus dados pessoais e <strong>dados sensíveis de saúde</strong> em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, Art. 11) e com o sigilo profissional farmacêutico.
       </p>
       <ul>
         <li>

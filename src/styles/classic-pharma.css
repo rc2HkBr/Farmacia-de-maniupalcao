@@ -133,13 +133,43 @@ html[data-client='pharmaflora'] .footer-brand::before {
   height: 2.5rem;
 }
 
-html[data-client='pharmaflora'] .header-nav a {
+html[data-client='pharmaflora'] .header-nav {
+  justify-content: center;
+}
+
+html[data-client='pharmaflora'] .header-nav a,
+html[data-client='pharmaflora'] .header-nav .nav-dropdown-trigger {
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.015em;
   text-transform: none;
   color: var(--text-secondary);
+}
+
+@media (max-width: 1399px) {
+  html[data-client='pharmaflora'] .header-nav .header-nav-secondary {
+    display: none;
+  }
+
+  html[data-client='pharmaflora'] .brand-wordmark-prefix {
+    display: none;
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1399px) {
+  html[data-client='pharmaflora'] .header-nav {
+    gap: 1rem;
+  }
+
+  html[data-client='pharmaflora'] .header-nav a,
+  html[data-client='pharmaflora'] .header-nav .nav-dropdown-trigger {
+    font-size: 0.74rem;
+  }
+
+  html[data-client='pharmaflora'] .brand-wordmark {
+    font-size: 1.35rem;
+  }
 }
 
 html[data-client='pharmaflora'] .header-nav a::after {

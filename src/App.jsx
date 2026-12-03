@@ -24,6 +24,7 @@ const ReturnsPage = lazyPage(() => import('./pages/ReturnsPage.jsx'), 'ReturnsPa
 const LegalPage = lazyPage(() => import('./pages/LegalPage.jsx'), 'LegalPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage');
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
+const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
 
 function PageFallback() {
   return (
@@ -109,6 +110,12 @@ export function App() {
       applySeo({ title: `Catálogo de Fórmulas — ${brand.name}`, settings });
     } else if (pathname === '/enviar-receita') {
       applySeo({ title: `Enviar Receita para Orçamento — ${brand.name}`, settings });
+    } else if (pathname === '/sobre') {
+      applySeo({
+        title: `Sobre nós — ${brand.name}`,
+        description: brand.copy.metaDescription,
+        settings,
+      });
     } else if (pathname === '/receita') {
       applySeo({ title: `Acompanhar Receita — ${brand.name}`, settings });
     } else if (pathname === '/perfil') {
@@ -152,6 +159,8 @@ export function App() {
     );
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
+  } else if (pathname === '/sobre') {
+    pageNode = <AboutPage />;
   } else if (pathname === '/enviar-receita' || pathname === '/receita') {
     pageNode = <PrescriptionPage defaultView={pathname === '/receita' ? 'track' : 'submit'} />;
   } else if (pathname.startsWith('/categoria/')) {

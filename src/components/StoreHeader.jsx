@@ -9,6 +9,7 @@ import { getDutyMessage } from '../utils/duty.js';
 
 const NAV_LINKS = [
   { href: '/catalogo?lancamento=true', label: 'Novidades' },
+  { href: '/sobre', label: 'Sobre nós' },
   { href: '/catalogo?modalidade=pronta_entrega_unai', label: 'Pronta Entrega' },
   { href: '/categoria/dermocosmeticos', label: 'Dermocosméticos' },
   { href: '/enviar-receita', label: 'Enviar Receita' },
@@ -173,6 +174,12 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
               >
                 {NAV_LINKS[1].label}
               </a>
+              <a
+                href={NAV_LINKS[2].href}
+                aria-current={currentPath === NAV_LINKS[2].href ? 'page' : undefined}
+              >
+                {NAV_LINKS[2].label}
+              </a>
 
               <Dropdown>
                 <Dropdown.Trigger className="nav-dropdown-trigger">
@@ -190,18 +197,19 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
               </Dropdown>
 
               <a
-                href={NAV_LINKS[2].href}
-                aria-current={currentPath === NAV_LINKS[2].href ? 'page' : undefined}
-              >
-                {NAV_LINKS[2].label}
-              </a>
-              <a
                 href={NAV_LINKS[3].href}
                 aria-current={currentPath === NAV_LINKS[3].href ? 'page' : undefined}
+                className="header-nav-secondary"
+              >
+                {NAV_LINKS[3].label}
+              </a>
+              <a
+                href={NAV_LINKS[4].href}
+                aria-current={currentPath === NAV_LINKS[4].href ? 'page' : undefined}
                 className="header-rx-link"
               >
                 <IconRx />
-                {NAV_LINKS[3].label}
+                {NAV_LINKS[4].label}
               </a>
             </nav>
 

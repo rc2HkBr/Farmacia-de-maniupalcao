@@ -6,7 +6,13 @@ import { navigate } from '../router.js';
 import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { PreparationFlow } from '../components/PreparationFlow.jsx';
-import { EditorialFeature, FeaturedProducts, BehindTheScenes } from '../components/PharmaSections.jsx';
+import {
+  EditorialFeature,
+  FeaturedProducts,
+  BehindTheScenes,
+  PharmaStory,
+  QualityDelivery,
+} from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
 import { Link } from '../components/Link.jsx';
@@ -328,9 +334,7 @@ export function HomePage({ onOpenCart }) {
                     navigate('/enviar-receita', { transitionTypes: ['push', 'nav-forward'] })
                   }
                 >
-                  <span className="t-shimmer" data-text="Enviar receita para orçamento">
-                    Enviar receita para orçamento
-                  </span>
+                  <span>Enviar receita para orçamento</span>
                 </Button>
               </Shine>
               <Button
@@ -432,6 +436,9 @@ export function HomePage({ onOpenCart }) {
           </div>
         </div>
       </section>
+
+      {/* Nossa história */}
+      {brand.copy.story ? <PharmaStory content={brand.copy.story} /> : null}
 
       {/* Atalhos por objetivo */}
       <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>
@@ -666,6 +673,7 @@ export function HomePage({ onOpenCart }) {
 
       {brand.copy.featured ? <FeaturedProducts content={brand.copy.featured} /> : null}
       {brand.copy.behindTheScenes ? <BehindTheScenes content={brand.copy.behindTheScenes} /> : null}
+      {brand.copy.qualityDelivery ? <QualityDelivery content={brand.copy.qualityDelivery} /> : null}
 
       {/* Lançamentos */}
       {launches.length > 0 ? (
@@ -709,7 +717,7 @@ export function HomePage({ onOpenCart }) {
       </section>
 
       {/* Sobre a farmácia (texto institucional do cliente, opcional em brand.copy.about) */}
-      {brand.copy.about ? (
+      {!brand.copy.story && brand.copy.about ? (
         <section className="section-block container about-block" aria-labelledby="about-title">
           <div className="about-grid">
             <div>
