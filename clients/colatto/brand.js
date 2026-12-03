@@ -99,17 +99,60 @@ export default {
         author: 'Paulo H. — Brasília/DF',
       },
     ],
+    // Seção exclusiva da Colatto: do pedido à entrega (opcional por cliente).
+    preparation: {
+      eyebrow: 'Como preparamos',
+      title: 'Do seu pedido até a sua casa',
+      intro:
+        'Acompanhe o caminho da sua fórmula: conferência da receita, manipulação, controle de qualidade e entrega. Cada etapa é feita pela nossa equipe, aqui em Unaí.',
+      note: 'Vídeo sem áudio: o passo a passo está nas legendas.',
+      cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
+      steps: [
+        {
+          id: 'pedido',
+          number: '01',
+          title: 'Seu pedido chega até nós',
+          text: 'Você envia a receita pelo site ou WhatsApp. O farmacêutico confere a prescrição, monta o orçamento e acompanha cada etapa.',
+          video: '/assets/video/preparo-01-pedido.mp4',
+          poster: '/assets/video/preparo-01-pedido.jpg',
+        },
+        {
+          id: 'manipulacao',
+          number: '02',
+          title: 'Manipulação sob medida',
+          text: 'Os ativos são pesados e conferidos em ambiente controlado. A fórmula é manipulada conforme a prescrição, com equipamentos calibrados.',
+          video: '/assets/video/preparo-02-manipulacao.mp4',
+          poster: '/assets/video/preparo-02-manipulacao.jpg',
+        },
+        {
+          id: 'qualidade',
+          number: '03',
+          title: 'Controle de qualidade',
+          text: 'As cápsulas passam por conferência de peso, encapsulamento, selagem e rotulagem. Lote e validade vão no rótulo.',
+          video: '/assets/video/preparo-03-qualidade.mp4',
+          poster: '/assets/video/preparo-03-qualidade.jpg',
+        },
+        {
+          id: 'entrega',
+          number: '04',
+          title: 'Pronto para você',
+          text: 'O pedido é conferido, embalado e entregue por motoboy em Unaí ou retirado na farmácia. Você acompanha tudo pelo WhatsApp.',
+          video: '/assets/video/preparo-04-entrega.mp4',
+          poster: '/assets/video/preparo-04-entrega.jpg',
+        },
+      ],
+    },
   },
 
   // Cores: `ink` = ações primárias (botões); `electric` = acento decorativo;
   // `brand` = cor institucional (manifest, ícones, e-mails).
   colors: {
-    ink: '#0A0B0C',
-    inkHover: '#26292C',
-    electric: '#00E07A',
-    electricInk: '#042616',
-    electricDark: '#2BFF9B',
+    ink: '#1F3B2E',
+    inkHover: '#2F5D46',
+    electric: '#B08D57',
+    electricInk: '#1F1A14',
+    electricDark: '#D6B77C',
     brand: '#2F5D46',
-    background: '#FFFFFF',
+    background: '#F7F2E8',
   },
 };

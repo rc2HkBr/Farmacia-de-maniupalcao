@@ -5,6 +5,7 @@ import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
 import { formatBRL, initAvatarGroupHover, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
+import { PreparationFlow } from '../components/PreparationFlow.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
 import { Link } from '../components/Link.jsx';
@@ -727,6 +728,10 @@ export function HomePage({ onOpenCart }) {
             </div>
           </div>
         </section>
+      ) : null}
+
+      {brand.copy.preparation?.steps?.length ? (
+        <PreparationFlow preparation={brand.copy.preparation} />
       ) : null}
 
       {/* Prova social */}
