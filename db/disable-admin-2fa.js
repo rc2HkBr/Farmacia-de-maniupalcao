@@ -3,16 +3,17 @@
  *
  *   npx vercel env run --environment production -- node db/disable-admin-2fa.js
  *
- * Opcional: ADMIN_EMAIL (padrão: admin@farmaciacolatto.com.br).
+ * Opcional: ADMIN_EMAIL (padrão: admin@<domínio do cliente>).
  * Depois, o login usa só a senha. Para reativar, entre no painel e gere um novo segredo.
  */
 import pg from 'pg';
+import { brand } from '../server/config/brand.js';
 
 const { Pool } = pg;
 
 async function run() {
   const databaseUrl = process.env.DATABASE_URL;
-  const email = (process.env.ADMIN_EMAIL || 'admin@farmaciacolatto.com.br').trim().toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || `admin@${brand.domain}`).trim().toLowerCase();
   if (!databaseUrl) {
     console.error('Erro: DATABASE_URL não disponível.');
     process.exit(1);

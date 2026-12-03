@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Chip } from '@heroui/react';
+import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
 import { FiscalPanel } from './FiscalPanel.jsx';
 import { IntegrationsPanel } from './IntegrationsPanel.jsx';
@@ -18,6 +18,7 @@ import {
 } from '../utils/format.js';
 import { ThemeToggleButton } from '../components/ThemeToggleButton.jsx';
 import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoaders.jsx';
+import { brand, brandHelpers } from '../config/brand.js';
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -38,6 +39,50 @@ async function adminFetch(url, options = {}) {
   return data;
 }
 
+const ADMIN_FIELD_LABEL_STYLE = {
+  display: 'flex',
+  alignItems: 'flex-end',
+  minHeight: '2.5em',
+  fontSize: '0.82rem',
+  fontWeight: 600,
+  marginBottom: '0.3rem',
+};
+
+function AdminTextField({ name, label, type = 'text', placeholder, defaultValue, required = false, ...inputProps }) {
+  return (
+    <TextField
+      name={name}
+      type={type}
+      defaultValue={defaultValue}
+      isRequired={required}
+      validationBehavior="native"
+      className="w-full"
+    >
+      <Label style={ADMIN_FIELD_LABEL_STYLE}>{label}</Label>
+      <Input className="admin-input" placeholder={placeholder} {...inputProps} />
+    </TextField>
+  );
+}
+
+function AdminSelect({ name, label, defaultSelectedKey, children }) {
+  return (
+    <Select
+      name={name}
+      defaultSelectedKey={defaultSelectedKey}
+      className="w-full"
+    >
+      <Label style={ADMIN_FIELD_LABEL_STYLE}>{label}</Label>
+      <Select.Trigger className="admin-select">
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>{children}</ListBox>
+      </Select.Popover>
+    </Select>
+  );
+}
+
 const ADMIN_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'prescriptions', label: 'Receitas & Orçamentos' },
@@ -48,7 +93,8 @@ const ADMIN_TABS = [
   { id: 'integrations', label: 'Integrações' },
   { id: 'pdv', label: 'PDV (Caixa)' },
   { id: 'abc', label: 'Curva ABC & Margem' },
-  { id: 'shipping', label: 'Bairros Unaí & Frete' },
+  { id: 'shipping', label: `Bairros ${brand.address.city} & Frete` },
+  { id: 'duty', label: 'Plantão' },
   { id: 'marketing', label: 'Cupons, Q&A & Trocas' },
   { id: 'audit', label: 'Auditoria & Webhooks' },
   { id: 'ajuda', label: 'Ajuda & Glossário' },
@@ -117,8 +163,8 @@ function openWeighingSheetPrint(order) {
     @media print { button { display: none; } }
   </style></head><body>
     <div class="qr">CONF: ${escHtml(order.order_number)}<br>${order.prescription_protocol ? `RX: ${escHtml(order.prescription_protocol)}` : 'PADRONIZADO'}</div>
-    <h1>Farmácia Colatto — Ordem de Manipulação / Ficha de Pesagem</h1>
-    <div class="meta">Floriano Antonio Ratkiewicz Ltda – ME · CNPJ 15.515.874/0001-59 · Rua São José, 768 — Centro, Unaí-MG</div>
+    <h1>${brand.name} — Ordem de Manipulação / Ficha de Pesagem</h1>
+    <div class="meta">${brand.legalName} · CNPJ ${brand.cnpj} · ${brand.address.street}, ${brand.address.number} — ${brand.address.district}, ${brandHelpers.cityUfDash}</div>
     <p style="font-size:13px;"><strong>Pedido:</strong> ${escHtml(order.order_number)} &nbsp;|&nbsp; <strong>Paciente/Cliente:</strong> ${escHtml(order.customer_name)} &nbsp;|&nbsp; <strong>Telefone:</strong> ${escHtml(order.customer_phone)}</p>
     <p style="font-size:12px;"><strong>Entrega:</strong> ${escHtml(order.shipping_carrier)} — ${escHtml(order.shipping_street)}, ${escHtml(order.shipping_number)} (${escHtml(order.shipping_neighborhood)}, ${escHtml(order.shipping_city)}/${escHtml(order.shipping_state)})</p>
     <table>
@@ -132,6 +178,23 @@ function openWeighingSheetPrint(order) {
     <p style="margin-top:16px;"><button onclick="window.print()">Imprimir Ficha</button></p>
   </body></html>`);
   win.document.close();
+}
+
+/** Data 'YYYY-MM-DD' → 'sex, 18/12/2026' (pt-BR). */
+function formatDutyDate(iso) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+/** Data de hoje no fuso local, 'YYYY-MM-DD'. */
+function localIsoDate() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function openMotoboyManifestPrint(manifest = []) {
@@ -149,11 +212,11 @@ function openMotoboyManifestPrint(manifest = []) {
     )
     .join('');
   win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" />
-    <title>Romaneio Motoboy Unaí — Farmácia Colatto</title>
+    <title>Romaneio Motoboy ${brand.address.city} — ${brand.name}</title>
     <style>body{font-family:system-ui,sans-serif;padding:24px;font-size:12px;} table{width:100%;border-collapse:collapse;margin-top:12px;} th,td{border:1px solid #bbb;padding:7px;text-align:left;} th{background:#f2f2f2;} @media print{button{display:none;}}</style>
     </head><body>
-    <h1 style="font-size:18px;margin:0 0 4px;">Romaneio Motoboy Unaí-MG — Farmácia Colatto</h1>
-    <div>Saída Rua São José, 768 — Centro · Gerado em ${new Date().toLocaleString('pt-BR')}</div>
+    <h1 style="font-size:18px;margin:0 0 4px;">Romaneio Motoboy ${brandHelpers.cityUfDash} — ${brand.name}</h1>
+    <div>Saída ${brand.address.street}, ${brand.address.number} — ${brand.address.district} · Gerado em ${new Date().toLocaleString('pt-BR')}</div>
     <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Bairro / Endereço</th><th>Cobrança</th><th>Itens</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     <p style="margin-top:14px;"><button onclick="window.print()">Imprimir Romaneio</button></p>
     </body></html>`);
@@ -207,6 +270,7 @@ export function AdminApp() {
         orders: '/api/admin/orders',
         products: '/api/admin/products',
         shipping: '/api/admin/settings',
+        duty: '/api/admin/duty',
         marketing: '/api/admin/settings',
         audit: '/api/admin/audit',
       };
@@ -265,7 +329,7 @@ export function AdminApp() {
         <Card className="admin-login-card rounded-xl shadow-md border border-[var(--border)] bg-[var(--surface)]">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.5rem' }}>
             <div className="brand-wordmark">
-              Farmácia <span>Colatto</span>
+              Farmácia <span>{brand.shortName}</span>
             </div>
             <ThemeToggleButton id="theme-toggle-admin-login" variant="header" />
           </div>
@@ -273,7 +337,7 @@ export function AdminApp() {
             Painel Administrativo
           </h1>
           <p style={{ margin: '0 0 1.25rem', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-            Acesso administrativo Farmácia Colatto.
+            Acesso administrativo {brand.name}.
           </p>
 
           {loginError ? (
@@ -562,6 +626,39 @@ export function AdminApp() {
     loadTabData('marketing');
   };
 
+  const handleSaveDuty = async (e) => {
+    e.preventDefault();
+    const formEl = e.target;
+    const fd = new FormData(formEl);
+    try {
+      const res = await adminFetch('/api/admin/duty', {
+        method: 'POST',
+        body: JSON.stringify({
+          duty_date: fd.get('duty_date'),
+          starts_at: fd.get('starts_at'),
+          ends_at: fd.get('ends_at'),
+          note: fd.get('note'),
+        }),
+      });
+      setTabData({ shifts: res.shifts });
+      formEl.reset();
+      showToast('Plantão salvo!', { variant: 'success' });
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    }
+  };
+
+  const handleDeleteDuty = async (shift) => {
+    if (!window.confirm(`Remover o plantão de ${formatDutyDate(shift.duty_date)}?`)) return;
+    try {
+      const res = await adminFetch(`/api/admin/duty?id=${encodeURIComponent(shift.id)}`, { method: 'DELETE' });
+      setTabData({ shifts: res.shifts });
+      showToast('Plantão removido.', { variant: 'success' });
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    }
+  };
+
   let auditStreamLines = [];
   if (currentTab === 'audit' && tabData) {
     auditStreamLines = [
@@ -585,7 +682,7 @@ export function AdminApp() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="brand-wordmark" style={{ color: '#FFFFFF', marginBottom: '0.25rem' }}>
-          Farmácia <span>Colatto</span>
+          Farmácia <span>{brand.shortName}</span>
         </div>
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
@@ -707,7 +804,7 @@ export function AdminApp() {
         {currentTab === 'dashboard' && tabData ? (
           <>
             <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral Farmácia Colatto
+              Visão Geral {brand.name}
             </h1>
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
@@ -737,10 +834,10 @@ export function AdminApp() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
               <Card className="admin-panel rounded-none shadow-none">
                 <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  Unaí-MG vs. Brasil (Correios)
+                  {brandHelpers.cityUfDash} vs. Brasil (Correios)
                 </h2>
                 <p style={{ margin: '0.35rem 0' }}>
-                  <strong>Unaí-MG:</strong> {tabData.metrics.region_comparison.unai.count} pedidos aprovados (
+                  <strong>{brandHelpers.cityUfDash}:</strong> {tabData.metrics.region_comparison.unai.count} pedidos aprovados (
                   {formatBRL(tabData.metrics.region_comparison.unai.revenue_cents)})
                 </p>
                 <p style={{ margin: '0.35rem 0' }}>
@@ -874,7 +971,7 @@ export function AdminApp() {
               <Card className="admin-panel rounded-none shadow-none" style={{ borderLeft: '4px solid var(--color-success)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                   <h2 className="display-heading" style={{ fontSize: '1.35rem', margin: 0 }}>
-                    Romaneio Motoboy Unaí-MG ({tabData.motoboy_manifest.length})
+                    Romaneio Motoboy {brandHelpers.cityUfDash} ({tabData.motoboy_manifest.length})
                   </h2>
                   <Button
                     type="button"
@@ -935,7 +1032,7 @@ export function AdminApp() {
                           {o.order_number} • {o.customer_name}
                         </strong>
                         <Chip color={o.is_unai ? 'success' : 'default'} variant="soft" size="sm">
-                          {o.is_unai ? 'Unaí-MG' : 'Brasil'}
+                          {o.is_unai ? brandHelpers.cityUfDash : 'Brasil'}
                         </Chip>
                       </div>
                       <div className="tabular-nums">
@@ -1010,7 +1107,7 @@ export function AdminApp() {
                         marginTop: '0.75rem',
                       }}
                     >
-                      <select name="order_status" className="admin-select" defaultValue={o.order_status}>
+                      <select name="order_status" className="admin-select" aria-label="Status do pedido" defaultValue={o.order_status}>
                         {MAGISTRAL_ORDER_STATUSES.map((st) => (
                           <option key={st} value={st}>
                             {st}
@@ -1020,13 +1117,13 @@ export function AdminApp() {
                       <input
                         name="tracking_code"
                         className="admin-input"
-                        placeholder="Código Correios (ex.: AA123456789BR)"
+                        aria-label="Código de rastreio dos Correios" placeholder="Código Correios (ex.: AA123456789BR)"
                         defaultValue={o.tracking_code || ''}
                       />
                       <input
                         name="nfe_number"
                         className="admin-input"
-                        placeholder="Número NF-e"
+                        aria-label="Número da NF-e" placeholder="Número NF-e"
                         defaultValue={o.nfe_number || ''}
                       />
                       <Button type="submit" variant="secondary" className="btn-dark rounded-sm font-semibold">
@@ -1092,25 +1189,35 @@ export function AdminApp() {
                 onSubmit={handleCreateProduct}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0.65rem' }}
               >
-                <input name="name" required className="admin-input" placeholder="Nome do produto" />
-                <input name="sku" required className="admin-input" placeholder="SKU (ex.: CS-NOV-01-M)" />
-                <select name="category_id" className="admin-select">
+                <AdminTextField name="name" label="Nome do produto" required placeholder="Nome do produto" />
+                <AdminTextField name="sku" label="SKU" required placeholder="SKU (ex.: CS-NOV-01-M)" />
+                <AdminSelect
+                  name="category_id"
+                  label="Categoria"
+                  defaultSelectedKey={
+                    tabData.categories[0] ? String(tabData.categories[0].id) : undefined
+                  }
+                >
                   {tabData.categories.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <ListBox.Item key={c.id} id={String(c.id)} textValue={c.name}>
                       {c.name}
-                    </option>
+                    </ListBox.Item>
                   ))}
-                </select>
-                <select name="default_stock_mode" className="admin-select">
-                  <option value="pronta_entrega_unai">Pronta Entrega Unaí</option>
-                  <option value="dropshipping">Dropshipping Fornecedor</option>
-                </select>
-                <input name="color_name" required className="admin-input" placeholder="Embalagem (ex.: Frasco)" />
-                <input name="size" required className="admin-input" placeholder="Apresentação (ex.: 60 cápsulas)" />
-                <input name="stock_qty" type="number" required className="admin-input" placeholder="Estoque" defaultValue={5} />
-                <input name="cost_cents" type="number" required className="admin-input" placeholder="Custo em centavos" defaultValue={5000} />
-                <input name="price_cents" type="number" required className="admin-input" placeholder="Preço venda centavos" defaultValue={12990} />
-                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
+                </AdminSelect>
+                <AdminSelect name="default_stock_mode" label="Modalidade" defaultSelectedKey="pronta_entrega_unai">
+                  <ListBox.Item id="pronta_entrega_unai" textValue={`Pronta Entrega ${brand.address.city}`}>
+                    Pronta Entrega {brand.address.city}
+                  </ListBox.Item>
+                  <ListBox.Item id="dropshipping" textValue="Dropshipping Fornecedor">
+                    Dropshipping Fornecedor
+                  </ListBox.Item>
+                </AdminSelect>
+                <AdminTextField name="color_name" label="Embalagem" required placeholder="Embalagem (ex.: Frasco)" />
+                <AdminTextField name="size" label="Apresentação" required placeholder="Apresentação (ex.: 60 cápsulas)" />
+                <AdminTextField name="stock_qty" type="number" label="Estoque" required placeholder="Estoque" defaultValue={5} />
+                <AdminTextField name="cost_cents" type="number" label="Custo (centavos)" required placeholder="Custo em centavos" defaultValue={5000} />
+                <AdminTextField name="price_cents" type="number" label="Preço (centavos)" required placeholder="Preço venda centavos" defaultValue={12990} />
+                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
                   Cadastrar Produto
                 </Button>
               </form>
@@ -1127,7 +1234,8 @@ export function AdminApp() {
                   </tr>
                 </thead>
                 <tbody>
-                  {tabData.products.map((p) => (
+                  {tabData.products.length ? (
+                    tabData.products.map((p) => (
                     <tr key={p.id}>
                       <td>
                         <strong>{p.name}</strong>
@@ -1155,7 +1263,14 @@ export function AdminApp() {
                         </Button>
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={4} style={{ color: 'var(--text-secondary)' }}>
+                        Nenhum produto cadastrado.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </Card>
@@ -1168,27 +1283,27 @@ export function AdminApp() {
                 onSubmit={handleSaveRawMaterial}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
               >
-                <input name="code" required className="admin-input" placeholder="Código (ex.: MP-ZN-01)" />
-                <input name="name" required className="admin-input" placeholder="Nome do ativo / insumo" />
-                <select name="kind" className="admin-select" defaultValue="ativo">
-                  <option value="ativo">Ativo</option>
-                  <option value="excipiente">Excipiente</option>
-                  <option value="capsula">Cápsula</option>
-                  <option value="embalagem">Embalagem / Frasco</option>
-                </select>
-                <select name="unit" className="admin-select" defaultValue="g">
-                  <option value="g">g (gramas)</option>
-                  <option value="mg">mg</option>
-                  <option value="ml">ml</option>
-                  <option value="un">un (unidades)</option>
-                </select>
-                <input name="stock_qty" type="number" required className="admin-input" placeholder="Estoque atual" defaultValue={500} />
-                <input name="min_stock_qty" type="number" required className="admin-input" placeholder="Estoque mínimo" defaultValue={100} />
-                <input name="supplier_lot" className="admin-input" placeholder="Lote fornecedor" />
-                <input name="expires_at" type="date" className="admin-input" aria-label="Validade do lote" />
-                <input name="equivalence_factor" type="number" step="0.01" className="admin-input" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
-                <input name="cost_per_unit_cents" type="number" className="admin-input" placeholder="Custo/un (centavos)" defaultValue={15} />
-                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
+                <AdminTextField name="code" label="Código" required placeholder="Código (ex.: MP-ZN-01)" />
+                <AdminTextField name="name" label="Ativo / insumo" required placeholder="Nome do ativo / insumo" />
+                <AdminSelect name="kind" label="Tipo" defaultSelectedKey="ativo">
+                  <ListBox.Item id="ativo" textValue="Ativo">Ativo</ListBox.Item>
+                  <ListBox.Item id="excipiente" textValue="Excipiente">Excipiente</ListBox.Item>
+                  <ListBox.Item id="capsula" textValue="Cápsula">Cápsula</ListBox.Item>
+                  <ListBox.Item id="embalagem" textValue="Embalagem / Frasco">Embalagem / Frasco</ListBox.Item>
+                </AdminSelect>
+                <AdminSelect name="unit" label="Unidade" defaultSelectedKey="g">
+                  <ListBox.Item id="g" textValue="g (gramas)">g (gramas)</ListBox.Item>
+                  <ListBox.Item id="mg" textValue="mg">mg</ListBox.Item>
+                  <ListBox.Item id="ml" textValue="ml">ml</ListBox.Item>
+                  <ListBox.Item id="un" textValue="un (unidades)">un (unidades)</ListBox.Item>
+                </AdminSelect>
+                <AdminTextField name="stock_qty" type="number" label="Estoque atual" required placeholder="Estoque atual" defaultValue={500} />
+                <AdminTextField name="min_stock_qty" type="number" label="Estoque mínimo" required placeholder="Estoque mínimo" defaultValue={100} />
+                <AdminTextField name="supplier_lot" label="Lote do fornecedor" placeholder="Lote fornecedor" />
+                <AdminTextField name="expires_at" type="date" label="Validade do lote" />
+                <AdminTextField name="equivalence_factor" type="number" step="0.01" label="Fator de equivalência" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
+                <AdminTextField name="cost_per_unit_cents" type="number" label="Custo por unidade (centavos)" placeholder="Custo/un (centavos)" defaultValue={15} />
+                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
                   Salvar Insumo
                 </Button>
               </form>
@@ -1204,7 +1319,8 @@ export function AdminApp() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(tabData.raw_materials || []).map((rm) => (
+                  {(tabData.raw_materials || []).length ? (
+                    (tabData.raw_materials || []).map((rm) => (
                     <tr key={rm.code}>
                       <td><code>{rm.code}</code></td>
                       <td><strong>{rm.name}</strong></td>
@@ -1218,7 +1334,14 @@ export function AdminApp() {
                       <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
                       <td>{rm.equivalence_factor || 1}</td>
                     </tr>
-                  ))}
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                        Nenhum insumo cadastrado.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </Card>
@@ -1314,7 +1437,7 @@ export function AdminApp() {
         {currentTab === 'shipping' && tabData ? (
           <>
             <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Logística Unaí-MG &amp; Frete
+              Logística {brandHelpers.cityUfDash} &amp; Frete
             </h1>
             <Card className="admin-panel rounded-none shadow-none">
               <form id="adm-store-settings" onSubmit={handleSaveStoreSettings} style={{ display: 'grid', gap: '0.75rem' }}>
@@ -1326,7 +1449,7 @@ export function AdminApp() {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '0.75rem' }}>
                   <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Frete Grátis Unaí (centavos)</label>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Frete Grátis {brand.address.city} (centavos)</label>
                     <input
                       name="free_shipping_unai_cents"
                       type="number"
@@ -1359,7 +1482,7 @@ export function AdminApp() {
                     <input
                       name="pharmacist_name"
                       className="admin-input"
-                      defaultValue={tabData.settings.pharmacist_name || 'Farmacêutica Responsável'}
+                      defaultValue={tabData.settings.pharmacist_name || brand.pharmacist.name}
                     />
                   </div>
                   <div>
@@ -1367,7 +1490,7 @@ export function AdminApp() {
                     <input
                       name="pharmacist_crf"
                       className="admin-input"
-                      defaultValue={tabData.settings.pharmacist_crf || 'CRF-MG 00000'}
+                      defaultValue={tabData.settings.pharmacist_crf || brand.pharmacist.crf}
                     />
                   </div>
                   <div>
@@ -1375,7 +1498,7 @@ export function AdminApp() {
                     <input
                       name="phone_primary"
                       className="admin-input"
-                      defaultValue={tabData.settings.phone_primary || '(38) 3676-1498'}
+                      defaultValue={tabData.settings.phone_primary || brand.phones[0]}
                     />
                   </div>
                   <div>
@@ -1383,7 +1506,7 @@ export function AdminApp() {
                     <input
                       name="phone_secondary"
                       className="admin-input"
-                      defaultValue={tabData.settings.phone_secondary || '(38) 3676-7002'}
+                      defaultValue={tabData.settings.phone_secondary || brand.phones[1]}
                     />
                   </div>
                   <div>
@@ -1391,7 +1514,7 @@ export function AdminApp() {
                     <input
                       name="support_hours"
                       className="admin-input"
-                      defaultValue={tabData.settings.support_hours || 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h'}
+                      defaultValue={tabData.settings.support_hours || brand.hours.full}
                     />
                   </div>
                   <div>
@@ -1418,7 +1541,7 @@ export function AdminApp() {
                     name="local_pickup_enabled"
                     defaultChecked={Boolean(tabData.settings.local_pickup_enabled)}
                   />
-                  Retirada Local na Farmácia Colatto (Rua São José, 768 — Centro, Unaí-MG)
+                  Retirada Local na {brand.name} ({brand.address.street}, {brand.address.number} — {brand.address.district}, {brandHelpers.cityUfDash})
                 </label>
                 <Button type="submit" variant="primary" className="justify-self-start rounded-sm font-semibold">
                   Salvar Configurações
@@ -1428,7 +1551,7 @@ export function AdminApp() {
 
             <Card className="admin-panel rounded-none shadow-none">
               <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.75rem' }}>
-                Taxas por Bairro de Unaí-MG
+                Taxas por Bairro de {brandHelpers.cityUfDash}
               </h2>
               <table className="admin-table">
                 <thead>
@@ -1491,27 +1614,31 @@ export function AdminApp() {
                 onSubmit={handleCreateCoupon}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.6rem' }}
               >
-                <input name="code" required className="admin-input" placeholder="Código (ex.: UNAI15)" />
-                <select name="discount_type" className="admin-select">
-                  <option value="percent">Percentual (bps)</option>
-                  <option value="fixed">Valor fixo (centavos)</option>
-                </select>
-                <input name="discount_value" type="number" required className="admin-input" placeholder="1500 = 15% ou R$15" />
-                <input name="min_order_cents" type="number" className="admin-input" placeholder="Mínimo centavos" defaultValue={10000} />
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}>
-                  <input type="checkbox" name="unai_only" /> Só Unaí
+                <AdminTextField name="code" label="Código do cupom" required placeholder={`Código (ex.: ${brand.copy.localCoupon})`} />
+                <AdminSelect name="discount_type" label="Tipo de desconto" defaultSelectedKey="percent">
+                  <ListBox.Item id="percent" textValue="Percentual (bps)">Percentual (bps)</ListBox.Item>
+                  <ListBox.Item id="fixed" textValue="Valor fixo (centavos)">Valor fixo (centavos)</ListBox.Item>
+                </AdminSelect>
+                <AdminTextField name="discount_value" type="number" label="Valor do desconto" required placeholder="1500 = 15% ou R$15" />
+                <AdminTextField name="min_order_cents" type="number" label="Pedido mínimo (centavos)" placeholder="Mínimo centavos" defaultValue={10000} />
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', alignSelf: 'end', paddingBottom: '0.55rem' }}>
+                  <input type="checkbox" name="unai_only" /> Só {brand.address.city}
                 </label>
-                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
+                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
                   Criar Cupom
                 </Button>
               </form>
               <div style={{ marginTop: '0.85rem' }}>
-                {tabData.coupons.map((c) => (
-                  <div key={c.code}>
-                    <code>{c.code}</code> — {c.discount_type} ({c.discount_value}) • usos: {c.uses_count}
-                    {c.unai_only ? ' • Unaí-MG' : ''}
-                  </div>
-                ))}
+                {tabData.coupons.length ? (
+                  tabData.coupons.map((c) => (
+                    <div key={c.code}>
+                      <code>{c.code}</code> — {c.discount_type} ({c.discount_value}) • usos: {c.uses_count}
+                      {c.unai_only ? ` • ${brandHelpers.cityUfDash}` : ''}
+                    </div>
+                  ))
+                ) : (
+                  <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Nenhum cupom cadastrado.</p>
+                )}
               </div>
             </Card>
 
@@ -1519,29 +1646,35 @@ export function AdminApp() {
               <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.65rem' }}>
                 Perguntas Pendentes / Moderadas ({tabData.questions.length})
               </h2>
-              {tabData.questions.map((q) => (
-                <form
-                  key={q.id}
-                  className="adm-answer-q"
-                  onSubmit={(e) => handleAnswerQuestion(q.id, e)}
-                  style={{ borderBottom: '1px solid var(--border-subtle)', paddingBlock: '0.65rem', display: 'grid', gap: '0.4rem' }}
-                >
-                  <div>
-                    <strong>{q.customer_name}:</strong> {q.question}
-                  </div>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <input
-                      name="answer"
-                      className="admin-input"
-                      placeholder="Responder e publicar na loja..."
-                      defaultValue={q.answer || ''}
-                    />
-                    <Button type="submit" variant="secondary" className="btn-dark rounded-sm font-semibold">
-                      Publicar
-                    </Button>
-                  </div>
-                </form>
-              ))}
+              {tabData.questions.length ? (
+                tabData.questions.map((q) => (
+                  <form
+                    key={q.id}
+                    className="adm-answer-q"
+                    onSubmit={(e) => handleAnswerQuestion(q.id, e)}
+                    style={{ borderBottom: '1px solid var(--border-subtle)', paddingBlock: '0.65rem', display: 'grid', gap: '0.4rem' }}
+                  >
+                    <div>
+                      <strong>{q.customer_name}:</strong> {q.question}
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
+                      <div style={{ flex: 1 }}>
+                        <AdminTextField
+                          name="answer"
+                          label="Resposta à pergunta"
+                          placeholder="Responder e publicar na loja..."
+                          defaultValue={q.answer || ''}
+                        />
+                      </div>
+                      <Button type="submit" variant="secondary" className="btn-dark rounded-sm font-semibold">
+                        Publicar
+                      </Button>
+                    </div>
+                  </form>
+                ))
+              ) : (
+                <p style={{ color: 'var(--text-secondary)' }}>Nenhuma pergunta pendente.</p>
+              )}
             </Card>
 
             <Card className="admin-panel rounded-none shadow-none">
@@ -1557,6 +1690,109 @@ export function AdminApp() {
                 ))
               ) : (
                 <p style={{ color: 'var(--text-secondary)' }}>Nenhuma solicitação de troca aberta.</p>
+              )}
+            </Card>
+          </>
+        ) : null}
+
+        {/* PLANTÃO */}
+        {currentTab === 'duty' && tabData ? (
+          <>
+            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
+              Escala de plantão
+            </h1>
+            <Card className="admin-panel rounded-none shadow-none">
+              <p style={{ margin: '0 0 0.85rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                Cadastre os dias em que a farmácia está de plantão. O aviso aparece sozinho no site no dia do plantão e some no dia seguinte.
+              </p>
+              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.65rem' }}>
+                Novo plantão
+              </h2>
+              <form
+                id="adm-new-duty"
+                onSubmit={handleSaveDuty}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.6rem', alignItems: 'end' }}
+              >
+                <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem' }}>
+                  Data
+                  <input type="date" name="duty_date" required className="admin-input" />
+                </label>
+                <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem' }}>
+                  Início
+                  <input type="time" name="starts_at" required defaultValue="07:00" className="admin-input tabular-nums" />
+                </label>
+                <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem' }}>
+                  Término
+                  <input type="time" name="ends_at" required defaultValue="22:00" className="admin-input tabular-nums" />
+                </label>
+                <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem' }}>
+                  Observação
+                  <input
+                    type="text"
+                    name="note"
+                    maxLength={140}
+                    className="admin-input"
+                    placeholder="Ex.: plantão da escala municipal"
+                  />
+                </label>
+                <Button type="submit" variant="primary" className="rounded-sm font-semibold">
+                  Salvar plantão
+                </Button>
+              </form>
+            </Card>
+
+            <Card className="admin-panel rounded-none shadow-none">
+              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.5rem' }}>
+                Próximos plantões ({tabData.shifts?.length || 0})
+              </h2>
+              {tabData.shifts?.length ? (
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Horário</th>
+                        <th>Observação</th>
+                        <th>Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tabData.shifts.map((s) => {
+                        const isToday = s.duty_date === localIsoDate();
+                        const dateLabel = formatDutyDate(s.duty_date);
+                        return (
+                          <tr key={s.id} style={isToday ? { background: 'var(--bg-surface)', fontWeight: 600 } : undefined}>
+                            <td>
+                              {dateLabel}{' '}
+                              {isToday ? (
+                                <Chip color="success" variant="soft" size="sm">
+                                  Hoje
+                                </Chip>
+                              ) : null}
+                            </td>
+                            <td className="tabular-nums">
+                              {String(s.starts_at).slice(0, 5)}–{String(s.ends_at).slice(0, 5)}
+                            </td>
+                            <td>{s.note || '—'}</td>
+                            <td>
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                aria-label={`Remover plantão de ${dateLabel}`}
+                                onPress={() => handleDeleteDuty(s)}
+                              >
+                                Remover
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p style={{ color: 'var(--text-secondary)' }}>Nenhum plantão cadastrado. Adicione o primeiro acima.</p>
               )}
             </Card>
           </>

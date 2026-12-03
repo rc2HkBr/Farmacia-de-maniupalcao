@@ -5,6 +5,7 @@ import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
 import { formatBRL, showToast } from '../utils/format.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 let cachedBumps = null;
 
@@ -60,8 +61,8 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
 
   useEffect(() => {
     const refresh = () => setItems(cartStore.getItems());
-    window.addEventListener('colatto:cartchange', refresh);
-    return () => window.removeEventListener('colatto:cartchange', refresh);
+    window.addEventListener('store:cartchange', refresh);
+    return () => window.removeEventListener('store:cartchange', refresh);
   }, []);
 
   useEffect(() => {
@@ -89,12 +90,14 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
 
   const cepDigits = String(cartStore.getSavedCep() || '').replace(/\D+/g, '');
   const isUnai =
-    cepDigits.length === 8 && Number(cepDigits) >= 38610000 && Number(cepDigits) <= 38629999;
+    cepDigits.length === 8 &&
+    Number(cepDigits) >= Number(brand.localDelivery.cepStart) &&
+    Number(cepDigits) <= Number(brand.localDelivery.cepEnd);
 
   const freeThreshold = isUnai
     ? Number(settings.free_shipping_unai_cents || 19900)
     : Number(settings.free_shipping_national_cents || 39900);
-  const regionLabel = isUnai ? 'Unaí-MG' : 'todo o Brasil';
+  const regionLabel = isUnai ? brandHelpers.cityUfDash : 'todo o Brasil';
   const remaining = Math.max(0, freeThreshold - subtotalAfterKit);
   const pct = Math.min(100, Math.round((subtotalAfterKit / Math.max(1, freeThreshold)) * 100));
 
@@ -115,10 +118,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
     (v) => v.status === 'disponivel' && v.stock_qty > 0
   );
 
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
   const waText = encodeURIComponent(
     [
-      'Olá Farmácia Colatto! Gostaria de fechar este pedido pelo WhatsApp:',
+      `Olá ${brand.name}! Gostaria de fechar este pedido pelo WhatsApp:`,
       ...items.map(
         (i) =>
           `• ${i.quantity}x ${i.name} (${i.size}) — ${formatBRL(
@@ -191,11 +194,11 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         customer: {
           name: waName.trim(),
           cpf: '52998224725',
-          email: 'whatsapp@farmaciacolatto.com.br',
+          email: `whatsapp@${brand.domain}`,
           phone: phoneDigits,
         },
         shipping: {
-          cep: '38610-000',
+          cep: brand.address.cep,
           street: waDelivery === 'unai_retirada' ? 'Retirada na Loja' : waAddress.trim(),
           number: waDelivery === 'unai_retirada' ? 'S/N' : '1',
           neighborhood: waNeighborhood.trim() || 'Centro',
@@ -206,7 +209,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
 
       const order = res.order;
       const msg = [
-        `*Pedido ${order.order_number}* — Farmácia Colatto`,
+        `*Pedido ${order.order_number}* — ${brand.name}`,
         '',
         `*Cliente:* ${waName.trim()}`,
         `*WhatsApp:* ${waPhone.trim()}`,
@@ -220,7 +223,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         ),
         '',
         `*Total:* ${formatBRL(order.total_cents || subtotalAfterKit)}`,
-        `*Entrega:* ${waDelivery === 'unai_retirada' ? 'Retirada na Loja (Unaí-MG)' : `Motoboy Unaí — ${waAddress.trim()}, ${waNeighborhood}`}`,
+        `*Entrega:* ${waDelivery === 'unai_retirada' ? `Retirada na Loja (${brandHelpers.cityUfDash})` : `Motoboy ${brand.address.city} — ${waAddress.trim()}, ${waNeighborhood}`}`,
         `*Pagamento:* Combinar com a loja (WhatsApp)`,
       ].join('\n');
 
@@ -269,13 +272,13 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
               <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>
                 <strong>Prazo de manipulação:</strong> fórmulas manipuladas ficam prontas em até{' '}
                 <strong>{maxManipulationDays} dia(s) útil(eis)</strong> após a confirmação do pedido,
-                antes do envio ou retirada na Rua São José, 768.
+                antes do envio ou retirada na {brandHelpers.streetLine}.
               </div>
             ) : null}
 
             {hasUnai && hasDropshipping ? (
               <div className="lead-time-box is-drop" style={{ fontSize: '0.8rem' }}>
-                <strong>Prazos transparentes:</strong> sua sacola combina itens manipulados em Unaí
+                <strong>Prazos transparentes:</strong> sua sacola combina itens manipulados em {brand.address.city}
                 e itens sob encomenda. No checkout você escolhe envio único ou entregas separadas.
               </div>
             ) : null}
@@ -303,13 +306,13 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                     navigate('/catalogo?modalidade=pronta_entrega_unai');
                   }}
                 >
-                  Ver Pronta Entrega Unaí
+                  Ver Pronta Entrega {brand.address.city}
                 </Button>
               </div>
             ) : (
               items.map((item) => (
                 <div key={item.variant_id} className="cart-item-row">
-                  <img src={item.thumb_url} alt={item.name} width="72" height="96" />
+                  <img src={item.thumb_url} alt={item.name} width="72" height="96" loading="lazy" decoding="async" />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                     <a
                       href={`/produto/${encodeURIComponent(item.slug)}`}
@@ -331,9 +334,9 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                       }}
                     >
                       {Number(item.manipulation_days || 0) > 0
-                        ? `Manipulado em Unaí (${item.manipulation_days} dia(s) útil(eis))`
+                        ? `Manipulado em ${brand.address.city} (${item.manipulation_days} dia(s) útil(eis))`
                         : item.stock_mode === 'pronta_entrega_unai'
-                        ? 'Disponível em Unaí (0–1 dia útil)'
+                        ? `Disponível em ${brand.address.city} (0–1 dia útil)`
                         : `Envio em ${item.lead_time_min_days}–${item.lead_time_max_days} dias úteis`}
                     </div>
                     <div
@@ -423,9 +426,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                 >
                   <img
                     src={bumpProduct.images?.[0]?.url_thumb || ''}
-                    alt={bumpProduct.name}
+                    alt={`Imagem de ${bumpProduct.name}`}
                     width="48"
                     height="64"
+                    loading="lazy"
                     style={{ objectFit: 'cover' }}
                   />
                   <div>
@@ -552,8 +556,8 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                     value={waDelivery}
                     onChange={(e) => setWaDelivery(e.target.value)}
                   >
-                    <option value="unai_retirada">Retirada na loja (Unaí-MG) — Grátis</option>
-                    <option value="unai_motoboy">Entrega Motoboy (Unaí-MG)</option>
+                    <option value="unai_retirada">Retirada na loja ({brandHelpers.cityUfDash}) — Grátis</option>
+                    <option value="unai_motoboy">Entrega Motoboy ({brandHelpers.cityUfDash})</option>
                   </select>
                   {waDelivery === 'unai_motoboy' ? (
                     <>

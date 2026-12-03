@@ -1,5 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Button, Card, Chip, Tabs } from '@heroui/react';
+import { Alert, Button, Card, Chip, Input, Label, Tabs, TextField } from '@heroui/react';
+import { brandHelpers } from '../config/brand.js';
+
+// Campo de texto do perfil em HeroUI v3 (TextField + Label + Input).
+// Sem `value` quando não controlado: o formulário de autenticação lê os valores via FormData.
+function ProfileTextField({ name, type, label, value, onChange, required, className = 'w-full', inputClassName = 'field-control', ...inputProps }) {
+  return (
+    <TextField
+      name={name}
+      type={type}
+      isRequired={required}
+      validationBehavior="native"
+      value={value}
+      onChange={onChange}
+      className={className}
+    >
+      <Label className="field-label">{required && typeof label === 'string' ? label.replace(/\s*\*\s*$/, '') : label}</Label>
+      <Input className={inputClassName} {...inputProps} />
+    </TextField>
+  );
+}
 import { apiClient } from '../api/client.js';
 import {
   THEME_PALETTES,
@@ -265,30 +285,21 @@ export function ProfilePage() {
               </h2>
               <form onSubmit={handleSavePreferences} style={{ display: 'grid', gap: '0.85rem' }}>
                 <div className="field-grid cols-2">
-                  <div>
-                    <label className="field-label" htmlFor="prof-name">
-                      Nome completo
-                    </label>
-                    <input
-                      id="prof-name"
-                      className="field-control"
-                      required
-                      value={nameInput}
-                      onChange={(e) => setNameInput(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label className="field-label" htmlFor="prof-phone">
-                      WhatsApp
-                    </label>
-                    <input
-                      id="prof-phone"
-                      className="field-control tabular-nums"
-                      placeholder="(38) 99999-0000"
-                      value={phoneInput}
-                      onChange={(e) => setPhoneInput(e.target.value)}
-                    />
-                  </div>
+                  <ProfileTextField
+                    id="prof-name"
+                    label="Nome completo"
+                    required
+                    value={nameInput}
+                    onChange={setNameInput}
+                  />
+                  <ProfileTextField
+                    id="prof-phone"
+                    label="WhatsApp"
+                    inputClassName="field-control tabular-nums"
+                    placeholder={brandHelpers.phonePlaceholder}
+                    value={phoneInput}
+                    onChange={setPhoneInput}
+                  />
                 </div>
                 <Button type="submit" variant="primary" isDisabled={saving} className="justify-self-start rounded-sm font-semibold">
                   {saving ? 'Salvando…' : 'Salvar perfil e tema no servidor'}
@@ -314,34 +325,41 @@ export function ProfilePage() {
                 <form onSubmit={handleAuthSubmit} style={{ display: 'grid', gap: '0.85rem' }}>
                   {authTab === 'register' ? (
                     <div className="field-grid cols-2">
-                      <div>
-                        <label className="field-label" htmlFor="auth-name">
-                          Nome completo *
-                        </label>
-                        <input id="auth-name" name="name" required className="field-control" placeholder="Seu nome" />
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="auth-phone">
-                          WhatsApp (opcional)
-                        </label>
-                        <input id="auth-phone" name="phone" className="field-control tabular-nums" placeholder="(38) 99999-0000" />
-                      </div>
+                      <ProfileTextField
+                        id="auth-name"
+                        name="name"
+                        label="Nome completo *"
+                        required
+                        placeholder="Seu nome"
+                      />
+                      <ProfileTextField
+                        id="auth-phone"
+                        name="phone"
+                        label="WhatsApp (opcional)"
+                        inputClassName="field-control tabular-nums"
+                        placeholder={brandHelpers.phonePlaceholder}
+                      />
                     </div>
                   ) : null}
 
                   <div className="field-grid cols-2">
-                    <div>
-                      <label className="field-label" htmlFor="auth-email">
-                        E-mail *
-                      </label>
-                      <input id="auth-email" name="email" type="email" required className="field-control" placeholder="voce@email.com" />
-                    </div>
-                    <div>
-                      <label className="field-label" htmlFor="auth-pass">
-                        Senha *
-                      </label>
-                      <input id="auth-pass" name="password" type="password" required minLength={6} className="field-control" placeholder="Mínimo 6 caracteres" />
-                    </div>
+                    <ProfileTextField
+                      id="auth-email"
+                      name="email"
+                      type="email"
+                      label="E-mail *"
+                      required
+                      placeholder="voce@email.com"
+                    />
+                    <ProfileTextField
+                      id="auth-pass"
+                      name="password"
+                      type="password"
+                      label="Senha *"
+                      required
+                      minLength={6}
+                      placeholder="Mínimo 6 caracteres"
+                    />
                   </div>
 
                   <Button type="submit" variant="primary" isDisabled={saving} className="justify-self-start rounded-sm font-semibold">

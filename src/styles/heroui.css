@@ -2,13 +2,13 @@
 @import "@heroui/styles";
 @source "../";
 
-/* Tokens do HeroUI v3 alinhados à direção tech minimal da Farmácia Colatto:
-   papel branco, tinta preta, hairlines neutras e acento menta elétrica. */
+/* Tokens do HeroUI v3 (fonte única de cor). As cores da marca chegam como
+   --brand-* pelo plugin white-label (clients/<slug>/brand.js). */
 :root,
 .light,
 [data-theme="light"] {
-  --accent: #0A0B0C;
-  --accent-hover: #26292C;
+  --accent: var(--brand-ink, #0A0B0C);
+  --accent-hover: var(--brand-ink-hover, #26292C);
   --accent-foreground: #FFFFFF;
   --background: #FFFFFF;
   --foreground: #0A0B0C;
@@ -55,12 +55,13 @@
 
 /* Paletas do perfil: mudam apenas o acento elétrico decorativo.
    Ações primárias permanecem em tinta preta para manter a coerência. */
+/* "botanico" = paleta padrão = cores da marca do cliente */
 html[data-palette="botanico"] {
-  --accent-electric: #00E07A;
-  --accent-electric-ink: #042616;
+  --accent-electric: var(--brand-electric, #00E07A);
+  --accent-electric-ink: var(--brand-electric-ink, #042616);
 }
 html[data-theme="dark"][data-palette="botanico"] {
-  --accent-electric: #2BFF9B;
+  --accent-electric: var(--brand-electric-dark, #2BFF9B);
 }
 
 html[data-palette="terracota"] {

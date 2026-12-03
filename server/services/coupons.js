@@ -1,6 +1,7 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { hashSensitive } from '../utils/crypto.js';
 import { onlyDigits, formatCentsToBRL } from '../utils/formatters.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 export async function validateAndApplyCoupon({
   code,
@@ -48,7 +49,7 @@ export async function validateAndApplyCoupon({
       valid: false,
       discountCents: 0,
       coupon: null,
-      error: `O cupom ${coupon.code} é exclusivo para entregas em Unaí-MG.`,
+      error: `O cupom ${coupon.code} é exclusivo para entregas em ${brandHelpers.cityUfDash}.`,
     };
   }
 

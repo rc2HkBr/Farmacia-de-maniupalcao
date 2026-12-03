@@ -5,18 +5,21 @@
   --bg-elevated: #FFFFFF;
   --text-primary: #0A0B0C;
   --text-secondary: #52575E;
-  --text-muted: #878D94;
+  --text-muted: #6B7178; /* 4.8:1 sobre branco (WCAG AA) */
   --text-inverse: #FFFFFF;
   --border-subtle: #E3E5E7;
   --border-strong: #0A0B0C;
 
   --ink-950: #0A0B0C;
   --paper: #FFFFFF;
-  --accent-primary: #0A0B0C;
-  --accent-primary-hover: #26292C;
+  /* --brand-* vêm do plugin white-label (clients/<slug>/brand.js) */
+  --accent-primary: var(--brand-ink, #0A0B0C);
+  --accent-primary-hover: var(--brand-ink-hover, #26292C);
   --accent-soft: #E6FFF2;
-  --accent-electric: #00E07A;
-  --accent-electric-ink: #042616;
+  --accent-electric: var(--brand-electric, #00E07A);
+  --accent-electric-ink: var(--brand-electric-ink, #042616);
+  /* Acento usado como TEXTO: versão escurecida com contraste AA sobre fundo claro */
+  --accent-electric-text: color-mix(in srgb, var(--accent-electric) 52%, #000);
   --accent-terracotta: #FF5A36;
   --accent-amber: #FFB000;
   --color-success: #067A46;
@@ -226,8 +229,9 @@ html[data-theme="dark"] {
   --accent-primary: #F4F5F6;
   --accent-primary-hover: #FFFFFF;
   --accent-soft: rgba(0, 224, 122, 0.14);
-  --accent-electric: #2BFF9B;
-  --accent-electric-ink: #042616;
+  --accent-electric: var(--brand-electric-dark, #2BFF9B);
+  --accent-electric-ink: var(--brand-electric-ink, #042616);
+  --accent-electric-text: var(--accent-electric);
   --accent-terracotta: #FF7A5C;
   --accent-amber: #FFC24D;
   --color-success: #3DDC97;

@@ -11,6 +11,7 @@ import { PageTransition } from './components/PageTransition.jsx';
 import { WhatsAppSupportWidget } from './components/WhatsAppSupportWidget.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { MatrixLoader } from './components/PageLoaders.jsx';
+import { brand } from './config/brand.js';
 
 // A home vem no pacote inicial; as outras páginas só carregam quando o cliente abre.
 // Assim o visualizador 3D (Three.js) e o checkout não pesam no primeiro acesso.
@@ -69,11 +70,11 @@ export function App() {
     const onCart = () => setCartCount(cartStore.getTotalQuantity());
 
     window.addEventListener('popstate', onPopState);
-    window.addEventListener('colatto:routechange', onRoute);
-    window.addEventListener('colatto:cartchange', onCart);
+    window.addEventListener('store:routechange', onRoute);
+    window.addEventListener('store:cartchange', onCart);
 
     apiClient
-      .getHome()
+      .getHome((fresh) => setSettings(fresh.settings || {}))
       .then((res) => setSettings(res.settings || {}))
       .catch(() => {});
 
@@ -94,8 +95,8 @@ export function App() {
 
     return () => {
       window.removeEventListener('popstate', onPopState);
-      window.removeEventListener('colatto:routechange', onRoute);
-      window.removeEventListener('colatto:cartchange', onCart);
+      window.removeEventListener('store:routechange', onRoute);
+      window.removeEventListener('store:cartchange', onCart);
     };
   }, []);
 
@@ -105,34 +106,36 @@ export function App() {
     if (pathname === '/' || pathname === '') {
       applySeo({ settings });
     } else if (pathname === '/catalogo') {
-      applySeo({ title: 'Catálogo de Fórmulas — Farmácia Colatto', settings });
+      applySeo({ title: `Catálogo de Fórmulas — ${brand.name}`, settings });
     } else if (pathname === '/enviar-receita') {
-      applySeo({ title: 'Enviar Receita para Orçamento — Farmácia Colatto', settings });
+      applySeo({ title: `Enviar Receita para Orçamento — ${brand.name}`, settings });
     } else if (pathname === '/receita') {
-      applySeo({ title: 'Acompanhar Receita — Farmácia Colatto', settings });
+      applySeo({ title: `Acompanhar Receita — ${brand.name}`, settings });
     } else if (pathname === '/perfil') {
-      applySeo({ title: 'Perfil & Tema do Site — Farmácia Colatto', settings });
+      applySeo({ title: `Perfil & Tema do Site — ${brand.name}`, settings });
     } else if (pathname.startsWith('/categoria/')) {
       const slug = decodeURIComponent(pathname.replace('/categoria/', '').split('/')[0]);
-      applySeo({ title: `Categoria ${slug} — Farmácia Colatto`, settings });
+      const slugLabel = slug.replace(/-/g, ' ');
+      const prettySlug = slugLabel.charAt(0).toUpperCase() + slugLabel.slice(1);
+      applySeo({ title: `${prettySlug} — ${brand.name}`, settings });
     } else if (pathname === '/checkout') {
-      applySeo({ title: 'Finalizar Compra — Farmácia Colatto', settings });
+      applySeo({ title: `Finalizar Compra — ${brand.name}`, settings });
     } else if (pathname === '/rastrear') {
-      applySeo({ title: 'Rastrear Pedido — Farmácia Colatto', settings });
+      applySeo({ title: `Rastrear Pedido — ${brand.name}`, settings });
     } else if (pathname === '/trocas') {
-      applySeo({ title: 'Solicitar Troca ou Devolução — Farmácia Colatto', settings });
+      applySeo({ title: `Solicitar Troca ou Devolução — ${brand.name}`, settings });
     } else if (
       pathname === '/privacidade' ||
       pathname === '/termos' ||
       pathname === '/politica-de-trocas'
     ) {
-      applySeo({ title: 'Informações Legais — Farmácia Colatto', settings });
+      applySeo({ title: `Informações Legais — ${brand.name}`, settings });
     }
   }, [pathname, settings]);
 
   const handleProductLoaded = (p) => {
     applySeo({
-      title: `${p.name} — Farmácia Colatto`,
+      title: `${p.name} — ${brand.name}`,
       description: p.description,
       image: p.images?.[0]?.url_card,
       product: p,

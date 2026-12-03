@@ -1,3 +1,5 @@
+import { brand } from '../config/brand.js';
+
 const brl = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -584,7 +586,7 @@ export function buildWhatsAppTriageMessage({
   pagePath = '/',
 }) {
   const lines = [
-    'Olá *Farmácia Colatto*! Vim pelo site e gostaria de atendimento:',
+    `Olá *${brand.name}*! Vim pelo site e gostaria de atendimento:`,
     '',
     `*Assunto:* ${topicLabel}`,
     ...(customerName.trim() ? [`*Nome:* ${customerName.trim()}`] : []),

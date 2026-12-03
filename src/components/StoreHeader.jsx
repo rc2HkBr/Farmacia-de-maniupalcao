@@ -4,6 +4,8 @@ import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { closeDropdownMenu, formatBRL, openDropdownMenu } from '../utils/format.js';
 import { ThemeToggleButton } from './ThemeToggleButton.jsx';
+import { brand, brandHelpers } from '../config/brand.js';
+import { getDutyMessage } from '../utils/duty.js';
 
 const NAV_LINKS = [
   { href: '/catalogo?lancamento=true', label: 'Novidades' },
@@ -61,9 +63,12 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
   const suggestionsRef = useRef(null);
   const searchInputRef = useRef(null);
 
+  const dutyMessage = getDutyMessage(settings?.duty);
+  const dutyBarActive = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
+
   const announcementText =
     settings?.announcement_text ||
-    'Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em Unaí • Rua São José, 768';
+    `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em ${brand.address.city} • ${brandHelpers.streetLine}`;
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -118,7 +123,9 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
 
   return (
     <>
-      <div className="announcement-bar">{announcementText}</div>
+      <div className={dutyBarActive ? 'announcement-bar announcement-bar--duty' : 'announcement-bar'}>
+        {dutyBarActive ? dutyMessage.text : announcementText}
+      </div>
 
       <header id="header-slot">
         <div className="site-header">
@@ -147,8 +154,9 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                   )}
                 </svg>
               </Button>
-              <a href="/" className="brand-wordmark" aria-label="Farmácia Colatto — página inicial">
-                Farmácia <span>Colatto</span>
+              <a href="/" className="brand-wordmark" aria-label={`${brand.name} — página inicial`}>
+                <span className="brand-wordmark-prefix">{brand.name.replace(brand.shortName, '').trim()}</span>{' '}
+                <span className="brand-wordmark-name">{brand.shortName}</span>
               </a>
             </div>
 
@@ -324,7 +332,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                         <div style={{ fontWeight: 500, fontSize: '0.86rem' }}>{item.name}</div>
                         <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                           {item.category_name}
-                          {item.has_unai_ready ? ' · Manipulado em Unaí' : ''}
+                          {item.has_unai_ready ? ` · Manipulado em ${brand.address.city}` : ''}
                         </div>
                       </div>
                       <strong className="tabular-nums" style={{ fontSize: '0.84rem' }}>

@@ -10,6 +10,8 @@ import { HomePageSkeleton } from '../components/PageLoaders.jsx';
 import { Link } from '../components/Link.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
+import { brand, brandHelpers } from '../config/brand.js';
+import { getDutyMessage } from '../utils/duty.js';
 
 const IconLeaf = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -65,24 +67,17 @@ const SERVICE_NOTES = [
     text: 'Envie a receita pelo site, receba o valor pelo WhatsApp e aprove quando quiser.',
   },
   {
-    title: 'Retirada ou entrega em Unaí',
-    text: 'Retire na Rua São José, 768, ou receba em casa após a manipulação.',
+    title: `Retirada ou entrega em ${brand.address.city}`,
+    text: `Retire na ${brandHelpers.streetLine}, ou receba em casa após a manipulação.`,
   },
 ];
 
-const REVIEWS = [
-  {
-    text: 'Enviei a receita pelo site e recebi o orçamento no mesmo dia. A fórmula veio com rótulo completo, lote e validade. Atendimento farmacêutico impecável.',
-    author: 'Marina A. — Unaí/MG',
-  },
-  {
-    text: 'Minha pele é sensível e o sérum de vitamina C não irritou. Chegou bem embalado e o prazo de manipulação foi exatamente o informado.',
-    author: 'Camila R. — Paracatu/MG',
-  },
-  {
-    text: 'A dosagem baixa de melatonina fez diferença no meu sono. A farmacêutica tirou todas as dúvidas antes da compra.',
-    author: 'Paulo H. — Brasília/DF',
-  },
+const TESTIMONIAL_AVATAR_COLORS = [
+  'var(--accent-primary)',
+  'var(--accent-terracotta)',
+  'var(--accent-amber)',
+  'var(--text-secondary)',
+  'var(--accent-electric-ink)',
 ];
 
 const FAQ_ITEMS = [
@@ -94,9 +89,9 @@ const FAQ_ITEMS = [
   },
   {
     id: 'faq-manipulado',
-    title: 'As fórmulas são manipuladas em Unaí?',
+    title: `As fórmulas são manipuladas em ${brand.address.city}?`,
     content:
-      'Sim. A manipulação é feita na Farmácia Colatto, na Rua São José, 768, Centro, com controle de qualidade e registro de lote. Fórmulas prontas do catálogo também podem ser retiradas ou entregues em Unaí.',
+      `Sim. A manipulação é feita na ${brand.name}, na ${brandHelpers.streetLine}, ${brand.address.district}, com controle de qualidade e registro de lote. Fórmulas prontas do catálogo também podem ser retiradas ou entregues em ${brand.address.city}.`,
   },
   {
     id: 'faq-pagamento',
@@ -106,9 +101,9 @@ const FAQ_ITEMS = [
   },
   {
     id: 'faq-entrega',
-    title: 'Vocês entregam fora de Unaí?',
+    title: `Vocês entregam fora de ${brand.address.city}?`,
     content:
-      'Enviíamos para todo o Brasil pelos Correios com rastreamento. O prazo de manipulação é somado ao prazo de transporte. Para Unaí, a entrega é feita por motoboy após a fórmula ficar pronta.',
+      `Enviíamos para todo o Brasil pelos Correios com rastreamento. O prazo de manipulação é somado ao prazo de transporte. Para ${brand.address.city}, a entrega é feita por motoboy após a fórmula ficar pronta.`,
   },
 ];
 
@@ -129,7 +124,9 @@ export function HomePage({ onOpenCart }) {
   useEffect(() => {
     let active = true;
     apiClient
-      .getHome()
+      .getHome((fresh) => {
+        if (active) setData(fresh);
+      })
       .then((res) => {
         if (!active) return;
         setData(res);
@@ -154,6 +151,7 @@ export function HomePage({ onOpenCart }) {
 
   const protocolFormulas = data?.sections?.protocolFormulas || [];
   const careTrio = data?.sections?.careTrio || [];
+  const testimonials = brand.copy.testimonials || [];
 
   const protocolSelection = useMemo(() => {
     return protocolSlots.map((id) => protocolFormulas.find((p) => Number(p.id) === Number(id)) || null);
@@ -260,7 +258,7 @@ export function HomePage({ onOpenCart }) {
       <HomePageSkeleton
         statusNode={
           <ShimmeringText
-            text="Preparando a Farmácia Colatto…"
+            text={`Preparando ${brand.name}…`}
             duration={1.1}
             wave
             color="rgba(255, 255, 255, 0.72)"
@@ -272,12 +270,15 @@ export function HomePage({ onOpenCart }) {
   }
 
   const banner = data.banners?.[0] || {
-    title: 'Fórmulas feitas para o seu corpo.',
+    title: brand.copy.tagline,
     subtitle: '',
     cta_href: '/enviar-receita',
     image_desktop_url: '/assets/banners/hero-desktop.webp',
     image_mobile_url: '/assets/banners/hero-mobile.webp',
   };
+
+  const dutyMessage = getDutyMessage(data.settings?.duty);
+  const dutyPillVisible = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
 
   const pixBps = Number(data.settings?.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(data.settings?.max_installments ?? 3));
@@ -293,19 +294,29 @@ export function HomePage({ onOpenCart }) {
   return (
     <div className="page-reveal">
       {/* Hero editorial */}
-      <section className="colatto-hero" aria-label="Farmácia Colatto — manipulação em Unaí">
+      <section className="colatto-hero" aria-label={`${brand.name} — manipulação em ${brand.address.city}`}>
         <div className="container colatto-hero-inner">
           <div>
-            <p className="colatto-kicker">Farmácia de manipulação · Unaí-MG</p>
+            {dutyPillVisible && (
+              <p className="duty-pill" role="status">
+                <span className="duty-pill__dot" aria-hidden="true" />
+                {dutyMessage.text}
+              </p>
+            )}
+            <p className="colatto-kicker">{brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}</p>
             <h1 className="colatto-title">
-              Fórmulas feitas <em>para o seu corpo.</em>
+              {brand.copy.heroTitle.lead} <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
             <p className="colatto-sub">
-              Envie sua receita, receba o orçamento pelo WhatsApp e retire na Rua São José, 768.
-              Manipulação sob medida, controle de qualidade e acompanhamento farmacêutico em cada etapa.
+              {brand.copy.heroIntro || (
+                <>
+                  Envie sua receita, receba o orçamento pelo WhatsApp e retire na {brandHelpers.streetLine}.
+                  Manipulação sob medida, controle de qualidade e acompanhamento farmacêutico em cada etapa.
+                </>
+              )}
             </p>
             <div className="colatto-actions">
-              <Shine asChild loop loopDelay={1800} color="#FFFDF8" opacity={0.16}>
+              <Shine asChild loop loopDelay={1800} color="var(--text-on-accent)" opacity={0.16}>
                 <Button
                   type="button"
                   variant="primary"
@@ -332,13 +343,13 @@ export function HomePage({ onOpenCart }) {
             </div>
             <ul className="colatto-proof" aria-label="Compromissos da farmácia">
               <li>
-                <IconCheck /> Farmacêutica responsável
+                <IconCheck /> Responsável técnico(a) farmacêutico(a)
               </li>
               <li>
                 <IconCheck /> Orçamento sem compromisso
               </li>
               <li>
-                <IconCheck /> Retirada ou entrega em Unaí
+                <IconCheck /> Retirada ou entrega em {brand.address.city}
               </li>
             </ul>
           </div>
@@ -346,14 +357,14 @@ export function HomePage({ onOpenCart }) {
           <div className="colatto-hero-media">
             <img
               src={banner.image_desktop_url}
-              alt="Frascos e potes de fórmulas manipuladas da Farmácia Colatto"
+              alt={`Frascos e potes de fórmulas manipuladas da ${brand.name}`}
               width="960"
               height="1200"
               fetchPriority="high"
             />
             <div className="colatto-floating-card colatto-floating-card--top">
               <IconFlask />
-              <strong>Manipulado em Unaí</strong>
+              <strong>Manipulado em {brand.address.city}</strong>
               <span>Controle de qualidade por lote</span>
             </div>
             <div className="colatto-floating-card colatto-floating-card--bottom">
@@ -365,7 +376,7 @@ export function HomePage({ onOpenCart }) {
         </div>
 
         <div className="container">
-          <dl className="colatto-hero-stats" aria-label="Números da Farmácia Colatto">
+          <dl className="colatto-hero-stats" aria-label={`Números da ${brand.name}`}>
             <div>
               <dt>Fórmulas no catálogo</dt>
               <dd>{data.totalProducts || protocolFormulas.length || 14}</dd>
@@ -380,14 +391,14 @@ export function HomePage({ onOpenCart }) {
             </div>
             <div>
               <dt>Retirada e entrega</dt>
-              <dd>Unaí</dd>
+              <dd>{brand.address.city}</dd>
             </div>
           </dl>
         </div>
       </section>
 
       {/* Faixa de confiança */}
-      <section className="colatto-trust" aria-label="Benefícios da Farmácia Colatto">
+      <section className="colatto-trust" aria-label={`Benefícios da ${brand.name}`}>
         <div className="container colatto-trust-grid">
           <div className="colatto-trust-item">
             <IconFlask />
@@ -406,8 +417,8 @@ export function HomePage({ onOpenCart }) {
           <div className="colatto-trust-item">
             <IconTruck />
             <div>
-              <strong>Entrega em Unaí</strong>
-              <span>Motoboy após a manipulação ou retirada no Centro.</span>
+              <strong>Entrega em {brand.address.city}</strong>
+              <span>Motoboy após a manipulação ou retirada no {brand.address.district}.</span>
             </div>
           </div>
           <div className="colatto-trust-item">
@@ -472,7 +483,7 @@ export function HomePage({ onOpenCart }) {
               </Button>
               <a
                 className="btn btn-outline"
-                href={`https://wa.me/${String(data.settings?.whatsapp || '5538998269950').replace(/\D+/g, '')}`}
+                href={`https://wa.me/${String(data.settings?.whatsapp || brand.whatsapp).replace(/\D+/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -515,7 +526,7 @@ export function HomePage({ onOpenCart }) {
               <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
                 Mais vendidos
               </h2>
-              <p>Fórmulas prontas que mais saem em Unaí, com retirada ou entrega após a manipulação.</p>
+              <p>Fórmulas prontas que mais saem em {brand.address.city}, com retirada ou entrega após a manipulação.</p>
             </div>
             <a href="/catalogo?ordenar=mais_vendidos" className="section-link">
               Ver ranking
@@ -598,10 +609,10 @@ export function HomePage({ onOpenCart }) {
 
       {/* Rotina de cuidado */}
       {careTrio.length > 0 ? (
-        <section className="section-block container" aria-label="Rotina de cuidado Colatto">
+        <section className="section-block container" aria-label={`Rotina de cuidado ${brand.shortName}`}>
           <div className="section-head">
             <div>
-              <span className="eyebrow">Curadoria Colatto</span>
+              <span className="eyebrow">Curadoria {brand.shortName}</span>
               <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
                 Uma rotina de cuidado simples
               </h2>
@@ -615,7 +626,7 @@ export function HomePage({ onOpenCart }) {
             <div className="colatto-editorial-media">
               <img
                 src="/assets/banners/hero-mobile.webp"
-                alt="Produtos de skincare e fórmulas da Farmácia Colatto"
+                alt={`Produtos de skincare e fórmulas da ${brand.name}`}
                 width="720"
                 height="900"
                 loading="lazy"
@@ -690,54 +701,92 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {/* Prova social */}
-      <section className="section-block container" aria-label="Avaliações de clientes">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">Prova social</span>
-            <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
-              Quem confia na Colatto
-            </h2>
-            <p>Avaliações de quem já enviou receita ou comprou fórmulas prontas.</p>
-            <div className="community-avatar-row" ref={avatarGroupRef}>
-              <div
-                className="community-avatar-stack t-avatar-group"
-                aria-label="Clientes verificados Farmácia Colatto"
-              >
-                <span className="community-avatar t-avatar" style={{ background: '#2F5D46' }} title="Marina A. — Unaí/MG">
-                  MA
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#B56243' }} title="Camila R. — Paracatu/MG">
-                  CR
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#C58B4A' }} title="Paulo H. — Brasília/DF">
-                  PH
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#5C6B61' }} title="Ana P. — Unaí/MG">
-                  AP
-                </span>
-                <span className="community-avatar t-avatar" style={{ background: '#78906E' }} title="Ricardo S. — Unaí/MG">
-                  RS
-                </span>
-              </div>
-              <span className="avatar-group-caption">4,9 / 5 · atendimento humanizado</span>
+      {/* Sobre a farmácia (texto institucional do cliente, opcional em brand.copy.about) */}
+      {brand.copy.about ? (
+        <section className="section-block container about-block" aria-labelledby="about-title">
+          <div className="about-grid">
+            <div>
+              <span className="eyebrow">{brand.copy.about.eyebrow || 'Sobre nós'}</span>
+              <h2 id="about-title" className="section-title" style={{ marginTop: '0.6rem' }}>
+                {brand.copy.about.title || `Conheça a ${brand.name}`}
+              </h2>
+            </div>
+            <div className="about-body">
+              {(brand.copy.about.paragraphs || []).map((paragraph) => (
+                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+              ))}
+              {brand.copy.about.highlights?.length ? (
+                <ul className="about-highlights" aria-label="Diferenciais">
+                  {brand.copy.about.highlights.map((item) => (
+                    <li key={item}>
+                      <Chip size="sm" variant="soft">{item}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </div>
-          <span className="section-link" style={{ pointerEvents: 'none' }}>
-            {data.settings?.instagram || '@farmaciacolatto'}
-          </span>
-        </div>
+        </section>
+      ) : null}
 
-        <div className="review-cards-grid">
-          {REVIEWS.map((review) => (
-            <Card key={review.author} className="review-card">
-              <div className="review-stars">★★★★★ · Compra verificada</div>
-              <p>&quot;{review.text}&quot;</p>
-              <strong>{review.author}</strong>
-            </Card>
-          ))}
-        </div>
-      </section>
+      {/* Prova social */}
+      {testimonials.length ? (
+        <section className="section-block container" aria-label="Avaliações de clientes">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Prova social</span>
+              <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
+                Quem confia na {brand.shortName}
+              </h2>
+              <p>Avaliações de quem já enviou receita ou comprou fórmulas prontas.</p>
+              <div className="community-avatar-row" ref={avatarGroupRef}>
+                <div
+                  className="community-avatar-stack t-avatar-group"
+                  aria-label={`Clientes verificados ${brand.name}`}
+                >
+                  {testimonials.slice(0, 5).map((review, index) => {
+                    const initials = review.author
+                      .split('—')[0]
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0])
+                      .join('')
+                      .toUpperCase();
+                    return (
+                      <span
+                        key={`${review.author}-${index}`}
+                        className="community-avatar t-avatar"
+                        style={{
+                          background:
+                            TESTIMONIAL_AVATAR_COLORS[index % TESTIMONIAL_AVATAR_COLORS.length],
+                        }}
+                        title={review.author}
+                      >
+                        {initials}
+                      </span>
+                    );
+                  })}
+                </div>
+                <span className="avatar-group-caption">Depoimentos de clientes</span>
+              </div>
+            </div>
+            <span className="section-link" style={{ pointerEvents: 'none' }}>
+              {data.settings?.instagram || brand.instagram}
+            </span>
+          </div>
+
+          <div className="review-cards-grid">
+            {testimonials.map((review, index) => (
+              <Card key={`${review.author}-${index}`} className="review-card">
+                <div className="review-stars">★★★★★ · Compra verificada</div>
+                <p>&quot;{review.text}&quot;</p>
+                <strong>{review.author}</strong>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* FAQ */}
       <section className="section-block section-block--tight container" aria-label="Perguntas frequentes">
@@ -747,7 +796,7 @@ export function HomePage({ onOpenCart }) {
             <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
               Perguntas frequentes
             </h2>
-            <p>Receita, manipulação, pagamento e entrega em Unaí.</p>
+            <p>Receita, manipulação, pagamento e entrega em {brand.address.city}.</p>
           </div>
           <a href="/termos" className="section-link">
             Ver termos completos

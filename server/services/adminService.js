@@ -4,6 +4,7 @@ import { issueNfeForOrder } from './nfeProvider.js';
 import { releaseReservedStock } from './orders.js';
 import { expirePendingOrders } from './expiration.js';
 import { calculatePriceFromMargin, slugify, formatCentsToBRL, formatCashLine } from '../utils/formatters.js';
+import { brand } from '../config/brand.js';
 
 export function isInPersonOrder(order) {
   if (!order) return false;
@@ -273,7 +274,7 @@ export function buildSupplierPoText(order, items = []) {
   const dropItems = items.filter((i) => i.stock_mode === 'dropshipping');
   const targetItems = dropItems.length ? dropItems : items;
   const lines = [
-    `=== ORDEM DE MANIPULAÇÃO / SEPARAÇÃO Farmácia Colatto — ${order.order_number} ===`,
+    `=== ORDEM DE MANIPULAÇÃO / SEPARAÇÃO ${brand.name} — ${order.order_number} ===`,
     `Paciente / Cliente: ${order.customer_name}`,
     order.prescription_protocol ? `Protocolo de Receita: ${order.prescription_protocol}` : '',
     `Endereço: ${order.shipping_street}, ${order.shipping_number}${order.shipping_complement ? `, ${order.shipping_complement}` : ''}`,
@@ -740,10 +741,10 @@ export async function saveAdminProduct(payload, admin) {
       supplier_id: Number(payload.supplier_id || 1),
       name: payload.name.trim(),
       slug,
-      description: payload.description || 'Fórmula manipulada Farmácia Colatto.',
+      description: payload.description || `Fórmula manipulada ${brand.name}.`,
       short_description: payload.short_description || '',
       gender: payload.gender || 'unissex',
-      tags: stockMode === 'pronta_entrega_unai' ? ['Manipulado em Unaí'] : ['Lançamento'],
+      tags: stockMode === 'pronta_entrega_unai' ? [`Manipulado em ${brand.address.city}`] : ['Lançamento'],
       fabric_composition: payload.active_ingredients || payload.fabric_composition || 'Ativos farmacêuticos selecionados',
       active_ingredients: payload.active_ingredients || payload.fabric_composition || 'Ativos farmacêuticos selecionados',
       care_instructions: payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',
@@ -842,7 +843,7 @@ export async function saveAdminProduct(payload, admin) {
       Number(payload.supplier_id || 1),
       payload.name.trim(),
       slug,
-      payload.description || 'Fórmula manipulada Farmácia Colatto.',
+      payload.description || `Fórmula manipulada ${brand.name}.`,
       payload.gender || 'unissex',
       payload.active_ingredients || payload.fabric_composition || 'Ativos selecionados',
       payload.posology || payload.care_instructions || 'Conservar em local seco e fresco.',

@@ -44,7 +44,7 @@ h4,
   color: #FFFFFF;
   border-bottom: 0;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   padding-block: 0.62rem;
@@ -86,6 +86,31 @@ h4,
   color: inherit;
 }
 
+/* White-label: nomes de farmácia têm tamanhos diferentes. O wordmark encolhe
+   (e no celular esconde o prefixo "Farmácia") para nunca empurrar os ícones
+   do header para fora da tela. */
+.header-inner {
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+}
+.header-inner > :first-child {
+  min-width: 0;
+}
+.brand-wordmark {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.brand-wordmark-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .brand-wordmark-prefix {
+    display: none;
+  }
+}
+
 .header-nav {
   gap: 1.6rem;
 }
@@ -93,7 +118,7 @@ h4,
 .header-nav a,
 .nav-dropdown-trigger {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -154,7 +179,7 @@ h4,
 
 .header-profile-link {
   font-family: var(--font-mono);
-  font-size: 0.625rem !important;
+  font-size: 0.75rem !important;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border-radius: 0;
@@ -180,7 +205,7 @@ h4,
 .btn {
   border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -217,7 +242,7 @@ h4,
 .button {
   border-radius: 0 !important;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -254,7 +279,7 @@ h4,
 .colatto-kicker {
   margin-bottom: 1.5rem;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--text-secondary);
@@ -308,7 +333,7 @@ h4,
   border-radius: 0;
   min-height: 3.15rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -317,13 +342,13 @@ h4,
   gap: 1.1rem;
   margin-top: 2rem;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .colatto-proof svg {
-  color: var(--accent-electric);
+  color: var(--accent-electric-text);
   filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
 }
 
@@ -352,7 +377,7 @@ h4,
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -410,7 +435,7 @@ h4,
 
 .colatto-hero-stats dt {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -461,7 +486,7 @@ h4,
 
 .colatto-trust-item strong {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -497,7 +522,7 @@ h4,
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--text-muted);
@@ -512,7 +537,7 @@ h4,
 
 .section-link {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -570,7 +595,7 @@ h4,
 
 .colatto-goal > span:not(.colatto-goal-icon) {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -598,7 +623,7 @@ h4,
 }
 
 .colatto-rx-band .colatto-kicker {
-  color: var(--accent-electric);
+  color: var(--accent-electric-text);
 }
 
 .colatto-rx-band .colatto-kicker::before {
@@ -643,7 +668,7 @@ h4,
   background: var(--accent-electric);
   color: var(--accent-electric-ink);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 .colatto-step strong {
@@ -680,7 +705,7 @@ h4,
 
 .colatto-protocol-slot label {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   color: var(--text-muted);
 }
@@ -731,7 +756,7 @@ h4,
 
 .category-visual-overlay span {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -783,7 +808,7 @@ h4,
   background: #FFFFFF !important;
   color: #0A0B0C !important;
   font-family: var(--font-mono);
-  font-size: 0.5rem !important;
+  font-size: 0.75rem !important;
   font-weight: 500 !important;
   letter-spacing: 0.1em !important;
   backdrop-filter: none;
@@ -837,7 +862,7 @@ h4,
 
 .product-card-category {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -866,7 +891,7 @@ h4,
 .product-installment-hint,
 .product-pix-hint {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
 
@@ -883,7 +908,7 @@ h4,
 .tag-pill {
   border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -906,7 +931,7 @@ h4,
 
 .colatto-option-buttons button {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -973,12 +998,12 @@ label {
 }
 
 .footer-brand span {
-  color: var(--accent-electric);
+  color: var(--accent-electric-text);
 }
 
 .footer-col h3 {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   color: rgba(255, 255, 255, 0.45);
@@ -989,12 +1014,12 @@ label {
 }
 
 .footer-col a:hover {
-  color: var(--accent-electric);
+  color: var(--accent-electric-text);
 }
 
 .footer-bottom {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
 
@@ -1140,4 +1165,84 @@ label {
   .product-card-media img {
     transition: none !important;
   }
+}
+
+/* Seção "Sobre" da home (texto institucional vindo de brand.copy.about) */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 2rem;
+}
+.about-body p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 68ch;
+  margin: 0 0 1rem;
+}
+.about-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+@media (min-width: 1024px) {
+  .about-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 3rem;
+  }
+}
+
+/* Plantão (farmácia de plantão) */
+.announcement-bar--duty {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+  font-weight: 600;
+}
+
+.duty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--accent-electric);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.duty-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-electric);
+  animation: duty-pulse 1.6s infinite;
+}
+
+@keyframes duty-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duty-pill__dot {
+    animation: none;
+  }
+}
+
+.footer-duty {
+  color: var(--accent-electric-text);
+  font-weight: 600;
 }

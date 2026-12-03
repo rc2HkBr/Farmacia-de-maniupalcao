@@ -1,12 +1,12 @@
 {
-  "name": "Farmácia Colatto",
-  "short_name": "Colatto",
-  "description": "Farmácia de manipulação em Unaí-MG. Envie sua receita, acompanhe o orçamento e retire na farmácia.",
+  "name": "%BRAND_NAME%",
+  "short_name": "%BRAND_SHORT_NAME%",
+  "description": "Farmácia de manipulação em %BRAND_CITY_UF%. Envie sua receita, acompanhe o orçamento e retire na farmácia.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F7F4EC",
-  "theme_color": "#2F5D46",
+  "theme_color": "%BRAND_COLOR_BRAND%",
   "lang": "pt-BR",
   "icons": [
     {

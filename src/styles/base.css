@@ -1144,3 +1144,237 @@
   .skel-box::after { animation: none !important; }
   .page-reveal { animation: none !important; opacity: 1 !important; filter: none !important; }
 }
+
+/* ==========================================================================
+   Classes das telas de carregamento (P1-4)
+   ========================================================================== */
+.ld-w-32 { width: 32%; }
+.ld-w-38 { width: 38%; }
+.ld-w-42 { width: 42%; }
+.ld-w-44 { width: 44%; }
+.ld-w-48 { width: 48%; }
+.ld-w-58 { width: 58%; }
+.ld-w-62 { width: 62%; }
+.ld-w-64 { width: 64%; }
+.ld-w-74 { width: 74%; }
+.ld-w-84 { width: 84%; }
+.ld-w-88 { width: 88%; }
+.ld-w-100 { width: 100%; }
+.ld-w-50px { width: 50px; }
+.ld-w-54px { width: 54px; }
+.ld-w-80px { width: 80px; }
+.ld-w-90px { width: 90px; }
+.ld-w-96px { width: 96px; }
+.ld-w-110px { width: 110px; }
+.ld-w-150px { width: 150px; }
+.ld-w-190px { width: 190px; }
+.ld-w-210px { width: 210px; }
+.ld-w-230px { width: 230px; }
+.ld-w-240px { width: 240px; }
+.ld-w-260px { width: 260px; }
+.ld-h-14 { height: 14px; }
+.ld-h-16 { height: 16px; }
+.ld-h-24 { height: 24px; }
+.ld-h-28 { height: 28px; }
+.ld-h-30 { height: 30px; }
+.ld-h-34 { height: 34px; }
+.ld-h-36 { height: 36px; }
+.ld-h-38 { height: 38px; }
+.ld-h-40 { height: 40px; }
+.ld-h-42 { height: 42px; }
+.ld-h-44 { height: 44px; }
+.ld-square-16 {
+  width: 16px;
+  height: 16px;
+}
+
+.ld-product-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+.ld-product-swatches {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.ld-hero-copy {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 720px;
+  margin-inline: 0;
+}
+.ld-hero-status {
+  justify-self: start;
+  background: color-mix(in srgb, var(--surface-inverse) 72%, transparent);
+  border-color: color-mix(in srgb, var(--text-on-inverse) 20%, transparent);
+  color: var(--text-on-inverse);
+}
+.ld-hero-title {
+  width: min(420px, 85%);
+  height: clamp(42px, 6vw, 68px);
+}
+.ld-hero-subtitle {
+  width: min(340px, 70%);
+  height: 16px;
+}
+.ld-hero-cta {
+  width: 190px;
+  height: 48px;
+  margin-top: 0.35rem;
+}
+.ld-trust-item {
+  gap: 0.4rem;
+}
+
+.ld-filters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.ld-filters-list {
+  display: grid;
+  gap: 1rem;
+}
+.ld-filter-group {
+  display: grid;
+  gap: 0.4rem;
+}
+.ld-field {
+  height: 38px;
+  width: 100%;
+}
+.ld-field-lg {
+  height: 40px;
+  width: 100%;
+}
+.ld-catalog-toolbar {
+  margin-bottom: 1.25rem;
+}
+.ld-catalog-heading {
+  display: grid;
+  gap: 0.45rem;
+}
+.ld-justify-start {
+  justify-self: start;
+}
+.ld-catalog-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ld-gallery-caption {
+  width: 240px;
+  margin-bottom: 0.5rem;
+}
+.ld-media-3x4 {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+}
+.ld-status-start {
+  justify-self: start;
+  align-self: flex-start;
+}
+.ld-product-heading {
+  display: grid;
+  gap: 0.55rem;
+}
+.ld-pdp-divider {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-block: 0.9rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.ld-option-group {
+  display: grid;
+  gap: 0.5rem;
+}
+.ld-option-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.ld-swatch-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.ld-cta-block {
+  height: 50px;
+  width: 100%;
+}
+.ld-desc-block {
+  height: 110px;
+  width: 100%;
+}
+
+.ld-auth-card {
+  display: grid;
+  gap: 0.9rem;
+}
+.ld-auth-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ld-auth-submit {
+  height: 42px;
+  width: 100%;
+}
+
+.ld-admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.ld-kpi-card {
+  display: grid;
+  gap: 0.5rem;
+}
+.ld-admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.ld-admin-card {
+  display: grid;
+  gap: 0.75rem;
+}
+.ld-row-block {
+  height: 34px;
+  width: 100%;
+}
+
+.ld-tracking-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+}
+.ld-tracking-heading {
+  display: grid;
+  gap: 0.45rem;
+}
+.ld-tracking-side {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+}
+.ld-tracking-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.ld-tracking-row {
+  height: 44px;
+  width: 100%;
+}

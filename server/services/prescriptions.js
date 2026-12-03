@@ -6,6 +6,7 @@ import {
   hashSensitive,
 } from '../utils/crypto.js';
 import { formatCentsToBRL, onlyDigits } from '../utils/formatters.js';
+import { brand } from '../config/brand.js';
 
 export const PRESCRIPTION_STATUSES = [
   'recebida',
@@ -93,7 +94,7 @@ function validatePrescriptionInput({ customer, files, notes, isControlled }) {
   const cep = onlyDigits(customer?.cep).slice(0, 8);
   const patientName = cleanText(customer?.patient_name || customer?.patientName, 140);
   const neighborhood = cleanText(customer?.neighborhood, 120);
-  const city = cleanText(customer?.city || 'Unaí', 120) || 'Unaí';
+  const city = cleanText(customer?.city || brand.address.city, 120) || brand.address.city;
   const controlledFlag = Boolean(isControlled ?? customer?.is_controlled ?? customer?.isControlled);
   const deliveryPreference = ['retirada', 'entrega', 'whatsapp'].includes(customer?.delivery_preference)
     ? customer.delivery_preference
@@ -142,7 +143,7 @@ function toPublicTracking(record, events = []) {
     customer_name: String(record.customer_name || '').split(' ')[0] || '',
     patient_name: record.patient_name || '',
     cep: record.cep || '',
-    city: record.city || 'Unaí',
+    city: record.city || brand.address.city,
     neighborhood: record.neighborhood || '',
     is_controlled: Boolean(record.is_controlled),
     manipulation_days: Number(record.manipulation_days || 1),

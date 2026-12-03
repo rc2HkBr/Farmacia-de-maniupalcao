@@ -1,23 +1,51 @@
 /**
- * Gera a identidade visual editorial da Farmácia Colatto:
+ * Gera a identidade visual editorial da marca ativa (CLIENT, padrão colatto):
  * ícones, imagem Open Graph, hero e fotos ilustrativas dos produtos.
  *
- * Uso: node scripts/generate-brand-assets.mjs
+ * - Textos, cores e cidade vêm de clients/<CLIENT>/brand.js.
+ * - Lista de produtos vem de createCatalog().products do cliente ativo.
+ * - colatto escreve em public/; os demais clientes escrevem em
+ *   clients/<slug>/public/ (overlay do vitePlugin sobre public/).
+ *
+ * Uso: npm run assets            (colatto)
+ *      CLIENT=demo npm run assets
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { getClient } from '../clients/registry.js';
 
 const ROOT = process.cwd();
-const PRODUCTS_DIR = path.join(ROOT, 'public/assets/products');
-const BANNERS_DIR = path.join(ROOT, 'public/assets/banners');
-const ICONS_DIR = path.join(ROOT, 'public/assets/icons');
-const BRAND_DIR = path.join(ROOT, 'public/brand');
+const { brand, createCatalog } = getClient();
+
+const OUT_ROOT =
+  brand.slug === 'colatto' ? path.join(ROOT, 'public') : path.join(ROOT, 'clients', brand.slug, 'public');
+const PRODUCTS_DIR = path.join(OUT_ROOT, 'assets/products');
+const BANNERS_DIR = path.join(OUT_ROOT, 'assets/banners');
+const ICONS_DIR = path.join(OUT_ROOT, 'assets/icons');
+const BRAND_DIR = path.join(OUT_ROOT, 'brand');
+const FAVICON_PATH = path.join(OUT_ROOT, 'favicon.svg');
+
+function mixHex(from, to, t) {
+  const toRgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const a = toRgb(from);
+  const b = toRgb(to);
+  return (
+    '#' +
+    a
+      .map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
+}
 
 const PALETTE = {
   ink: '#18251D',
-  botanical: '#2F5D46',
-  botanicalDark: '#1E3B2C',
+  botanical: brand.colors.brand,
+  botanicalDark: mixHex(brand.colors.brand, '#000000', 0.35),
   sage: '#A9B9A3',
   ivory: '#F7F3EA',
   cream: '#EFE8D8',
@@ -25,6 +53,10 @@ const PALETTE = {
   terracotta: '#B56243',
   white: '#FFFDF8',
 };
+
+const WORDMARK = brand.wordmark;
+const CITY_UF = `${brand.address.city}, ${brand.address.uf}`.toUpperCase();
+const SEGMENT = brand.segment.toUpperCase();
 
 function esc(text) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -68,8 +100,8 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M238 300c0-11 9-20 20-20h26v390h-8c-21 0-38-17-38-38z" fill="#FFFFFF" opacity=".18"/>
         <rect x="232" y="${kind === 'jar' ? 340 : 360}" width="136" height="${kind === 'jar' ? 176 : 210}" rx="7" fill="${PALETTE.ivory}" opacity=".97"/>
         <rect x="244" y="${kind === 'jar' ? 352 : 372}" width="112" height="1.5" fill="${accent}" opacity=".55"/>
-        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
-        <text x="300" y="${kind === 'jar' ? 405 : 417}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing="1.2" fill="${PALETTE.ink}" opacity=".62">FARMÁCIA DE MANIPULAÇÃO</text>
+        <text x="300" y="${kind === 'jar' ? 386 : 398}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
+        <text x="300" y="${kind === 'jar' ? 405 : 417}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing="1.2" fill="${PALETTE.ink}" opacity=".62">${esc(SEGMENT)}</text>
         ${lines
           .map(
             (line, i) =>
@@ -88,7 +120,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M224 264c0-12 10-22 22-22h108c12 0 22 10 22 22v382c0 28-22 50-50 50h-52c-28 0-50-22-50-50z" fill="${base}"/>
         <path d="M238 274c0-7 6-13 13-13h18v386h-5c-14 0-26-12-26-26z" fill="#FFFFFF" opacity=".16"/>
         <rect x="238" y="344" width="124" height="220" rx="6" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="384" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
         ${lines
           .map(
             (line, i) =>
@@ -106,7 +138,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <path d="M228 304c0-12 10-22 22-22h100c12 0 22 10 22 22v334c0 24-19 43-43 43h-58c-24 0-43-19-43-43z" fill="${base}"/>
         <path d="M242 316c0-7 6-13 13-13h22v366h-2c-18 0-33-15-33-33z" fill="#FFFFFF" opacity=".2"/>
         <rect x="240" y="386" width="120" height="190" rx="4" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="422" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="2.8" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="422" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" letter-spacing="2.8" fill="${PALETTE.botanical}">${WORDMARK}</text>
         ${lines
           .map(
             (line, i) =>
@@ -121,7 +153,7 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
         <rect x="186" y="228" width="228" height="438" rx="10" fill="${base}"/>
         <rect x="186" y="228" width="228" height="34" rx="10" fill="${PALETTE.botanicalDark}" opacity=".82"/>
         <rect x="204" y="286" width="192" height="170" rx="4" fill="${PALETTE.ivory}" opacity=".97"/>
-        <text x="300" y="326" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="3" fill="${PALETTE.botanical}">COLATTO</text>
+        <text x="300" y="326" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
         ${lines
           .map(
             (line, i) =>
@@ -162,33 +194,53 @@ function bottleSvg({ base, accent, cap, label, name, kind = 'bottle', bgA, bgB, 
 }
 
 const PRODUCT_ART = [
-  { slug: 'metabolismo-ativo', name: 'Metabolismo Ativo', kind: 'bottle', base: '#B96E3F', accent: '#6E8B62', cap: '#2F5D46', bgA: '#F3EBDD', bgB: '#E7DCC8', badge: 'CÁPSULAS VEGETAIS' },
-  { slug: 'termogenico-verde', name: 'Termogênico Verde', kind: 'bottle', base: '#4A6B4E', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#ECEFE5', bgB: '#D9E0D2', badge: 'CÁPSULAS VEGETAIS' },
-  { slug: 'serum-vitamina-c', name: 'Sérum Vitamina C 15%', kind: 'dropper', base: '#C58B4A', accent: '#B56243', cap: '#2F5D46', bgA: '#F6EEE2', bgB: '#EFE2CD', badge: 'DERMOCOSMÉTICO' },
-  { slug: 'gel-creme-hialuronico', name: 'Gel-Creme Hialurônico', kind: 'jar', base: '#E8E0D0', accent: '#7E9A76', cap: '#B58A58', bgA: '#F0F1E8', bgB: '#DFE5D6', badge: 'POTE 50 G' },
-  { slug: 'shampoo-antiqueda', name: 'Shampoo Antiqueda', kind: 'pump', base: '#4F6B52', accent: '#C58B4A', cap: '#2F5D46', bgA: '#EDEFE6', bgB: '#DDE3D6', badge: 'USO CAPILAR' },
-  { slug: 'tonico-minoxidil', name: 'Tônico Capilar 5%', kind: 'dropper', base: '#9A6239', accent: '#6E8B62', cap: '#2F5D46', bgA: '#F2E9DC', bgB: '#E4D7C5', badge: 'USO TÓPICO' },
-  { slug: 'vitamina-d3-k2', name: 'Vitamina D3 + K2', kind: 'bottle', base: '#F0E9D9', accent: '#C58B4A', cap: '#2F5D46', bgA: '#F5F0E4', bgB: '#E7E1D2', badge: 'CÁPSULAS VEGETAIS' },
-  { slug: 'imunidade-zinco', name: 'Imunidade Zinco + C', kind: 'bottle', base: '#B76A3F', accent: '#7E9A76', cap: '#1E3B2C', bgA: '#F4E9DA', bgB: '#E8D9C4', badge: 'CÁPSULAS VEGETAIS' },
-  { slug: 'creatina-beta-alanina', name: 'Creatina + Beta-Alanina', kind: 'sachet', base: '#2F5D46', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#ECEFE5', bgB: '#DBE2D4', badge: '30 SACHÊS' },
-  { slug: 'pre-treino-natural', name: 'Pré-Treino Natural', kind: 'sachet', base: '#B56243', accent: '#7E9A76', cap: '#2F5D46', bgA: '#F4E8DE', bgB: '#E8D6C8', badge: '30 SACHÊS' },
-  { slug: 'melatonina-magnesio', name: 'Melatonina + Magnésio', kind: 'bottle', base: '#33463A', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#E9EDE5', bgB: '#D6DED0', badge: 'CÁPSULAS VEGETAIS' },
-  { slug: 'relax-passiflora', name: 'Relax Passiflora', kind: 'bottle', base: '#78906E', accent: '#C58B4A', cap: '#2F5D46', bgA: '#EEF0E6', bgB: '#DCE3D3', badge: 'FITOTERÁPICO' },
-  { slug: 'floral-rescue', name: 'Floral Rescue', kind: 'dropper', base: '#C58B4A', accent: '#B56243', cap: '#2F5D46', bgA: '#F6EEE2', bgB: '#EADCC8', badge: 'FLORAL 30 ML' },
-  { slug: 'homeopatia-ansiedade', name: 'Homeopatia Calma', kind: 'dropper', base: '#496A72', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#E9EEED', bgB: '#D7E0DF', badge: 'GOTAS 30 ML' },
+  { slug: 'metabolismo-ativo', kind: 'bottle', base: '#B96E3F', accent: '#6E8B62', cap: '#2F5D46', bgA: '#F3EBDD', bgB: '#E7DCC8', badge: 'CÁPSULAS VEGETAIS' },
+  { slug: 'termogenico-verde', kind: 'bottle', base: '#4A6B4E', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#ECEFE5', bgB: '#D9E0D2', badge: 'CÁPSULAS VEGETAIS' },
+  { slug: 'serum-vitamina-c', kind: 'dropper', base: '#C58B4A', accent: '#B56243', cap: '#2F5D46', bgA: '#F6EEE2', bgB: '#EFE2CD', badge: 'DERMOCOSMÉTICO' },
+  { slug: 'gel-creme-hialuronico', kind: 'jar', base: '#E8E0D0', accent: '#7E9A76', cap: '#B58A58', bgA: '#F0F1E8', bgB: '#DFE5D6', badge: 'POTE 50 G' },
+  { slug: 'shampoo-antiqueda', kind: 'pump', base: '#4F6B52', accent: '#C58B4A', cap: '#2F5D46', bgA: '#EDEFE6', bgB: '#DDE3D6', badge: 'USO CAPILAR' },
+  { slug: 'tonico-minoxidil', kind: 'dropper', base: '#9A6239', accent: '#6E8B62', cap: '#2F5D46', bgA: '#F2E9DC', bgB: '#E4D7C5', badge: 'USO TÓPICO' },
+  { slug: 'vitamina-d3-k2', kind: 'bottle', base: '#F0E9D9', accent: '#C58B4A', cap: '#2F5D46', bgA: '#F5F0E4', bgB: '#E7E1D2', badge: 'CÁPSULAS VEGETAIS' },
+  { slug: 'imunidade-zinco', kind: 'bottle', base: '#B76A3F', accent: '#7E9A76', cap: '#1E3B2C', bgA: '#F4E9DA', bgB: '#E8D9C4', badge: 'CÁPSULAS VEGETAIS' },
+  { slug: 'creatina-beta-alanina', kind: 'sachet', base: '#2F5D46', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#ECEFE5', bgB: '#DBE2D4', badge: '30 SACHÊS' },
+  { slug: 'pre-treino-natural', kind: 'sachet', base: '#B56243', accent: '#7E9A76', cap: '#2F5D46', bgA: '#F4E8DE', bgB: '#E8D6C8', badge: '30 SACHÊS' },
+  { slug: 'melatonina-magnesio', kind: 'bottle', base: '#33463A', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#E9EDE5', bgB: '#D6DED0', badge: 'CÁPSULAS VEGETAIS' },
+  { slug: 'relax-passiflora', kind: 'bottle', base: '#78906E', accent: '#C58B4A', cap: '#2F5D46', bgA: '#EEF0E6', bgB: '#DCE3D3', badge: 'FITOTERÁPICO' },
+  { slug: 'floral-rescue', kind: 'dropper', base: '#C58B4A', accent: '#B56243', cap: '#2F5D46', bgA: '#F6EEE2', bgB: '#EADCC8', badge: 'FLORAL 30 ML' },
+  { slug: 'homeopatia-ansiedade', kind: 'dropper', base: '#496A72', accent: '#C58B4A', cap: '#1E3B2C', bgA: '#E9EEED', bgB: '#D7E0DF', badge: 'GOTAS 30 ML' },
 ];
+
+const STYLE_BY_SLUG = Object.fromEntries(PRODUCT_ART.map((art) => [art.slug, art]));
+
+// Produto sem arte própria: estilo derivado da marca, em rodízio de embalagens.
+function genericStyle(index) {
+  const kinds = ['bottle', 'dropper', 'jar', 'pump', 'sachet'];
+  const kind = kinds[index % kinds.length];
+  const badgeByKind = { bottle: 'CÁPSULAS', dropper: 'GOTAS', jar: 'POTE 50 G', pump: 'USO TÓPICO', sachet: 'SACHÊS' };
+  return {
+    kind,
+    base: [PALETTE.botanical, PALETTE.terracotta, PALETTE.amber, PALETTE.sage, PALETTE.botanicalDark][index % 5],
+    accent: PALETTE.amber,
+    cap: PALETTE.botanicalDark,
+    bgA: PALETTE.ivory,
+    bgB: PALETTE.cream,
+    badge: badgeByKind[kind],
+  };
+}
 
 function logoSvg(size = 512, background = PALETTE.botanical) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
     <rect width="512" height="512" rx="112" fill="${background}"/>
     <path d="M156 344c0-94 62-160 200-172-12 126-82 184-200 172Z" fill="${PALETTE.ivory}" opacity=".16"/>
     <path d="M164 352c54-72 118-124 190-178" stroke="${PALETTE.ivory}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".9"/>
-    <text x="256" y="318" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="190" fill="${PALETTE.ivory}">C</text>
-    <text x="256" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" letter-spacing="9" fill="${PALETTE.ivory}" opacity=".92">COLATTO</text>
+    <text x="256" y="318" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="190" fill="${PALETTE.ivory}">${esc(brand.shortName.trim().charAt(0).toUpperCase())}</text>
+    <text x="256" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" letter-spacing="9" fill="${PALETTE.ivory}" opacity=".92">${WORDMARK}</text>
   </svg>`;
 }
 
-function heroSvg() {
+function heroSvg(heroA, heroB) {
+  const a = labelLines(heroA.name);
+  const b = labelLines(heroB.name);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
     <defs>
       <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset="1" stop-color="#E9E3D4"/></linearGradient>
@@ -201,45 +253,45 @@ function heroSvg() {
     <ellipse cx="1390" cy="900" rx="430" ry="48" fill="rgba(24,37,29,.12)" filter="url(#blur)"/>
     <g opacity=".5">
       <path d="M1590 286c-80-132-190-186-340-190 38 122 148 196 340 190Z" fill="#A9B9A3" opacity=".45"/>
-      <path d="M1592 284c-76-68-162-128-336-186" stroke="#2F5D46" stroke-width="2" fill="none" opacity=".3"/>
+      <path d="M1592 284c-76-68-162-128-336-186" stroke="${PALETTE.botanical}" stroke-width="2" fill="none" opacity=".3"/>
       <path d="M1120 850c68-124 172-190 318-212-18 140-130 216-318 212Z" fill="#A9B9A3" opacity=".38"/>
-      <path d="M1122 852c58-66 128-128 308-210" stroke="#2F5D46" stroke-width="2" fill="none" opacity=".28"/>
+      <path d="M1122 852c58-66 128-128 308-210" stroke="${PALETTE.botanical}" stroke-width="2" fill="none" opacity=".28"/>
     </g>
     <g transform="translate(1120 180) scale(1.32)">
       <ellipse cx="220" cy="640" rx="150" ry="22" fill="rgba(24,37,29,.13)"/>
-      <rect x="150" y="250" width="72" height="48" rx="9" fill="#2F5D46"/>
-      <rect x="142" y="288" width="88" height="24" rx="7" fill="#2F5D46" opacity=".85"/>
+      <rect x="150" y="250" width="72" height="48" rx="9" fill="${PALETTE.botanical}"/>
+      <rect x="142" y="288" width="88" height="24" rx="7" fill="${PALETTE.botanical}" opacity=".85"/>
       <path d="M112 322c0-18 14-32 32-32h98c18 0 32 14 32 32v292c0 24-19 43-43 43h-76c-24 0-43-19-43-43z" fill="#B96E3F"/>
       <path d="M126 334c0-10 8-18 18-18h20v360h-4c-19 0-34-15-34-34z" fill="#FFF" opacity=".18"/>
       <rect x="126" y="398" width="134" height="180" rx="6" fill="#F7F3EA"/>
-      <text x="193" y="438" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#2F5D46">COLATTO</text>
-      <text x="193" y="476" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">METABOLISMO</text>
-      <text x="193" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">ATIVO</text>
-      <text x="193" y="542" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="#2F5D46">CÁPSULAS VEGETAIS</text>
+      <text x="193" y="438" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="${PALETTE.botanical}">${WORDMARK}</text>
+      ${a.map((line, i) => `<text x="193" y="${476 + i * 24}" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">${esc(line)}</text>`).join('')}
+      <text x="193" y="542" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="${PALETTE.botanical}">${esc(heroA.badge)}</text>
     </g>
     <g transform="translate(1420 330) scale(.9)">
       <ellipse cx="170" cy="600" rx="126" ry="18" fill="rgba(24,37,29,.12)"/>
-      <rect x="126" y="168" width="40" height="58" rx="10" fill="#1E3B2C"/>
-      <rect x="118" y="220" width="56" height="16" rx="5" fill="#1E3B2C"/>
+      <rect x="126" y="168" width="40" height="58" rx="10" fill="${PALETTE.botanicalDark}"/>
+      <rect x="118" y="220" width="56" height="16" rx="5" fill="${PALETTE.botanicalDark}"/>
       <path d="M86 254c0-10 8-18 18-18h132c10 0 18 8 18 18v254c0 22-18 40-40 40H126c-22 0-40-18-40-40z" fill="#78906E"/>
       <rect x="96" y="318" width="140" height="176" rx="4" fill="#F7F3EA"/>
-      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">COLATTO</text>
-      <text x="166" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">RELAX</text>
-      <text x="166" y="407" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">PASSIFLORA</text>
+      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
+      ${b.map((line, i) => `<text x="166" y="${388 + i * 19}" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">${esc(line)}</text>`).join('')}
     </g>
     <g opacity=".9">
-      <rect x="1700" y="690" width="96" height="150" rx="8" fill="#2F5D46" transform="rotate(8 1748 765)"/>
-      <rect x="1700" y="690" width="96" height="24" rx="8" fill="#1E3B2C" transform="rotate(8 1748 765)"/>
+      <rect x="1700" y="690" width="96" height="150" rx="8" fill="${PALETTE.botanical}" transform="rotate(8 1748 765)"/>
+      <rect x="1700" y="690" width="96" height="24" rx="8" fill="${PALETTE.botanicalDark}" transform="rotate(8 1748 765)"/>
       <rect x="1714" y="730" width="68" height="68" rx="4" fill="#F7F3EA" transform="rotate(8 1748 765)"/>
-      <text x="1748" y="770" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="#2F5D46" transform="rotate(8 1748 765)">COLATTO</text>
+      <text x="1748" y="770" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="${PALETTE.botanical}" transform="rotate(8 1748 765)">${WORDMARK}</text>
     </g>
-    <g fill="#C58B4A" opacity=".8">
+    <g fill="${PALETTE.amber}" opacity=".8">
       <circle cx="1590" cy="836" r="4"/><circle cx="1624" cy="862" r="2.2"/><circle cx="1558" cy="870" r="2.6"/>
     </g>
   </svg>`;
 }
 
-function mobileHeroSvg() {
+function mobileHeroSvg(heroA, heroB) {
+  const a = labelLines(heroA.name);
+  const b = labelLines(heroB.name);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
     <defs>
       <linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset="1" stop-color="#E4DFD2"/></linearGradient>
@@ -250,49 +302,49 @@ function mobileHeroSvg() {
     <path d="M0 930c240-52 420-40 620 18 160 46 300 40 460-16v418H0Z" fill="#DCE4D4" opacity=".75"/>
     <g transform="translate(250 520) scale(1.12)">
       <ellipse cx="180" cy="600" rx="150" ry="22" fill="rgba(24,37,29,.13)"/>
-      <rect x="126" y="150" width="64" height="46" rx="8" fill="#2F5D46"/>
-      <rect x="118" y="186" width="80" height="22" rx="6" fill="#2F5D46" opacity=".85"/>
+      <rect x="126" y="150" width="64" height="46" rx="8" fill="${PALETTE.botanical}"/>
+      <rect x="118" y="186" width="80" height="22" rx="6" fill="${PALETTE.botanical}" opacity=".85"/>
       <path d="M94 218c0-16 13-29 29-29h114c16 0 29 13 29 29v318c0 23-19 42-42 42h-88c-23 0-42-19-42-42z" fill="#B96E3F"/>
       <path d="M106 230c0-9 7-16 16-16h22v380h-6c-18 0-32-14-32-32z" fill="#FFF" opacity=".18"/>
       <rect x="108" y="300" width="144" height="192" rx="6" fill="#F7F3EA"/>
-      <text x="180" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="19" letter-spacing="4" fill="#2F5D46">COLATTO</text>
-      <text x="180" y="380" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">METABOLISMO</text>
-      <text x="180" y="404" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">ATIVO</text>
-      <text x="180" y="452" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="#2F5D46">CÁPSULAS VEGETAIS</text>
+      <text x="180" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="19" letter-spacing="4" fill="${PALETTE.botanical}">${WORDMARK}</text>
+      ${a.map((line, i) => `<text x="180" y="${380 + i * 24}" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#18251D">${esc(line)}</text>`).join('')}
+      <text x="180" y="${380 + a.length * 24 + 24}" text-anchor="middle" font-family="Arial" font-size="8" letter-spacing="2" fill="${PALETTE.botanical}">${esc(heroA.badge)}</text>
     </g>
     <g transform="translate(598 648) scale(.85)">
       <ellipse cx="170" cy="600" rx="126" ry="18" fill="rgba(24,37,29,.12)"/>
-      <rect x="126" y="168" width="40" height="58" rx="10" fill="#1E3B2C"/>
-      <rect x="118" y="220" width="56" height="16" rx="5" fill="#1E3B2C"/>
+      <rect x="126" y="168" width="40" height="58" rx="10" fill="${PALETTE.botanicalDark}"/>
+      <rect x="118" y="220" width="56" height="16" rx="5" fill="${PALETTE.botanicalDark}"/>
       <path d="M86 254c0-10 8-18 18-18h132c10 0 18 8 18 18v254c0 22-18 40-40 40H126c-22 0-40-18-40-40z" fill="#78906E"/>
       <rect x="96" y="318" width="140" height="176" rx="4" fill="#F7F3EA"/>
-      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="#2F5D46">COLATTO</text>
-      <text x="166" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">RELAX</text>
-      <text x="166" y="407" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">PASSIFLORA</text>
+      <text x="166" y="354" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
+      ${b.map((line, i) => `<text x="166" y="${388 + i * 19}" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#18251D">${esc(line)}</text>`).join('')}
     </g>
     <g opacity=".5">
       <path d="M760 330c-48-80-116-114-206-118 24 76 92 122 206 118Z" fill="#A9B9A3"/>
-      <path d="M762 330c-46-42-100-80-204-116" stroke="#2F5D46" stroke-width="2" fill="none"/>
+      <path d="M762 330c-46-42-100-80-204-116" stroke="${PALETTE.botanical}" stroke-width="2" fill="none"/>
     </g>
   </svg>`;
 }
 
 function ogSvg() {
+  const shortName = brand.shortName;
+  const head = brand.name.endsWith(shortName) ? brand.name.slice(0, -shortName.length) : `${brand.name} `;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="#F7F3EA"/>
     <circle cx="950" cy="300" r="300" fill="#E6EBDD"/>
     <path d="M70 560c240-62 480-62 700 0" stroke="#D5DCCB" stroke-width="2" fill="none"/>
-    <text x="80" y="200" font-family="Georgia, serif" font-size="78" fill="#18251D">Farmácia <tspan font-style="italic" fill="#2F5D46">Colatto</tspan></text>
-    <text x="84" y="256" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" fill="#5C6B61">MANIPULAÇÃO · UNAÍ, MG</text>
-    <text x="84" y="340" font-family="Georgia, serif" font-size="34" fill="#2F5D46">Fórmulas feitas para o seu corpo.</text>
+    <text x="80" y="200" font-family="Georgia, serif" font-size="78" fill="#18251D">${esc(head)}<tspan font-style="italic" fill="${PALETTE.botanical}">${esc(shortName)}</tspan></text>
+    <text x="84" y="256" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" fill="#5C6B61">${esc(`${SEGMENT} · ${CITY_UF}`)}</text>
+    <text x="84" y="340" font-family="Georgia, serif" font-size="34" fill="${PALETTE.botanical}">${esc(brand.copy.tagline)}</text>
     <text x="84" y="386" font-family="Arial, sans-serif" font-size="20" fill="#5C6B61">Envie sua receita, receba o orçamento e retire na farmácia.</text>
     <g transform="translate(860 150)">
       <ellipse cx="110" cy="370" rx="92" ry="14" fill="rgba(24,37,29,.12)"/>
-      <rect x="74" y="60" width="58" height="42" rx="8" fill="#2F5D46"/>
-      <rect x="68" y="94" width="70" height="18" rx="5" fill="#2F5D46"/>
+      <rect x="74" y="60" width="58" height="42" rx="8" fill="${PALETTE.botanical}"/>
+      <rect x="68" y="94" width="70" height="18" rx="5" fill="${PALETTE.botanical}"/>
       <path d="M48 122c0-14 12-26 26-26h82c14 0 26 12 26 26v204c0 20-16 36-36 36h-62c-20 0-36-16-36-36z" fill="#B96E3F"/>
       <rect x="58" y="178" width="104" height="112" rx="4" fill="#F7F3EA"/>
-      <text x="110" y="210" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#2F5D46">COLATTO</text>
+      <text x="110" y="210" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="${PALETTE.botanical}">${WORDMARK}</text>
       <text x="110" y="240" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#18251D">FÓRMULA</text>
       <text x="110" y="258" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#18251D">MAGISTRAL</text>
     </g>
@@ -312,7 +364,13 @@ async function renderPng(svg, outPath, size) {
 async function main() {
   await Promise.all([PRODUCTS_DIR, BANNERS_DIR, ICONS_DIR, BRAND_DIR].map((dir) => fs.mkdir(dir, { recursive: true })));
 
-  for (const art of PRODUCT_ART) {
+  const products = createCatalog().products.map((product, index) => ({
+    ...(STYLE_BY_SLUG[product.slug] ?? genericStyle(index)),
+    slug: product.slug,
+    name: product.name,
+  }));
+
+  for (const art of products) {
     const svg = bottleSvg(art);
     await Promise.all([
       renderSvg(svg, path.join(PRODUCTS_DIR, `${art.slug}-thumb.webp`), { width: 300, height: 400 }),
@@ -321,14 +379,22 @@ async function main() {
     ]);
   }
 
+  // Hero: usa os dois primeiros produtos do catálogo (fallback para o último se houver só um).
+  const heroA = products[0];
+  const heroB = products[1] ?? products[0];
+
   await Promise.all([
-    renderSvg(heroSvg(), path.join(BANNERS_DIR, 'hero-desktop.webp'), { width: 1920, height: 1080, quality: 86 }),
-    renderSvg(mobileHeroSvg(), path.join(BANNERS_DIR, 'hero-mobile.webp'), { width: 1080, height: 1350, quality: 86 }),
+    renderSvg(heroSvg(heroA, heroB), path.join(BANNERS_DIR, 'hero-desktop.webp'), { width: 1920, height: 1080, quality: 86 }),
+    renderSvg(mobileHeroSvg(heroA, heroB), path.join(BANNERS_DIR, 'hero-mobile.webp'), { width: 1080, height: 1350, quality: 86 }),
     sharp(Buffer.from(ogSvg())).resize(1200, 630).jpeg({ quality: 90 }).toFile(path.join(BRAND_DIR, 'og-image.jpg')),
   ]);
 
   const logo = logoSvg(512);
-  await fs.writeFile(path.join(ROOT, 'public/favicon.svg'), logoSvg(64), 'utf8');
+  // public/favicon.svg é um modelo (%BRAND_*%) preenchido pelo plugin white-label;
+  // só clientes não-padrão recebem um favicon gerado próprio.
+  if (brand.slug !== 'colatto') {
+    await fs.writeFile(FAVICON_PATH, logoSvg(64), 'utf8');
+  }
   await Promise.all([
     renderPng(logo, path.join(ICONS_DIR, 'icon-192.png'), 192),
     renderPng(logo, path.join(ICONS_DIR, 'icon-512.png'), 512),
@@ -336,7 +402,7 @@ async function main() {
     renderPng(logo, path.join(BRAND_DIR, 'logo-mark.png'), 512),
   ]);
 
-  console.log(`Identidade gerada: ${PRODUCT_ART.length} produtos + hero + ícones.`);
+  console.log(`Identidade "${brand.slug}" gerada em ${path.relative(ROOT, OUT_ROOT) || '.'}: ${products.length} produtos + hero + ícones.`);
 }
 
 main().catch((error) => {

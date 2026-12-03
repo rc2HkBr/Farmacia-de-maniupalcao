@@ -3,6 +3,7 @@ import { Card, Chip } from '@heroui/react';
 import { calcPixCents, formatBRL, initAvatarGroupHover } from '../utils/format.js';
 import { Link } from './Link.jsx';
 import { PageTransitionShared } from './PageTransition.jsx';
+import { brand } from '../config/brand.js';
 
 /**
  * Card editorial D2C estruturado com HeroUI Card/Chip e swatches .t-avatar-group.
@@ -18,7 +19,7 @@ export function ProductCard({
   const [selectedColor, setSelectedColor] = useState(defaultColor);
   const [isFav, setIsFav] = useState(() => {
     try {
-      const list = JSON.parse(window.localStorage.getItem('colatto_favorites_v1') || '[]');
+      const list = JSON.parse(window.localStorage.getItem('store_favorites_v1') || '[]');
       return Array.isArray(list) && list.includes(Number(product.id));
     } catch {
       return false;
@@ -30,11 +31,11 @@ export function ProductCard({
     setIsFav((prev) => {
       const next = !prev;
       try {
-        const raw = JSON.parse(window.localStorage.getItem('colatto_favorites_v1') || '[]');
+        const raw = JSON.parse(window.localStorage.getItem('store_favorites_v1') || '[]');
         const set = new Set(Array.isArray(raw) ? raw : []);
         if (next) set.add(Number(product.id));
         else set.delete(Number(product.id));
-        window.localStorage.setItem('colatto_favorites_v1', JSON.stringify(Array.from(set)));
+        window.localStorage.setItem('store_favorites_v1', JSON.stringify(Array.from(set)));
       } catch {
         // ignore
       }
@@ -84,7 +85,7 @@ export function ProductCard({
     badgeText = 'Sob prescrição';
     badgeColor = 'warning';
   } else if (product.has_unai_ready) {
-    badgeText = 'Manipulado em Unaí';
+    badgeText = `Manipulado em ${brand.address.city}`;
     badgeColor = 'success';
   } else if (product.sales_count >= 30) {
     badgeText = 'Mais Vendido';

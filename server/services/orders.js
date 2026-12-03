@@ -8,6 +8,7 @@ import { encryptSensitive, hashSensitive, validateCPF } from '../utils/crypto.js
 import { applyPixDiscount, buildCashPayment, formatCashLine, onlyDigits } from '../utils/formatters.js';
 import { sendTransactionalEmail } from './email.js';
 import { getPrescriptionRecordForCheckout, linkPrescriptionToOrder } from './prescriptions.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 const ONLINE_PAYMENT_METHODS = new Set(['pix', 'credit_card', 'debit_card', 'boleto']);
 const IN_PERSON_PAYMENT_METHODS = new Set([
@@ -254,7 +255,7 @@ export async function createOrderAndPayment(payload) {
   const isPickupShipping = selectedOption.code === 'unai_retirada' || selectedOption.code === 'unai_hub_recebimento';
 
   if (isInPerson && !quote.is_unai) {
-    throw new Error('Pagamento presencial está disponível apenas para entrega ou retirada em Unaí-MG.');
+    throw new Error(`Pagamento presencial está disponível apenas para entrega ou retirada em ${brandHelpers.cityUfDash}.`);
   }
   if (paymentMethod === 'pix_pickup' && !isPickupShipping) {
     throw new Error('Pix na retirada está disponível apenas quando a forma de recebimento for Retirada na Loja.');
@@ -335,7 +336,7 @@ export async function createOrderAndPayment(payload) {
     shipping_number: String(shipping.number).trim(),
     shipping_complement: String(shipping.complement || '').trim(),
     shipping_neighborhood: String(shipping.neighborhood).trim(),
-    shipping_city: String(shipping.city || quote.city || (quote.is_unai ? 'Unaí' : '')).trim(),
+    shipping_city: String(shipping.city || quote.city || (quote.is_unai ? brand.address.city : '')).trim(),
     shipping_state: String(shipping.state || quote.uf || 'MG').trim().toUpperCase(),
     shipping_reference: String(shipping.reference || '').trim(),
     is_unai: quote.is_unai,

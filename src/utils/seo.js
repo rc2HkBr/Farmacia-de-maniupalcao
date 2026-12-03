@@ -1,3 +1,5 @@
+import { brand, brandHelpers } from '../config/brand.js';
+
 function setMetaTag(selector, attrName, attrVal, content) {
   let el = document.head.querySelector(selector);
   if (!el) {
@@ -20,8 +22,10 @@ function setJsonLd(id, payload) {
 }
 
 export function applySeo({
-  title = 'Farmácia Colatto — Fórmulas manipuladas e dermocosméticos em Unaí-MG',
-  description = 'Farmácia de manipulação em Unaí-MG. Envie sua receita, receba o orçamento pelo WhatsApp, retire na Rua São José, 768 ou receba em casa.',
+  title = brand.copy.metaTitle ||
+    `${brand.name} — Fórmulas manipuladas e dermocosméticos em ${brandHelpers.cityUfDash}`,
+  description = brand.copy.metaDescription ||
+    `Farmácia de manipulação em ${brandHelpers.cityUfDash}. Envie sua receita, receba o orçamento pelo WhatsApp, retire na ${brandHelpers.streetLine} ou receba em casa.`,
   image = '/assets/banners/hero-desktop.webp',
   product = null,
   settings = {},
@@ -34,36 +38,36 @@ export function applySeo({
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[property="og:image"]', 'property', 'og:image', absImage);
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', window.location.href);
-  setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'Farmácia Colatto');
+  setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', brand.name);
   setMetaTag('meta[property="og:type"]', 'property', 'og:type', product ? 'product' : 'website');
 
-  setJsonLd('ld-colatto-local', {
+  setJsonLd('ld-local-business', {
     '@context': 'https://schema.org',
     '@type': 'Pharmacy',
-    name: 'Farmácia Colatto',
+    name: brand.name,
     url: window.location.origin,
-    email: settings.email || 'atendimento@farmaciacolatto.com.br',
-    telephone: settings.phone_primary || '(38) 3676-1498',
+    email: settings.email || brand.email,
+    telephone: settings.phone_primary || brand.phones[0],
     address: {
       '@type': 'PostalAddress',
-      streetAddress: settings.address || 'Rua São José, 768 — Centro',
-      addressLocality: 'Unaí',
-      addressRegion: 'MG',
-      postalCode: '38610-000',
+      streetAddress: settings.address || `${brandHelpers.streetLine} — ${brand.address.district}`,
+      addressLocality: brand.address.city,
+      addressRegion: brand.address.uf,
+      postalCode: brand.address.cep,
       addressCountry: 'BR',
     },
-    openingHours: ['Mo-Fr 07:00-19:00', 'Sa 07:00-12:00'],
-    areaServed: ['Unaí - MG', 'Brasil'],
+    openingHours: brand.hours.schema,
+    areaServed: [`${brand.address.city} - ${brand.address.uf}`, 'Brasil'],
   });
 
   if (product) {
-    setJsonLd('ld-colatto-product', {
+    setJsonLd('ld-product', {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: product.name,
       description: product.description,
       image: absImage,
-      brand: { '@type': 'Brand', name: 'Farmácia Colatto' },
+      brand: { '@type': 'Brand', name: brand.name },
       offers: {
         '@type': 'Offer',
         priceCurrency: 'BRL',
@@ -73,6 +77,6 @@ export function applySeo({
       },
     });
   } else {
-    document.getElementById('ld-colatto-product')?.remove();
+    document.getElementById('ld-product')?.remove();
   }
 }

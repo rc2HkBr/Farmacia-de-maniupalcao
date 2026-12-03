@@ -1,8 +1,8 @@
-const THEME_STORAGE_KEY = 'colatto_theme';
-const PALETTE_STORAGE_KEY = 'colatto_palette';
+const THEME_STORAGE_KEY = 'store_theme';
+const PALETTE_STORAGE_KEY = 'store_palette';
 
 export const THEME_PALETTES = [
-  { id: 'botanico', name: 'Verde Botânico', swatch: '#2F5D46', description: 'Assinatura Farmácia Colatto' },
+  { id: 'botanico', name: 'Verde Botânico', swatch: '#2F5D46', description: 'Cores da marca' },
   { id: 'terracota', name: 'Terracota Clínico', swatch: '#A9563B', description: 'Acolhimento e calor editorial' },
   { id: 'areia', name: 'Areia Âmbar', swatch: '#80613F', description: 'Neutro quente atemporal' },
   { id: 'grafite', name: 'Grafite Laboratório', swatch: '#2C3B31', description: 'Monocromático contemporâneo' },
@@ -41,7 +41,7 @@ export function applyPalette(palette, { persist = false } = {}) {
     }
   }
   if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
-    window.dispatchEvent(new CustomEvent('colatto:palettechange', { detail: { palette: next } }));
+    window.dispatchEvent(new CustomEvent('store:palettechange', { detail: { palette: next } }));
   }
   return next;
 }
@@ -90,7 +90,7 @@ export function applyTheme(theme, { persist = false } = {}) {
     document.documentElement.style.colorScheme = next;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', next === 'dark' ? '#111714' : '#F7F4EC');
+      metaTheme.setAttribute('content', next === 'dark' ? '#0A0B0C' : '#FFFFFF');
     }
   }
   if (persist) {
@@ -102,7 +102,7 @@ export function applyTheme(theme, { persist = false } = {}) {
   }
   syncThemeToggles(next);
   if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
-    window.dispatchEvent(new CustomEvent('colatto:themechange', { detail: { theme: next } }));
+    window.dispatchEvent(new CustomEvent('store:themechange', { detail: { theme: next } }));
   }
   return next;
 }

@@ -15,7 +15,7 @@
   padding-block: 1.5rem 3.5rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .product-page-grid {
     grid-template-columns: 1.15fr 0.95fr;
     gap: 3rem;
@@ -215,7 +215,7 @@
   gap: 0.85rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .mobile-sticky-cta {
     display: none;
   }

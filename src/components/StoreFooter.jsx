@@ -1,18 +1,21 @@
 import React from 'react';
+import { brand, brandHelpers } from '../config/brand.js';
+import { getDutyMessage } from '../utils/duty.js';
 
 export function StoreFooter({ settings = {} }) {
-  const storeName = settings.store_name || 'Farmácia Colatto';
-  const legalName = settings.legal_name || 'Floriano Antonio Ratkiewicz Ltda – ME';
-  const cnpj = settings.cnpj || '15.515.874/0001-59';
-  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
-  const whatsappRaw = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
-  const instagram = settings.instagram || '@farmaciacolatto';
-  const hours = settings.support_hours || 'Seg a sex, 07h às 19h | Sáb, 07h às 12h';
-  const phonePrimary = settings.phone_primary || '(38) 3676-1498';
-  const phoneSecondary = settings.phone_secondary || '(38) 3676-7002';
-  const pharmacist = settings.pharmacist_name || 'Farmacêutica Responsável';
-  const crf = settings.pharmacist_crf || 'CRF-MG 00000';
+  const storeName = settings.store_name || brand.name;
+  const legalName = settings.legal_name || brand.legalName;
+  const cnpj = settings.cnpj || brand.cnpj;
+  const address = settings.address || brandHelpers.fullAddress;
+  const email = settings.email || brand.email;
+  const whatsappRaw = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
+  const instagram = settings.instagram || brand.instagram;
+  const hours = settings.support_hours || brand.hours.short;
+  const phonePrimary = settings.phone_primary || brand.phones[0];
+  const phoneSecondary = settings.phone_secondary || brand.phones[1];
+  const pharmacist = settings.pharmacist_name || brand.pharmacist.name;
+  const crf = settings.pharmacist_crf || brand.pharmacist.crf;
+  const dutyMessage = getDutyMessage(settings?.duty);
   const anvisaNotice =
     settings.anvisa_notice ||
     'Venda sob prescrição de profissional habilitado, podendo este ser o nosso farmacêutico. A automedicação pode representar risco à saúde.';
@@ -24,9 +27,9 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-grid footer-grid--compact">
             <div className="footer-col footer-col--brand">
               <div className="footer-brand">
-                Farmácia <span>Colatto</span>
+                {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
               </div>
-              <p>Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em Unaí-MG.</p>
+              <p>{brand.copy.footerBlurb || `Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em ${brandHelpers.cityUfDash}.`}</p>
               <p style={{ marginTop: '0.5rem' }}>
                 <strong>{pharmacist}</strong> · {crf}
               </p>
@@ -37,7 +40,7 @@ export function StoreFooter({ settings = {} }) {
               <h3>Catálogo</h3>
               <ul>
                 <li><a href="/catalogo?lancamento=true">Novidades</a></li>
-                <li><a href="/catalogo?modalidade=pronta_entrega_unai">Pronta entrega Unaí</a></li>
+                <li><a href="/catalogo?modalidade=pronta_entrega_unai">Pronta entrega {brand.address.city}</a></li>
                 <li><a href="/categoria/dermocosmeticos">Dermocosméticos</a></li>
                 <li><a href="/categoria/imunidade-vitaminas">Vitaminas</a></li>
                 <li><a href="/categoria/protocolos">Protocolos</a></li>
@@ -60,11 +63,13 @@ export function StoreFooter({ settings = {} }) {
               <ul>
                 <li>
                   <a href={`https://wa.me/${whatsappRaw}`} target="_blank" rel="noopener noreferrer">
-                    WhatsApp (38) 99826-9950
+                    WhatsApp {brandHelpers.whatsappDisplay}
                   </a>
                 </li>
-                <li><a href={`tel:+55${phonePrimary.replace(/\D+/g, '')}`}>{phonePrimary}</a></li>
-                <li><a href={`tel:+55${phoneSecondary.replace(/\D+/g, '')}`}>{phoneSecondary}</a></li>
+                {[phonePrimary, phoneSecondary].filter(Boolean).map((phone) => (
+                  <li key={phone}><a href={`tel:+55${phone.replace(/\D+/g, '')}`}>{phone}</a></li>
+                ))}
+                {dutyMessage && <li className="footer-duty">{dutyMessage.text}</li>}
                 <li><a href={`mailto:${email}`}>{email}</a></li>
                 <li>{hours}</li>
               </ul>
@@ -88,7 +93,7 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-bottom">
             <div>© {new Date().getFullYear()} {storeName} · {legalName} · CNPJ {cnpj}</div>
             <div>{address}</div>
-            <div>Fórmulas manipuladas sob prescrição. Retirada na farmácia ou entrega em Unaí.</div>
+            <div>Fórmulas manipuladas sob prescrição. Retirada na farmácia ou entrega em {brand.address.city}.</div>
           </div>
         </div>
       </div>

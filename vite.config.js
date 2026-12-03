@@ -4,10 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import brandPlugin from './clients/vitePlugin.js';
 
-function clothStoreApiPlugin() {
+function localApiPlugin() {
   return {
-    name: 'clothstore-local-api',
+    name: 'local-api',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url || !req.url.startsWith('/api/')) {
@@ -92,12 +93,15 @@ export default defineConfig(({ mode }) => {
   // Expõe apenas a flag de acesso aberto ao admin (uso local), mantendo o
   // restante da configuração (ex.: DATABASE_URL) fora do processo.
   const fileEnv = loadEnv(mode, process.cwd(), '');
+  if (fileEnv.CLIENT && !process.env.CLIENT) {
+    process.env.CLIENT = fileEnv.CLIENT;
+  }
   if (fileEnv.ADMIN_OPEN_ACCESS === 'true') {
     process.env.ADMIN_OPEN_ACCESS = 'true';
   }
 
   return {
-    plugins: [react(), tailwindcss(), clothStoreApiPlugin()],
+    plugins: [brandPlugin(), react(), tailwindcss(), localApiPlugin()],
     // Porta fixa para não colidir com outros projetos locais (ex.: 5173 costuma estar ocupada).
     server: {
       port: 5230,

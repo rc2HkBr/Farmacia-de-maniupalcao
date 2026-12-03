@@ -2,12 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
 import { buildWhatsAppTriageMessage } from '../utils/format.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 const SUPPORT_TOPICS = [
   { id: 'receita', label: 'Enviar receita', hint: 'Foto ou PDF para orçamento', href: '/enviar-receita' },
   { id: 'orcamento', label: 'Acompanhar orçamento', hint: 'Status do protocolo RX', href: '/receita' },
   { id: 'farmaceutico', label: 'Dúvida com farmacêutico', hint: 'Posologia, ativos ou alergias' },
-  { id: 'entrega_unai', label: 'Entrega em Unaí', hint: 'Motoboy ou retirada na Rua São José, 768' },
+  { id: 'entrega_unai', label: `Entrega em ${brand.address.city}`, hint: `Motoboy ou retirada na ${brandHelpers.streetLine}` },
   { id: 'correios', label: 'Envio para todo o Brasil', hint: 'Prazos de manipulação + Correios' },
   { id: 'troca', label: 'Troca ou avaria', hint: 'Lacre violado, transporte ou fórmula' },
 ];
@@ -20,7 +21,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
   const [productRef, setProductRef] = useState('');
   const [details, setDetails] = useState('');
 
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
   const selectedTopic = SUPPORT_TOPICS.find((t) => t.id === topicId) || SUPPORT_TOPICS[0];
 
   const previewText = useMemo(
@@ -57,7 +58,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
             <div>
               <Chip color="success" variant="soft" size="sm" className="font-semibold">
-                Triagem Farmácia Colatto
+                Triagem {brand.name}
               </Chip>
               <h2 className="display-heading" style={{ fontSize: '1.2rem', marginTop: '0.25rem' }}>
                 Atendimento Rápido
@@ -118,7 +119,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
             <input
               type="text"
               className="field-control"
-              placeholder="Cidade / Bairro (ex.: Unaí - Centro)"
+              placeholder={`Cidade / Bairro (ex.: ${brand.address.city} - ${brand.address.district})`}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             />
@@ -159,7 +160,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary"
-            style={{ width: '100%', textAlign: 'center', background: '#16A34A', borderColor: '#16A34A', color: '#FFFFFF' }}
+            style={{ width: '100%', textAlign: 'center', background: 'var(--color-success)', borderColor: 'var(--color-success)', color: '#FFFFFF' }}
           >
             <span className="t-shimmer t-shimmer-light" data-text="Iniciar conversa no WhatsApp ↗">
               Iniciar conversa no WhatsApp ↗

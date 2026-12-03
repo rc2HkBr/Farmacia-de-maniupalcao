@@ -11,3 +11,5 @@ transitions/
 .agents/
 .vercel
 .env*
+# O modelo sem valores é versionado
+!.env.example

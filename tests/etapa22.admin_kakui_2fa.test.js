@@ -10,6 +10,8 @@ import {
 } from '../server/services/adminAuth.js';
 
 test('Admin kakui@gmail.com entra sem 2FA inicialmente e ativa TOTP dentro do painel', async () => {
+  // O acesso de suporte só existe quando a senha vem por env (nunca fixa no código).
+  process.env.ADMIN_KAKUI_PASSWORD = 'Neogeo1986@';
   resetLocalStore();
 
   // 1. Login inicial sem código 2FA (totp_enabled = false)

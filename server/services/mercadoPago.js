@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { brand, brandHelpers } from '../config/brand.js';
 
 function getAccessToken() {
   return process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() || '';
@@ -51,7 +52,11 @@ export async function createMercadoPagoPayment({
   if (!token) {
     const fakeId = `mp_sandbox_${crypto.randomBytes(6).toString('hex')}`;
     if (paymentMethod === 'pix') {
-      const qrText = `00020126580014BR.GOV.BCB.PIX0136colatto-unai-sandbox-${order.order_number}5204000053039865406${amount.toFixed(2)}5802BR5916FARMACIA COLATTO6004UNAI62070503***6304ABCD`;
+      const stripAccents = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+      const pixName = stripAccents(brand.name);
+      const pixCity = stripAccents(brand.address.city);
+      const tlv = (id, value) => `${id}${String(value.length).padStart(2, '0')}${value}`;
+      const qrText = `00020126580014BR.GOV.BCB.PIX0136${brand.slug}-${pixCity.toLowerCase()}-sandbox-${order.order_number}5204000053039865406${amount.toFixed(2)}5802BR${tlv('59', pixName)}${tlv('60', pixCity)}62070503***6304ABCD`;
       return {
         mp_payment_id: fakeId,
         mp_status: 'pending',
@@ -101,7 +106,7 @@ export async function createMercadoPagoPayment({
 
   const payload = {
     transaction_amount: amount,
-    description: `Pedido ${order.order_number} — Farmácia Colatto Unaí-MG`,
+    description: `Pedido ${order.order_number} — ${brand.name} ${brandHelpers.cityUfDash}`,
     external_reference: order.order_number,
     notification_url: `${getWebhookBaseUrl()}/api/webhooks/mercadopago`,
     payer: {
@@ -144,7 +149,7 @@ export async function createMercadoPagoPayment({
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
-      'X-Idempotency-Key': `colatto-${order.order_number}-${paymentMethod}`,
+      'X-Idempotency-Key': `${brand.slug}-${order.order_number}-${paymentMethod}`,
     },
     body: JSON.stringify(payload),
   });

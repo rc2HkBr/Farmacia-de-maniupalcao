@@ -59,7 +59,7 @@ async function request(url, options = {}) {
   return exec;
 }
 
-const HOME_STORAGE_KEY = 'colatto_home_v1';
+const HOME_STORAGE_KEY = 'store_home_v1';
 const HOME_STORAGE_MAX_AGE_MS = 10 * 60 * 1000;
 
 function readStoredHome() {
@@ -84,12 +84,16 @@ function storeHome(data) {
 }
 
 export const apiClient = {
-  getHome() {
+  /**
+   * Vitrine da home. Se houver cópia guardada no navegador, ela aparece na hora e
+   * `onUpdate(dadosNovos)` é chamado quando a versão atual chegar. Assim o aviso
+   * de plantão (e preços/estoque) nunca fica atrasado na mesma visita.
+   */
+  getHome(onUpdate) {
     const fresh = request('/api/storefront/home', { cacheable: true }).then(storeHome);
     const stored = readStoredHome();
     if (stored) {
-      // mostra a vitrine guardada na hora; a versão nova já fica salva para a próxima visita
-      fresh.catch(() => {});
+      fresh.then((data) => onUpdate?.(data)).catch(() => {});
       return Promise.resolve(stored);
     }
     return fresh;

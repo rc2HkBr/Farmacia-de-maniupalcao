@@ -1,6 +1,7 @@
 import { getPublicSettings } from '../db/catalogRepo.js';
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { onlyDigits, formatCep } from '../utils/formatters.js';
+import { brand, brandHelpers, digits } from '../config/brand.js';
 
 const STATE_ZONE_RATES = {
   // Tabela de contingência quando provedor externo (Melhor Envio / SuperFrete / Correios) estiver indisponível
@@ -60,8 +61,8 @@ export function isUnaiCep(cepDigits, settings = {}) {
   const clean = onlyDigits(cepDigits);
   if (clean.length !== 8) return false;
   const num = Number(clean);
-  const start = Number(onlyDigits(settings.unai_cep_start || '38610000'));
-  const end = Number(onlyDigits(settings.unai_cep_end || '38629999'));
+  const start = Number(onlyDigits(settings.unai_cep_start || brand.localDelivery.cepStart));
+  const end = Number(onlyDigits(settings.unai_cep_end || brand.localDelivery.cepEnd));
   return num >= start && num <= end;
 }
 
@@ -74,7 +75,7 @@ export async function lookupViaCep(cepDigits) {
     return {
       cep: formatCep(clean),
       uf: inferStateFromCep(clean),
-      localidade: isUnaiCep(clean) ? 'Unaí' : '',
+      localidade: isUnaiCep(clean) ? brand.address.city : '',
       bairro: '',
       logradouro: '',
       source: 'offline_fallback',
@@ -103,7 +104,7 @@ export async function lookupViaCep(cepDigits) {
     return {
       cep: formatCep(clean),
       uf: inferStateFromCep(clean),
-      localidade: isUnaiCep(clean) ? 'Unaí' : '',
+      localidade: isUnaiCep(clean) ? brand.address.city : '',
       bairro: '',
       logradouro: '',
       source: 'fallback',
@@ -191,7 +192,7 @@ async function queryExternalCorreiosProvider({ originCep, destCep, pkg }) {
           to: { postal_code: destCep },
           products: [
             {
-              id: 'colatto-pkg',
+              id: `${brand.slug}-pkg`,
               width: pkg.dimensionsCm.width,
               height: pkg.dimensionsCm.height,
               length: pkg.dimensionsCm.length,
@@ -209,7 +210,7 @@ async function queryExternalCorreiosProvider({ originCep, destCep, pkg }) {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'FarmaciaColatto/1.0 (atendimento@farmaciacolatto.com.br)',
+        'User-Agent': `${brand.name.replace(/\s+/g, '')}/1.0 (${brand.email})`,
       },
       body: JSON.stringify(body),
       signal: controller.signal,
@@ -337,10 +338,10 @@ export async function calculateShippingQuote({
     if (!pkg.hasDropshipping || splitMixedShipping) {
       options.push({
         code: 'unai_motoboy',
-        carrier: 'Motoboy Unaí-MG',
-        label: `Motoboy Unaí (${resolvedNeighborhood?.name || 'Centro'})`,
+        carrier: `Motoboy ${brandHelpers.cityUfDash}`,
+        label: `Motoboy ${brand.address.city} (${resolvedNeighborhood?.name || 'Centro'})`,
         description: pkg.isMixedCart
-          ? 'Entrega imediata apenas dos itens de Pronta Entrega Unaí; itens sob encomenda seguem no prazo do fornecedor.'
+          ? `Entrega imediata apenas dos itens de Pronta Entrega ${brand.address.city}; itens sob encomenda seguem no prazo do fornecedor.`
           : resolvedNeighborhood?.delivery_note || 'Entrega no mesmo dia para pedidos pagos até 16h',
         price_cents: motoboyPrice,
         original_price_cents: motoboyBaseFee,
@@ -354,8 +355,8 @@ export async function calculateShippingQuote({
       if (settings.local_pickup_enabled) {
         options.push({
           code: 'unai_retirada',
-          carrier: 'Farmácia Colatto Unaí',
-          label: 'Retirada na Farmácia Colatto (Grátis)',
+          carrier: `${brand.name} ${brand.address.city}`,
+          label: `Retirada na ${brand.name} (Grátis)`,
           description: `${settings.local_pickup_address} • ${settings.local_pickup_hours}`,
           price_cents: 0,
           original_price_cents: 0,
@@ -369,22 +370,22 @@ export async function calculateShippingQuote({
       // Carrinho com dropshipping (ou misto em envio único) em Unaí
       options.push({
         code: 'unai_hub_recebimento',
-        carrier: 'Entrega Local Unaí (após chegada)',
-        label: `Envio único + Motoboy Unaí (${resolvedNeighborhood?.name || 'Centro'})`,
-        description: `Consolidamos seu pedido após despacho do fornecedor (${pkg.dropMinDays}–${pkg.dropMaxDays} dias úteis) e entregamos via motoboy em Unaí.`,
+        carrier: `Entrega Local ${brand.address.city} (após chegada)`,
+        label: `Envio único + Motoboy ${brand.address.city} (${resolvedNeighborhood?.name || 'Centro'})`,
+        description: `Consolidamos seu pedido após despacho do fornecedor (${pkg.dropMinDays}–${pkg.dropMaxDays} dias úteis) e entregamos via motoboy em ${brand.address.city}.`,
         price_cents: motoboyPrice,
         original_price_cents: motoboyBaseFee,
         free_applied: qualifiesFreeShipping,
         deadline_min_days: pkg.dropMinDays + 2,
         deadline_max_days: pkg.dropMaxDays + 4,
-        deadline_label: `${pkg.dropMinDays + 2} a ${pkg.dropMaxDays + 4} dias úteis (preparo + entrega em Unaí)`,
+        deadline_label: `${pkg.dropMinDays + 2} a ${pkg.dropMaxDays + 4} dias úteis (preparo + entrega em ${brand.address.city})`,
       });
     }
   }
 
   // Cotações Correios (sempre disponíveis para todo Brasil e também opção para dropshipping em Unaí)
   const externalCorreios = await queryExternalCorreiosProvider({
-    originCep: settings.origin_cep || '38610000',
+    originCep: settings.origin_cep || digits(brand.address.cep),
     destCep: cleanCep,
     pkg,
   });
@@ -409,7 +410,7 @@ export async function calculateShippingQuote({
       description:
         pkg.hasDropshipping
           ? `Inclui ${prepMin}–${prepMax} dias úteis de preparo do fornecedor + transporte Correios.`
-          : 'Postagem imediata a partir de Unaí-MG com código de rastreio.',
+          : `Postagem imediata a partir de ${brandHelpers.cityUfDash} com código de rastreio.`,
       price_cents: finalPrice,
       original_price_cents: c.price_cents,
       free_applied: applyFree,
@@ -424,20 +425,20 @@ export async function calculateShippingQuote({
     cep: formatCep(cleanCep),
     is_unai: localUnai,
     uf,
-    city: address?.localidade || (localUnai ? 'Unaí' : ''),
+    city: address?.localidade || (localUnai ? brand.address.city : ''),
     address,
     neighborhoods,
     is_mixed_cart: pkg.isMixedCart,
     split_mixed_shipping: Boolean(splitMixedShipping),
     mixed_cart_notice: pkg.isMixedCart
-      ? 'Seu pedido combina itens de Pronta Entrega em Unaí e itens sob encomenda (dropshipping). Você pode escolher envio único no prazo maior ou entregas separadas.'
+      ? `Seu pedido combina itens de Pronta Entrega em ${brand.address.city} e itens sob encomenda (dropshipping). Você pode escolher envio único no prazo maior ou entregas separadas.`
       : null,
     free_shipping: {
       threshold_cents: activeFreeThreshold,
       subtotal_cents: pkg.subtotalCents,
       missing_cents: missingForFreeCents,
       qualified: qualifiesFreeShipping,
-      region_label: localUnai ? 'Unaí-MG' : uf === 'MG' || uf === 'DF' ? 'MG e DF' : 'Brasil',
+      region_label: localUnai ? brandHelpers.cityUfDash : uf === 'MG' || uf === 'DF' ? 'MG e DF' : 'Brasil',
     },
     package: pkg,
     options,

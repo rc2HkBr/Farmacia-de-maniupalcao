@@ -8,6 +8,7 @@ import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
+import { brand, brandHelpers } from '../config/brand.js';
 import {
   bindErrorClearOnInput,
   calcPixCents,
@@ -109,12 +110,12 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
 
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxInstallments = Number(settings.max_installments ?? 3);
-  const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+  const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
   const selectedVariant =
     product.variants.find((v) => Number(v.id) === Number(selectedVariantId)) ||
     product.variants[0];
   const quoteText = encodeURIComponent(
-    `Olá Farmácia Colatto! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
+    `Olá ${brand.name}! Tenho dúvida sobre "${product.name}" (${selectedVariant?.size || ''}). Link: ${window.location.href}`
   );
 
   const isAvailable =
@@ -268,7 +269,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
 
         <div className="colatto-product-info">
           <div className="colatto-product-meta">
-            {isUnaiVariant ? <span className="rx-badge">Manipulado em Unaí</span> : null}
+            {isUnaiVariant ? <span className="rx-badge">Manipulado em {brand.address.city}</span> : null}
             {prescriptionRequired ? (
               <span className="rx-badge rx-badge--danger">Sob prescrição</span>
             ) : null}
@@ -334,7 +335,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
             {isUnaiVariant ? (
               <>
-                <strong>Manipulado em Unaí:</strong> retirada na Rua São José, 768, ou entrega por
+                <strong>Manipulado em {brand.address.city}:</strong> retirada na {brandHelpers.streetLine}, ou entrega por
                 motoboy após a fórmula ficar pronta. O prazo é confirmado no orçamento.
               </>
             ) : (
@@ -439,7 +440,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
             <div className="colatto-fact">
               <strong>Registro</strong>
-              <span>{product.regulatory_note ? 'Conferido pela farmácia' : 'Farmácia Colatto'}</span>
+              <span>{product.regulatory_note ? 'Conferido pela farmácia' : brand.name}</span>
             </div>
           </div>
 
@@ -458,7 +459,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 type="text"
                 inputMode="numeric"
                 maxLength={9}
-                placeholder="38610-000"
+                placeholder={brand.address.cep}
                 value={cepInputVal}
                 onChange={(e) => {
                   const d = e.target.value.replace(/\D+/g, '').slice(0, 8);
@@ -576,7 +577,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 <AnimatedAccordionPanel>
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
-                      <strong>Unaí-MG:</strong> retirada na Rua São José, 768, Centro, ou entrega por
+                      <strong>{brandHelpers.cityUfDash}:</strong> retirada na {brandHelpers.streetLine}, {brand.address.district}, ou entrega por
                       motoboy após a manipulação.
                     </p>
                     <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
@@ -651,7 +652,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   </div>
                   {q.answer ? (
                     <div style={{ marginTop: '0.4rem', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Farmácia Colatto:</strong> {q.answer}
+                      <strong>{brand.name}:</strong> {q.answer}
                     </div>
                   ) : null}
                 </Card>
@@ -703,7 +704,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             {formatBRL(priceCents)}
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--color-success)' }}>
-            {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : 'Manipulado em Unaí'}
+            {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : `Manipulado em ${brand.address.city}`}
           </div>
         </div>
         {prescriptionRequired ? (

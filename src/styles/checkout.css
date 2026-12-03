@@ -5,7 +5,7 @@
   padding-block: 2rem 4rem;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1024px) {
   .checkout-grid {
     grid-template-columns: 1.35fr 0.85fr;
     align-items: start;
@@ -47,7 +47,7 @@
   gap: 0.85rem;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 640px) {
   .field-grid.cols-2 {
     grid-template-columns: 1fr 1fr;
   }
@@ -381,7 +381,7 @@
   letter-spacing: -0.02em;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .summary-box {
     position: static;
   }
@@ -407,7 +407,7 @@
 }
 
 /* Celular estreito: mostra o nome só no passo atual; os outros ficam só com o número */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .co-step-btn {
     font-size: 0;
     gap: 0;
@@ -419,4 +419,281 @@
     font-size: 0.74rem;
     gap: 6px;
   }
+}
+
+/* ==========================================================================
+   Classes do checkout que substituem estilos inline (P1-3)
+   ========================================================================== */
+.ck-page-center {
+  padding-block: 4rem;
+  text-align: center;
+}
+.ck-page-narrow {
+  max-width: 640px;
+}
+.ck-title-sm {
+  font-size: 1.8rem;
+}
+.ck-title-md {
+  font-size: 2rem;
+}
+.ck-title-lg {
+  font-size: 2.2rem;
+}
+.ck-title-xs {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.ck-title-section {
+  font-size: 1.35rem;
+}
+.ck-lead {
+  color: var(--text-secondary);
+  margin: 0.75rem 0 1.5rem;
+}
+.ck-muted {
+  color: var(--text-secondary);
+}
+.ck-actions-center {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.ck-confirmation {
+  padding-block: 2.5rem 4rem;
+  max-width: 760px;
+}
+.ck-confirmation-mark {
+  margin-bottom: 0.75rem;
+}
+.ck-confirmation-title {
+  margin-top: 0.65rem;
+}
+.ck-confirmation-subtitle {
+  color: var(--text-secondary);
+  margin: 0.4rem 0 1.25rem;
+}
+.ck-pix-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+.ck-pix-qr {
+  border: 1px solid var(--border-subtle);
+}
+.ck-pix-copy {
+  width: 100%;
+  max-width: 520px;
+  text-align: left;
+}
+.ck-pix-copy-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.ck-note-success {
+  font-size: 0.78rem;
+  color: var(--color-success);
+  margin-top: 0.35rem;
+}
+.ck-note-success-sm {
+  font-size: 0.8rem;
+  color: var(--color-success);
+  margin-top: 0.35rem;
+}
+.ck-note-danger {
+  font-size: 0.78rem;
+  color: var(--color-danger);
+  margin-top: 0.35rem;
+}
+.ck-boleto-box {
+  background: var(--bg-surface);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+.ck-boleto-code {
+  font-family: monospace;
+  margin: 0.4rem 0;
+}
+.ck-order-summary {
+  text-align: left;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.ck-actions-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.ck-header-row {
+  padding-top: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ck-back-link {
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+.ck-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.ck-checkbox-row--tight {
+  margin-top: 0.5rem;
+}
+.ck-step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+.ck-step-actions--end {
+  justify-content: flex-end;
+}
+.ck-grid-offset {
+  margin-top: 0.85rem;
+}
+.ck-mixed-box {
+  background: var(--accent-soft);
+  padding: 0.75rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.85rem;
+}
+.ck-mixed-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.ck-radio-inner {
+  display: flex;
+  gap: 0.65rem;
+}
+.ck-radio-inner--top {
+  align-items: flex-start;
+}
+.ck-radio-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.ck-shipping-empty {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+.ck-price-success {
+  color: var(--color-success);
+}
+.ck-card-box {
+  padding: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 0.75rem;
+}
+.ck-card-brand {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+.ck-card-holder-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.ck-card-holder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ck-card-hint {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+.ck-card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+}
+.ck-cash-box {
+  padding: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-top: 0.25rem;
+}
+.ck-cash-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.ck-cash-change {
+  margin-top: 0.75rem;
+}
+.ck-cash-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.ck-review-list {
+  display: grid;
+  gap: 0.85rem;
+}
+.ck-review-item {
+  padding: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.ck-review-text {
+  font-size: 0.85rem;
+}
+.ck-summary-heading {
+  font-size: 1.45rem;
+  margin-bottom: 0.85rem;
+}
+.ck-summary-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+.ck-summary-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+.ck-coupon-wrap {
+  margin-bottom: 0.65rem;
+}
+.ck-coupon-row {
+  display: flex;
+  gap: 0.45rem;
+}
+.ck-coupon-applied {
+  color: var(--color-success);
+  font-size: 0.78rem;
+  margin-bottom: 0.65rem;
+}
+.ck-summary-discount {
+  color: var(--color-success);
+}
+.ck-summary-footnote {
+  margin: 0.75rem 0 0;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
 }

@@ -1,8 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { initTheme } from './utils/theme.js';
+import { migrateLegacyKeys } from './utils/storageKeys.js';
 import { App } from './App.jsx';
 
+migrateLegacyKeys();
 initTheme();
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

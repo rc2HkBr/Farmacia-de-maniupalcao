@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { decryptSensitive, encryptSensitive } from '../utils/crypto.js';
 import { checkRateLimit, getClientIp } from './rateLimit.js';
+import { brand } from '../config/brand.js';
 
 const SESSION_COOKIE_NAME = 'clothstore_admin_session';
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -195,7 +196,7 @@ export async function authenticateAdminRequest(req) {
     return {
       id: owner?.id ?? null,
       name: owner?.name || 'Acesso aberto',
-      email: owner?.email || 'open-access@farmaciacolatto.local',
+      email: owner?.email || `open-access@${brand.domain.split('.')[0]}.local`,
       role: owner?.role || 'owner',
       totp_enabled: Boolean(owner?.totp_enabled),
       sessionId: null,
@@ -277,7 +278,7 @@ export async function revokeAllAdminSessions(adminUserId) {
 export async function setupAdminTotp(adminUserId) {
   const secret = generateBase32Secret(20);
   const encrypted = encryptSensitive(secret);
-  let email = 'admin@farmaciacolatto.com.br';
+  let email = `admin@${brand.domain}`;
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
@@ -294,7 +295,7 @@ export async function setupAdminTotp(adminUserId) {
     email = rows[0].email;
   }
 
-  const otpauthUrl = `otpauth://totp/${encodeURIComponent(`FarmaciaColatto:${email}`)}?secret=${secret}&issuer=${encodeURIComponent('Farmacia Colatto')}`;
+  const otpauthUrl = `otpauth://totp/${encodeURIComponent(`${brand.name}:${email}`)}?secret=${secret}&issuer=${encodeURIComponent(brand.name)}`;
   return { secret, otpauthUrl };
 }
 
