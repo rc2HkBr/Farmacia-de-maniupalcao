@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { NumberSubtleChange } from './NumberSubtleChange.jsx';
 import { Alert, Button, Card, Drawer } from '@heroui/react';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
@@ -477,7 +478,7 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
                 }}
               >
                 <span>Subtotal</span>
-                <strong className="tabular-nums">{formatBRL(subtotalAfterKit)}</strong>
+                <strong className="tabular-nums"><NumberSubtleChange value={subtotalAfterKit} format={formatBRL} /></strong>
               </div>
               <Shine asChild enableOnHover loop loopDelay={900} color="#FFFFFF" opacity={0.26}>
                 <Button

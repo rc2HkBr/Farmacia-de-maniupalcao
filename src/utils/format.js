@@ -246,17 +246,15 @@ export function showToast(message, { variant = 'default', durationMs = 2800 } = 
 
   while (viewport.children.length >= 3) {
     const oldest = viewport.firstElementChild;
-    if (oldest?._dismiss) {
-      oldest._dismiss();
-    } else {
-      oldest?.remove();
-    }
+    oldest._dismiss?.();
+    oldest.remove();
   }
 
   const toast = document.createElement('div');
-  const variantClass = variant === 'success' ? ' is-success' : variant === 'error' ? ' is-error' : '';
+  const isError = variant === 'error' || variant === 'danger';
+  const variantClass = variant === 'success' ? ' is-success' : isError ? ' is-error' : '';
   toast.className = `toast-card t-toast${variantClass}`;
-  toast.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+  toast.setAttribute('role', isError ? 'alert' : 'status');
 
   const text = document.createElement('span');
   text.textContent = String(message);

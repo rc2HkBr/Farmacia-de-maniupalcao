@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { NumberSubtleChange } from '../components/NumberSubtleChange.jsx';
 import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
 import { FiscalPanel } from './FiscalPanel.jsx';
@@ -12,6 +13,7 @@ import {
   formatBRL,
   formatCashLine,
   renderReasoningStreamMarkup,
+  renderThinkingStatesMarkup,
   showToast,
   startReasoningStream,
   triggerErrorShake,
@@ -231,6 +233,7 @@ export function AdminApp() {
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [tabData, setTabData] = useState(null);
   const [tabError, setTabError] = useState('');
+  const [dashboardRefreshing, setDashboardRefreshing] = useState(false);
   const [orderStageFilter, setOrderStageFilter] = useState('');
 
   // Import CSV state
@@ -263,7 +266,7 @@ export function AdminApp() {
   const loadTabData = async (tab = currentTab) => {
     setTabError('');
     setTabData(null);
-    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions') return;
+    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'ajuda' || tab === 'prescriptions') return;
     try {
       const endpointMap = {
         dashboard: '/api/admin/dashboard',
@@ -273,6 +276,7 @@ export function AdminApp() {
         duty: '/api/admin/duty',
         marketing: '/api/admin/settings',
         audit: '/api/admin/audit',
+        abc: '/api/admin/dashboard?view=abc',
       };
       const res = await adminFetch(endpointMap[tab]);
       setTabData(res);
@@ -659,6 +663,15 @@ export function AdminApp() {
     }
   };
 
+  const refreshDashboard = async () => {
+    setDashboardRefreshing(true);
+    try {
+      await loadTabData('dashboard');
+    } finally {
+      setDashboardRefreshing(false);
+    }
+  };
+
   let auditStreamLines = [];
   if (currentTab === 'audit' && tabData) {
     auditStreamLines = [
@@ -669,13 +682,7 @@ export function AdminApp() {
         (w) => `• Webhook ${w.event_id} (${w.resource_id}) — HMAC ${w.signature_valid ? 'válida' : 'inválida'}`
       ),
     ];
-    if (!auditStreamLines.length) {
-      auditStreamLines = [
-        '✓ Sistema operacional online • monitoramento de webhooks Mercado Pago ativo',
-        '• Auditoria administrativa pronta para registrar alterações de estoque e pedidos',
-        '✓ Verificação HMAC e proteção contra reenvio duplicado habilitadas',
-      ];
-    }
+
   }
 
   return (
@@ -803,31 +810,41 @@ export function AdminApp() {
         {/* DASHBOARD */}
         {currentTab === 'dashboard' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral {brand.name}
-            </h1>
+            <header className="admin-dashboard-heading">
+              <h1 className="display-heading" style={{ fontSize: '2rem' }}>
+                Visão Geral {brand.name}
+              </h1>
+              <div className="admin-refresh-controls">
+                <Button type="button" variant="outline" size="sm" isDisabled={dashboardRefreshing} onPress={refreshDashboard}>
+                  Atualizar painel
+                </Button>
+                {dashboardRefreshing && (
+                  <span dangerouslySetInnerHTML={{ __html: renderThinkingStatesMarkup(['Consultando indicadores…']) }} />
+                )}
+              </div>
+            </header>
             <div className="kpi-grid">
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Hoje</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_today_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.sales_today_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Vendas Mês</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_month_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.sales_month_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Ticket Médio</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.ticket_avg_cents)}</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.ticket_avg_cents} format={formatBRL} /></div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Margem Bruta Est.</div>
                 <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
-                  {formatBRL(tabData.metrics.gross_margin_cents)}
+                  <NumberSubtleChange value={tabData.metrics.gross_margin_cents} format={formatBRL} />
                 </div>
               </Card>
               <Card className="kpi-card rounded-none shadow-none">
                 <div className="kpi-label">Cancelamento</div>
-                <div className="kpi-value">{tabData.metrics.cancellation_rate_pct}%</div>
+                <div className="kpi-value"><NumberSubtleChange value={tabData.metrics.cancellation_rate_pct} format={(value) => `${value}%`} /></div>
               </Card>
             </div>
 
@@ -1353,7 +1370,7 @@ export function AdminApp() {
         {currentTab === 'fiscal' ? <FiscalPanel /> : null}
         {currentTab === 'integrations' ? <IntegrationsPanel /> : null}
         {currentTab === 'pdv' ? <PdvPanel /> : null}
-        {currentTab === 'abc' ? <AbcPanel /> : null}
+        {currentTab === 'abc' && tabData ? <AbcPanel sales={tabData.sales} /> : null}
         {currentTab === 'ajuda' ? <HelpPanel /> : null}
         {currentTab === 'import' ? (
           <>
@@ -1807,17 +1824,18 @@ export function AdminApp() {
             <Card className="admin-panel rounded-none shadow-none" ref={auditStreamRef}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
                 <h2 className="display-heading" style={{ fontSize: '1.3rem', margin: 0 }}>
-                  Stream de Eventos em Tempo Real
+                  Atividade recente
                 </h2>
-                <Chip color="success" variant="soft" size="sm">
-                  Ao vivo
-                </Chip>
               </div>
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: renderReasoningStreamMarkup(auditStreamLines, { id: 'admin-audit-stream' }),
-                }}
-              />
+              {auditStreamLines.length ? (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: renderReasoningStreamMarkup(auditStreamLines, { id: 'admin-audit-stream' }),
+                  }}
+                />
+              ) : (
+                <p>Nenhum evento recente registrado.</p>
+              )}
             </Card>
 
             <Card className="admin-panel rounded-none shadow-none">

@@ -3,6 +3,7 @@ import { Button, Dropdown, SearchField } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { closeDropdownMenu, formatBRL, openDropdownMenu } from '../utils/format.js';
+import { NumberPopIn } from './NumberPopIn.jsx';
 import { ThemeToggleButton } from './ThemeToggleButton.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 import { getDutyMessage } from '../utils/duty.js';
@@ -242,7 +243,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                 isIconOnly
                 id="open-cart-btn"
                 className="icon-btn relative"
-                aria-label="Abrir sacola de compras"
+                aria-label={cartCount > 0 ? `Abrir sacola de compras (${cartCount} ${cartCount === 1 ? 'item' : 'itens'})` : 'Abrir sacola de compras'}
                 onPress={() => onOpenCart?.()}
               >
                 <IconBag />
@@ -253,7 +254,7 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
                 >
                   <span className="t-badge-dot">
                     <span className="cart-badge tabular-nums" id="header-cart-badge">
-                      {cartCount}
+                      <NumberPopIn value={cartCount} />
                     </span>
                   </span>
                 </span>

@@ -53,7 +53,7 @@ export function createCatalog() {
       id: 1,
       name: `Insumos & Ativos ${brand.shortName}`,
       code: 'COL-ATIVOS',
-      origin_cep: '38610000',
+      origin_cep: '38610026',
       lead_time_min_days: 0,
       lead_time_max_days: 1,
       contact_email: brand.email,

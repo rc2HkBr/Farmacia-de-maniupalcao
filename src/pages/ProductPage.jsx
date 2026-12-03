@@ -125,6 +125,9 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const installmentCents = Math.round(priceCents / Math.min(3, maxInstallments));
   const activeImg = product.images[activeImageIdx] || product.images[0] || {};
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
+  const prescriptionParams = new URLSearchParams({ produto: product.name });
+  if (selectedVariant?.sku) prescriptionParams.set('variante', selectedVariant.sku);
+  const prescriptionHref = `/enviar-receita?${prescriptionParams}`;
   const prescriptionRequired = Boolean(product.prescription_required);
 
   const handleSelectVariant = (vid) => setSelectedVariantId(Number(vid));
@@ -320,6 +323,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                       type="button"
                       className={Number(v.id) === Number(selectedVariant?.id) ? 'is-active' : ''}
                       disabled={out}
+                      aria-pressed={Number(v.id) === Number(selectedVariant?.id)}
                       aria-label={`${v.size}${out ? ' esgotado' : ''}`}
                       onClick={() => handleSelectVariant(v.id)}
                     >
@@ -330,6 +334,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 })}
               </div>
             </div>
+          ) : selectedVariant?.size ? (
+            <p className="colatto-price-note"><strong>Apresentação</strong> · {selectedVariant.size}</p>
           ) : null}
 
           <div className={`lead-time-box ${isUnaiVariant ? 'is-unai' : 'is-drop'}`} style={{ marginTop: '0.9rem' }}>
@@ -361,7 +367,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   className="font-semibold"
                   onPress={() =>
                     navigate(
-                      `/enviar-receita?produto=${encodeURIComponent(product.slug)}&variante=${encodeURIComponent(selectedVariant?.sku || '')}`,
+                      prescriptionHref,
                       { transitionTypes: ['push', 'nav-forward'] }
                     )
                   }
@@ -508,6 +514,13 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             </div>
           </div>
 
+          {!prescriptionRequired && (
+            <p className="colatto-price-note" style={{ marginTop: '0.85rem' }}>
+              Precisa de outra dosagem ou apresentação?{' '}
+              <a href={prescriptionHref} className="section-link">Solicitar orçamento personalizado</a>
+            </p>
+          )}
+
           <div className="colatto-product-sections">
             <Accordion variant="surface" defaultExpandedKeys={['desc']} className="rounded-sm">
               <Accordion.Item id="desc">
@@ -529,7 +542,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               <Accordion.Item id="ativos">
                 <Accordion.Heading>
                   <Accordion.Trigger className="display-heading text-base font-semibold uppercase">
-                    Ativos & posologia
+                    Composição e modo de uso
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
@@ -542,7 +555,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                       <strong>Dose:</strong> {product.dosage}
                     </p>
                     <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                      <strong>Posologia:</strong> {product.posology || product.care_instructions}
+                      <strong>Posologia:</strong> {product.posology}
                     </p>
                   </Accordion.Body>
                 </AnimatedAccordionPanel>
@@ -713,7 +726,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             variant="primary"
             id="mobile-rx-btn"
             className="rounded-sm font-semibold"
-            onPress={() => navigate('/enviar-receita')}
+            onPress={() => navigate(prescriptionHref)}
           >
             Enviar receita
           </Button>

@@ -13,7 +13,7 @@ export default {
   name: 'Farmácia Colatto',
   shortName: 'Colatto',
   wordmark: 'COLATTO', // texto do logo tipográfico (header, footer, admin, favicon)
-  legalName: 'Floriano Antonio Ratkiewicz Ltda – ME',
+  legalName: 'Floriano Antônio Ratkiewicz Ltda',
   cnpj: '15.515.874/0001-59',
   segment: 'Manipulação, homeopatia e drogaria',
   foundedYear: 2012,
@@ -36,7 +36,7 @@ export default {
     district: 'Centro',
     city: 'Unaí',
     uf: 'MG',
-    cep: '38610-000',
+    cep: '38610-026',
   },
   localDelivery: { cepStart: '38610000', cepEnd: '38629999' },
   hours: {
