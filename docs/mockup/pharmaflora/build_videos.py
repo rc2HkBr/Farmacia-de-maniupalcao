@@ -213,58 +213,38 @@ def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     VIDEO.mkdir(parents=True, exist_ok=True)
 
-    # Produção — capítulos com a voz da farmacêutica.
+    # Produção — reels completos, com a voz da farmacêutica.
     build(
-        "bastidores", "processo", 8, 20,
-        lines=["Pesagem", "e conferência"],
-        kicker="ETAPA 01",
-        subtitle="Cada grama importa",
+        "processo", "processo", 0, 52,
+        lines=["Processo de", "produção"],
+        kicker="POR DENTRO DA FARMÁCIA",
+        subtitle="Do recebimento à entrega",
         dark=False,
-        badge_label="ETAPA 01 · PESAGEM",
-        poster_at=19,
+        badge_label="PROCESSO DE PRODUÇÃO",
+        poster_at=30,
         zoom="in",
     )
     build(
-        "conferencia", "processo", 32, 20,
-        lines=["Conferência", "e identificação"],
-        kicker="ETAPA 02",
-        subtitle="Cada etapa registrada",
-        dark=False,
-        badge_label="ETAPA 02 · CONFERÊNCIA",
-        poster_at=2.2,
-        zoom="out",
-    )
-    build(
-        "qualidade", "qualidade", 15, 30,
+        "qualidade", "qualidade", 0, 58,
         lines=["Controle de", "qualidade"],
-        kicker="ETAPA 03",
+        kicker="QUALIDADE",
         subtitle="Cada detalhe importa",
         dark=False,
-        badge_label="ETAPA 03 · QUALIDADE",
-        poster_at=13.8,
+        badge_label="CONTROLE DE QUALIDADE",
+        poster_at=12,
         zoom="in",
     )
 
-    # Sobre nós — donos e equipe.
+    # Sobre nós — donos e equipe, reel completo da premiação.
     build(
-        "premio", "premio", 0, 32,
+        "premio", "premio", 0, 57,
         lines=["Mérito", "Empresarial"],
         kicker="2026",
         subtitle="25 anos de história",
         dark=True,
         badge_label="2026 · MÉRITO EMPRESARIAL",
-        poster_at=31.8,
+        poster_at=31.7,
         zoom="in",
-    )
-    build(
-        "quemfaz", "processo", 0, 14,
-        lines=["Quem faz a", "Pharma Flora"],
-        kicker="NOSSA EQUIPE",
-        subtitle="Gente de Unaí, para Unaí",
-        dark=False,
-        badge_label="NOSSA EQUIPE",
-        poster_at=2.4,
-        zoom="out",
     )
 
     story_photo()

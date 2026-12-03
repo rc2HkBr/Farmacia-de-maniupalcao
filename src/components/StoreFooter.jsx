@@ -39,7 +39,9 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-grid footer-grid--compact">
             <div className="footer-col footer-col--brand">
               <div className="footer-brand">
-                {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
+                <span className="footer-brand-text t-shimmer" data-text={brand.name}>
+                  {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
+                </span>
               </div>
               <p>{brand.copy.footerBlurb || `Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em ${brandHelpers.cityUfDash}.`}</p>
               {showPharmacist ? (
@@ -53,7 +55,7 @@ export function StoreFooter({ settings = {} }) {
             <div className="footer-col">
               <h3>Catálogo</h3>
               <ul>
-                <li><a href="/catalogo?lancamento=true">Novidades</a></li>
+                <li><a href="/categoria/suplementos">Suplementos</a></li>
                 <li><a href="/catalogo?modalidade=pronta_entrega_unai">Pronta entrega {brand.address.city}</a></li>
                 <li><a href="/categoria/dermocosmeticos">Dermocosméticos</a></li>
                 <li><a href="/categoria/imunidade-vitaminas">Vitaminas</a></li>

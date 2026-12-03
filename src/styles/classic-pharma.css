@@ -198,12 +198,98 @@ html[data-client='pharmaflora'] .header-rx-link:hover {
 }
 
 /* Botões ------------------------------------------------------------------ */
-html[data-client='pharmaflora'] .btn,
+html[data-client='pharmaflora'] :is(.btn, .button),
 html[data-client='pharmaflora'] [data-slot='button'] {
-  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
   font-family: var(--font-body);
   letter-spacing: 0.01em;
   text-transform: none;
+}
+
+html[data-client='pharmaflora'] :is(.btn, .button, .header-rx-link)::after {
+  content: '';
+  position: absolute;
+  inset: -40% -70%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-client='pharmaflora'] :is(.btn, .button, .header-rx-link):hover::after {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+html[data-client='pharmaflora'] :is(.btn-primary, .button--primary),
+html[data-client='pharmaflora'] .header-rx-link {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(135deg, #1b2f24 0%, #2c5541 54%, #4e8268 100%) !important;
+  color: var(--text-on-accent, #ffffff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.18),
+    0 12px 26px -14px rgba(32, 53, 43, 0.72) !important;
+  transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+}
+
+html[data-client='pharmaflora'] :is(.btn-primary, .button--primary):hover:not(:disabled),
+html[data-client='pharmaflora'] .header-rx-link:hover {
+  filter: brightness(1.1) saturate(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.16),
+    0 18px 32px -14px rgba(32, 53, 43, 0.72) !important;
+}
+
+html[data-client='pharmaflora'] :is(.btn-primary, .button--primary):active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+html[data-client='pharmaflora'] :is(.btn-outline, .button--outline) {
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 24%, var(--border-subtle)) !important;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, var(--accent-primary) 5%) !important;
+  color: var(--text-primary) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 8px 18px -18px rgba(32, 53, 43, 0.35);
+  transition: transform 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+html[data-client='pharmaflora'] :is(.btn-outline, .button--outline):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-subtle)) !important;
+  background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated)) !important;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 12px 24px -18px rgba(32, 53, 43, 0.45);
+}
+
+html[data-client='pharmaflora'] :is(.btn-ghost, .button--ghost):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent) !important;
+}
+
+html[data-client='pharmaflora'] .icon-btn:hover {
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  box-shadow: 0 8px 18px -16px rgba(32, 53, 43, 0.45);
+}
+
+html[data-client='pharmaflora'] .pharma-quality-actions .button--primary {
+  background: linear-gradient(135deg, #6fa58c 0%, #3f7359 58%, #2f5d46 100%) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='pharmaflora'] :is(.btn, .button, .header-rx-link)::after {
+    display: none;
+  }
 }
 
 /* Hero -------------------------------------------------------------------- */

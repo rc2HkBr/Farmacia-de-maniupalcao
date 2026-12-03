@@ -336,6 +336,9 @@ export function CheckoutPage({ settings = {} }) {
           ? { prescription_protocol: rxOverride.protocol, prescription_token: rxOverride.token }
           : { items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })) }),
       });
+      if (brand.shipping?.localOnly) {
+        quote.options = (quote.options || []).filter((option) => option.code.startsWith('unai_'));
+      }
       setShippingQuote(quote);
       setDraft((prev) => {
         const next = { ...prev };
@@ -544,10 +547,10 @@ export function CheckoutPage({ settings = {} }) {
   }
 
   const PAYMENT_LABELS = {
-    pix: 'Pix pelo site (5% OFF)',
-    credit_card: 'Cartão de Crédito pelo site',
-    debit_card: 'Cartão de Débito pelo site',
-    boleto: 'Boleto Bancário',
+    pix: 'Mercado Pago — Pix (online)',
+    credit_card: 'Mercado Pago — Cartão de crédito (online)',
+    debit_card: 'Mercado Pago — Cartão de débito (online)',
+    boleto: 'Mercado Pago — Boleto (online)',
     cash: 'Dinheiro (entrega/retirada)',
     pix_pickup: 'Pix na retirada',
     card_machine_credit: 'Crédito na maquininha',
@@ -945,19 +948,32 @@ export function CheckoutPage({ settings = {} }) {
   };
 
   return (
-    <section className="container">
-      <div className="ck-header-row">
-        <h1 className="display-heading ck-title-lg">
-          Finalizar Compra
-        </h1>
-        <Link
-          href="/catalogo"
-          transitionTypes={['nav-back']}
-          className="ck-back-link"
-        >
-          ← Voltar e continuar comprando
-        </Link>
-      </div>
+    <>
+      <header className="checkout-topbar">
+        <div className="container checkout-topbar-inner">
+          <a href="/" className="checkout-topbar-brand" aria-label={`${brand.name} — página inicial`}>
+            <img src="/brand/logo-mark.png" alt="" width="34" height="34" />
+            <span>{brand.shortName}</span>
+          </a>
+          <span className="checkout-topbar-secure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="10" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+            Compra segura
+          </span>
+          <Link href="/catalogo" transitionTypes={['nav-back']} className="checkout-topbar-back">
+            ← Voltar ao catálogo
+          </Link>
+        </div>
+      </header>
+
+      <section className="container checkout-page">
+        <div className="ck-header-row">
+          <h1 className="display-heading ck-title-lg">
+            Finalizar Compra
+          </h1>
+        </div>
 
       {checkoutError ? (
         <Alert status="danger" className="mt-4">
@@ -1273,7 +1289,9 @@ export function CheckoutPage({ settings = {} }) {
               ))
             ) : (
               <p className="ck-shipping-empty">
-                Informe seu CEP acima para calcular Motoboy {brand.address.city} ou Correios (Mini Envios, PAC e SEDEX).
+                {brand.shipping?.localOnly
+                  ? `Entregamos somente em ${brand.address.city} por motoboy. Confira o CEP ou fale com a equipe pelo WhatsApp.`
+                  : `Informe seu CEP acima para calcular Motoboy ${brand.address.city} ou Correios (Mini Envios, PAC e SEDEX).`}
               </p>
             )}
             <div className="ck-step-actions">
@@ -1286,13 +1304,22 @@ export function CheckoutPage({ settings = {} }) {
             </div>
           </Card>
 
-          {/* 4. Pagamento */}
+          {/* 3. Pagamento */}
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 3}>
             <div className="checkout-step-head">
-              <span className="step-badge">4</span>
+              <span className="step-badge">3</span>
               <h2 className="display-heading ck-title-section">
-                Pagamento (Mercado Pago)
+                Pagamento online
               </h2>
+              <span className="ck-online-chip">Mercado Pago</span>
+            </div>
+
+            <div className="ck-online-payment">
+              <strong>Escolha Mercado Pago para pagar online</strong>
+              <p>
+                Pix ou cartão processados pelo Mercado Pago. O pedido só é confirmado depois da
+                aprovação do pagamento.
+              </p>
             </div>
 
             <label className={`radio-option ${draft.payment_method === 'pix' ? 'is-selected' : ''}`}>
@@ -1305,7 +1332,7 @@ export function CheckoutPage({ settings = {} }) {
                   onChange={() => updateDraft({ payment_method: 'pix' })}
                 />
                 <span>
-                  <strong>Pix — 5% de desconto</strong>
+                  <strong>Pix pelo Mercado Pago (online) — 5% OFF</strong>
                   <div className="ck-radio-desc">
                     Aprovação imediata, QR Code com validade de 30 minutos.
                   </div>
@@ -1326,7 +1353,7 @@ export function CheckoutPage({ settings = {} }) {
                   onChange={() => updateDraft({ payment_method: 'credit_card' })}
                 />
                 <span>
-                  <strong>Cartão de Crédito (até {maxInstallments}x)</strong>
+                  <strong>Cartão pelo Mercado Pago (online) — até {maxInstallments}x</strong>
                   <div className="ck-radio-desc">
                     Até {noInterestInstallments}x sem juros • Processamento seguro Mercado Pago (Mercado Livre).
                   </div>
@@ -1512,7 +1539,7 @@ export function CheckoutPage({ settings = {} }) {
                     onChange={() => updateDraft({ payment_method: 'boleto' })}
                   />
                   <span>
-                    <strong>Boleto Bancário</strong>
+                    <strong>Boleto pelo Mercado Pago (online)</strong>
                     <div className="ck-radio-desc">
                       Vencimento em 2 dias úteis • Compensação em até 48h.
                     </div>
@@ -1896,6 +1923,7 @@ export function CheckoutPage({ settings = {} }) {
           </p>
         </Card>
       </form>
-    </section>
+      </section>
+    </>
   );
 }

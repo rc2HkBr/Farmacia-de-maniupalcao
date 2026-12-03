@@ -73,9 +73,15 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           <li>
             <strong>{brandHelpers.cityUfDash}:</strong> retirada gratuita na {address} ou entrega via motoboy após a fórmula ficar pronta.
           </li>
-          <li>
-            <strong>Demais cidades do Brasil:</strong> postagem nos Correios após a conclusão da manipulação, somando o prazo de transporte da modalidade escolhida.
-          </li>
+          {brand.shipping?.localOnly ? (
+            <li>
+              <strong>Outras cidades:</strong> não fazemos envio pelos Correios. Fale com a equipe pelo WhatsApp para verificar a possibilidade de entrega.
+            </li>
+          ) : (
+            <li>
+              <strong>Demais cidades do Brasil:</strong> postagem nos Correios após a conclusão da manipulação, somando o prazo de transporte da modalidade escolhida.
+            </li>
+          )}
         </ul>
 
         <h2>4. Prazos de Reembolso</h2>

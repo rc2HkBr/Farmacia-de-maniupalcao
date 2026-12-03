@@ -38,14 +38,17 @@ function variant(id, sku, packaging, size, price, cost, stock, extra = {}) {
 
 export function createCatalog() {
   const categories = [
-    { id: 1, name: 'Emagrecimento & Metabolismo', slug: 'emagrecimento', description: 'Fórmulas de apoio ao metabolismo, controle do apetite e composição corporal.', sort_order: 1, active: true },
-    { id: 2, name: 'Dermocosméticos & Skincare', slug: 'dermocosmeticos', description: 'Séruns, gel-creme e ativos para uma rotina de pele simples e eficaz.', sort_order: 2, active: true },
-    { id: 3, name: 'Queda Capilar', slug: 'queda-capilar', description: 'Shampoos, tônicos e fórmulas para fortalecer fios e couro cabeludo.', sort_order: 3, active: true },
-    { id: 4, name: 'Imunidade & Vitaminas', slug: 'imunidade-vitaminas', description: 'Vitaminas, minerais e suplementos manipulados para a sua rotina.', sort_order: 4, active: true },
-    { id: 5, name: 'Saúde Esportiva', slug: 'saude-esportiva', description: 'Pré-treino, creatina e fórmulas para energia e recuperação.', sort_order: 5, active: true },
-    { id: 6, name: 'Sono & Ansiedade', slug: 'sono-ansiedade', description: 'Fitoterápicos e fórmulas de apoio ao descanso e ao equilíbrio emocional.', sort_order: 6, active: true },
-    { id: 7, name: 'Florais & Homeopatia', slug: 'florais-homeopatia', description: 'Florais, homeopatia e cuidados integrativos sob orientação.', sort_order: 7, active: true },
-    { id: 8, name: 'Protocolos', slug: 'protocolos', description: 'Combinações de três fórmulas com desconto especial.', sort_order: 8, active: true },
+    { id: 9, name: 'Suplementos', slug: 'suplementos', description: 'Creatina, vitaminas, ômega 3 e suplementos para a sua rotina.', sort_order: 1, active: true },
+    { id: 10, name: 'Higiene Bucal', slug: 'higiene-bucal', description: 'Cremes dentais, escovas, fio dental e cuidados bucais.', sort_order: 2, active: true },
+    { id: 11, name: 'Infantil & Bebê', slug: 'infantil', description: 'Leites infantis, fraldas e cuidados para o bebê.', sort_order: 3, active: true },
+    { id: 1, name: 'Emagrecimento & Metabolismo', slug: 'emagrecimento', description: 'Fórmulas de apoio ao metabolismo, controle do apetite e composição corporal.', sort_order: 4, active: true },
+    { id: 2, name: 'Dermocosméticos & Skincare', slug: 'dermocosmeticos', description: 'Séruns, gel-creme e ativos para uma rotina de pele simples e eficaz.', sort_order: 5, active: true },
+    { id: 3, name: 'Queda Capilar', slug: 'queda-capilar', description: 'Shampoos, tônicos e fórmulas para fortalecer fios e couro cabeludo.', sort_order: 6, active: true },
+    { id: 4, name: 'Imunidade & Vitaminas', slug: 'imunidade-vitaminas', description: 'Vitaminas, minerais e suplementos manipulados para a sua rotina.', sort_order: 7, active: true },
+    { id: 5, name: 'Saúde Esportiva', slug: 'saude-esportiva', description: 'Pré-treino, creatina e fórmulas para energia e recuperação.', sort_order: 8, active: true },
+    { id: 6, name: 'Sono & Ansiedade', slug: 'sono-ansiedade', description: 'Fitoterápicos e fórmulas de apoio ao descanso e ao equilíbrio emocional.', sort_order: 9, active: true },
+    { id: 7, name: 'Florais & Homeopatia', slug: 'florais-homeopatia', description: 'Florais, homeopatia e cuidados integrativos sob orientação.', sort_order: 10, active: true },
+    { id: 8, name: 'Protocolos', slug: 'protocolos', description: 'Combinações de três fórmulas com desconto especial.', sort_order: 11, active: true },
   ];
 
   const suppliers = [

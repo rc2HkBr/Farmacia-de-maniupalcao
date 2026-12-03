@@ -216,7 +216,7 @@ export function App() {
   }
 
   return (
-    <div id="app-shell">
+    <div id="app-shell" className={pathname === '/checkout' ? 'is-checkout-page' : undefined}>
       <StoreHeader
         currentPath={fullPath}
         cartCount={cartCount}

@@ -110,7 +110,9 @@ const FAQ_ITEMS = [
     id: 'faq-entrega',
     title: `Vocês entregam fora de ${brand.address.city}?`,
     content:
-      `Enviíamos para todo o Brasil pelos Correios com rastreamento. O prazo de manipulação é somado ao prazo de transporte. Para ${brand.address.city}, a entrega é feita por motoboy após a fórmula ficar pronta.`,
+      brand.shipping?.localOnly
+        ? `Entregamos somente em ${brand.address.city}, por motoboy, após a fórmula ficar pronta. Para outras cidades, fale com a equipe pelo WhatsApp para verificar a possibilidade.`
+        : `Enviamos para todo o Brasil pelos Correios com rastreamento. O prazo de manipulação é somado ao prazo de transporte. Para ${brand.address.city}, a entrega é feita por motoboy após a fórmula ficar pronta.`,
   },
 ];
 
@@ -360,13 +362,18 @@ export function HomePage({ onOpenCart }) {
           </div>
 
           <div className="colatto-hero-media">
-            <img
-              src={banner.image_desktop_url}
-              alt={`Frascos e potes de fórmulas manipuladas da ${brand.name}`}
-              width="960"
-              height="1200"
-              fetchPriority="high"
-            />
+            <picture>
+              {banner.image_mobile_url ? (
+                <source media="(max-width: 767px)" srcSet={banner.image_mobile_url} />
+              ) : null}
+              <img
+                src={banner.image_desktop_url}
+                alt={`Frascos e potes de fórmulas manipuladas da ${brand.name}`}
+                width="960"
+                height="1200"
+                fetchPriority="high"
+              />
+            </picture>
             <div className="colatto-floating-card colatto-floating-card--top">
               <IconFlask />
               <strong>Manipulado em {brand.address.city}</strong>

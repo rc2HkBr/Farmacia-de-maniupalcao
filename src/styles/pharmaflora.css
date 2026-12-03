@@ -18,6 +18,43 @@ html[data-client='pharmaflora'] .footer-brand::before {
   vertical-align: middle;
 }
 
+/* Mesmo brilho da assinatura RC2 aplicado à marca da farmácia. */
+html[data-client='pharmaflora'] .footer-brand {
+  position: relative;
+}
+
+html[data-client='pharmaflora'] .footer-brand::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  -webkit-mask: url('/brand/logo-mark.png') center / contain no-repeat;
+  mask: url('/brand/logo-mark.png') center / contain no-repeat;
+  background: linear-gradient(90deg, transparent 40%, #ffe0ae99 50%, transparent 60%) 100% 0 / 400% 100% no-repeat;
+  animation: t-shimmer 3200ms linear infinite;
+}
+
+html[data-client='pharmaflora'] .footer-brand .footer-brand-text.t-shimmer {
+  --shimmer-base: #ffffff;
+  --shimmer-highlight: #ffe0ae;
+  --shimmer-dur: 3200ms;
+  --shimmer-band: 400% 100%;
+  --shimmer-ease: linear;
+  display: inline-block;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='pharmaflora'] .footer-brand::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* Seções de identidade real da Pharma Flora (HeroUI) ---------------------- */
 html[data-client='pharmaflora'] .pharma-editorial {
   display: grid;
@@ -932,5 +969,19 @@ html[data-client='pharmaflora'][data-theme='dark'] .pharma-quality-band {
     gap: 0.5rem;
     font-size: 0.6rem;
     letter-spacing: 0.08em;
+  }
+}
+
+/* Mobile primeiro: desliga efeitos contínuos e blur que pesam no celular. */
+@media (max-width: 767px) {
+  html[data-client='pharmaflora'] .footer-brand::after,
+  html[data-client='pharmaflora'] .footer-brand-text.t-shimmer::before {
+    display: none;
+  }
+
+  html[data-client='pharmaflora'] .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--header-bg);
   }
 }

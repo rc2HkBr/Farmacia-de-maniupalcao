@@ -8,7 +8,7 @@ import { brand, brandHelpers } from '../config/brand.js';
 import { getDutyMessage } from '../utils/duty.js';
 
 const NAV_LINKS = [
-  { href: '/catalogo?lancamento=true', label: 'Novidades' },
+  { href: '/categoria/suplementos', label: 'Suplementos' },
   { href: '/sobre', label: 'Sobre nós' },
   { href: '/catalogo?modalidade=pronta_entrega_unai', label: 'Pronta Entrega' },
   { href: '/categoria/dermocosmeticos', label: 'Dermocosméticos' },
@@ -17,6 +17,9 @@ const NAV_LINKS = [
 
 const CATEGORY_MENU_LINKS = [
   { href: '/catalogo', label: 'Todo o Catálogo' },
+  { href: '/categoria/suplementos', label: 'Suplementos' },
+  { href: '/categoria/higiene-bucal', label: 'Higiene Bucal' },
+  { href: '/categoria/infantil', label: 'Infantil & Bebê' },
   { href: '/categoria/emagrecimento', label: 'Emagrecimento & Metabolismo' },
   { href: '/categoria/dermocosmeticos', label: 'Dermocosméticos & Skincare' },
   { href: '/categoria/queda-capilar', label: 'Queda Capilar' },
