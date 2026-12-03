@@ -274,6 +274,7 @@ export function HomePage({ onOpenCart }) {
   const maxNoInterest = Math.min(3, Number(data?.settings?.max_installments ?? 3));
   const bestsellers = data?.sections?.bestsellers || [];
   const launches = data?.sections?.launches || [];
+  const heroBanner = data?.banners?.[0] || {};
   const claimedSharedSlugs = new Set();
   const claimSharedName = (slug) => {
     if (!slug || claimedSharedSlugs.has(slug)) return undefined;
@@ -365,13 +366,24 @@ export function HomePage({ onOpenCart }) {
             </figure>
           ) : (
             <div className="colatto-hero-media">
-              <img
-                src="/assets/banners/hero-mobile.webp"
-                alt={`Fórmulas e cuidados da ${brand.name}`}
-                width="720"
-                height="900"
-                fetchPriority="high"
-              />
+              <picture>
+                {heroBanner.image_mobile_url ? (
+                  <source media="(max-width: 767px)" srcSet={heroBanner.image_mobile_url} />
+                ) : null}
+                <img
+                  src={heroBanner.image_desktop_url || '/assets/banners/hero-desktop.webp'}
+                  alt={`Fórmulas e cuidados da ${brand.name}`}
+                  width="960"
+                  height="1200"
+                  fetchPriority="high"
+                />
+              </picture>
+              {brand.foundedYear ? (
+                <div className="colatto-hero-seal" aria-hidden="true">
+                  <strong>{Math.max(1, new Date().getFullYear() - Number(brand.foundedYear))}</strong>
+                  <span>anos</span>
+                </div>
+              ) : null}
             </div>
           )}
         </div>

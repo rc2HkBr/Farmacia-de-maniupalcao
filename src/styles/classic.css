@@ -980,3 +980,302 @@ html[data-client='colatto'] .prep-active-text {
 html[data-client='colatto'] .product-card-badge .chip__label {
   color: var(--accent-electric-ink) !important;
 }
+
+/* ==========================================================================
+   Refino de presença — Colatto no mesmo nível visual da Pharma Flora,
+   mantendo a identidade sépia/dourada e os vídeos de preparo.
+   ========================================================================== */
+html[data-client='colatto'] .colatto-hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--band-paper);
+  background:
+    radial-gradient(58% 70% at 84% 10%, rgba(214, 183, 124, 0.2), transparent 70%),
+    radial-gradient(48% 58% at 8% 92%, rgba(47, 93, 70, 0.5), transparent 72%),
+    linear-gradient(135deg, #16261e 0%, #1f3b2e 52%, #2f5d46 100%);
+  border-bottom: 0;
+}
+
+html[data-client='colatto'] .colatto-hero::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 45%, transparent 0 31%, rgba(247, 242, 232, 0.08) 31.2% 31.6%, transparent 31.8% 42%, rgba(247, 242, 232, 0.05) 42.2% 42.5%, transparent 42.7%),
+    linear-gradient(90deg, rgba(16, 24, 19, 0.2), transparent 45%);
+}
+
+html[data-client='colatto'] .colatto-hero-inner,
+html[data-client='colatto'] .colatto-hero > .container {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-client='colatto'] .colatto-kicker {
+  color: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-kicker::before {
+  background: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-title {
+  color: var(--band-paper);
+}
+
+html[data-client='colatto'] .colatto-title em {
+  color: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-sub {
+  color: rgba(247, 242, 232, 0.78);
+}
+
+html[data-client='colatto'] .colatto-proof {
+  color: rgba(247, 242, 232, 0.78);
+}
+
+html[data-client='colatto'] .colatto-proof svg {
+  color: #d6b77c;
+}
+
+html[data-client='colatto'] .colatto-hero-media {
+  position: relative;
+  border: 1px solid rgba(247, 242, 232, 0.22);
+  border-radius: 24px;
+  background: #e9e0d5;
+  box-shadow: 0 40px 80px -38px rgba(0, 0, 0, 0.62);
+}
+
+html[data-client='colatto'] .colatto-hero-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html[data-client='colatto'] .colatto-hero-seal {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border: 2px solid rgba(247, 242, 232, 0.74);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e1c58f 0%, #b08d57 100%);
+  color: #1f1a14;
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.7), inset 0 0 0 4px rgba(247, 242, 232, 0.18);
+  transform: rotate(6deg);
+}
+
+html[data-client='colatto'] .colatto-hero-seal strong {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+html[data-client='colatto'] .colatto-hero-seal span {
+  font-family: var(--font-body);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Botões com presença */
+html[data-client='colatto'] :is(.btn, .button, .header-rx-link) {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-client='colatto'] :is(.btn, .button, .header-rx-link)::after {
+  content: '';
+  position: absolute;
+  inset: -40% -70%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 244, 214, 0.34) 50%, transparent 62%);
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-client='colatto'] :is(.btn, .button, .header-rx-link):hover::after {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+html[data-client='colatto'] :is(.btn-primary, .button--primary) {
+  border: 1px solid rgba(247, 242, 232, 0.18) !important;
+  background: linear-gradient(135deg, #1f3b2e 0%, #2f5d46 100%) !important;
+  color: var(--band-paper) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 26px -14px rgba(31, 59, 46, 0.7) !important;
+}
+
+html[data-client='colatto'] :is(.btn-primary, .button--primary):hover:not(:disabled) {
+  filter: brightness(1.1) saturate(1.05);
+  transform: translateY(-1px);
+}
+
+html[data-client='colatto'] .header-rx-link {
+  border: 1px solid rgba(31, 26, 20, 0.12) !important;
+  background: linear-gradient(135deg, #e1c58f 0%, #c4a166 55%, #b08d57 100%) !important;
+  color: #1f1a14 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 22px -14px rgba(31, 26, 20, 0.5);
+}
+
+html[data-client='colatto'] :is(.btn-outline, .button--outline) {
+  border: 1px solid color-mix(in srgb, var(--accent-electric) 38%, var(--border-subtle)) !important;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--accent-soft)) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-client='colatto'] :is(.btn-outline, .button--outline):hover:not(:disabled) {
+  border-color: var(--accent-electric) !important;
+  background: var(--accent-soft) !important;
+  transform: translateY(-1px);
+}
+
+html[data-client='colatto'] .colatto-hero .button--primary {
+  border-color: rgba(31, 26, 20, 0.16) !important;
+  background: linear-gradient(135deg, #e1c58f 0%, #c4a166 55%, #b08d57 100%) !important;
+  color: #1f1a14 !important;
+}
+
+html[data-client='colatto'] .colatto-hero .btn-outline,
+html[data-client='colatto'] .colatto-hero .button--outline {
+  border-color: rgba(247, 242, 232, 0.42) !important;
+  background: rgba(247, 242, 232, 0.06) !important;
+  color: #f7f2e8 !important;
+}
+
+html[data-client='colatto'] .colatto-hero .btn-outline:hover,
+html[data-client='colatto'] .colatto-hero .button--outline:hover {
+  border-color: #f7f2e8 !important;
+  background: #f7f2e8 !important;
+  color: #1f3b2e !important;
+}
+
+/* Cards flutuantes */
+html[data-client='colatto'] .product-card {
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  box-shadow:
+    0 1px 2px rgba(31, 59, 46, 0.04),
+    0 16px 32px -26px rgba(31, 59, 46, 0.42);
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+html[data-client='colatto'] .product-card:hover {
+  border-color: var(--accent-electric);
+  transform: translateY(-3px);
+  box-shadow:
+    0 1px 2px rgba(31, 59, 46, 0.04),
+    0 22px 42px -26px rgba(31, 59, 46, 0.48);
+}
+
+html[data-client='colatto'] .product-card-media {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+html[data-client='colatto'] .colatto-goal {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  box-shadow: 0 10px 24px -24px rgba(31, 59, 46, 0.4);
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+html[data-client='colatto'] .colatto-goal:hover {
+  border-color: var(--accent-electric);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -24px rgba(31, 59, 46, 0.45);
+}
+
+html[data-client='colatto'] .review-card {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 18px 36px -30px rgba(31, 59, 46, 0.4);
+}
+
+html[data-client='colatto'] .prep-step {
+  border-radius: 14px;
+  box-shadow: 0 10px 22px -24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-client='colatto'] .prep-video-frame {
+  border-radius: 20px;
+}
+
+/* Modo escuro: verde profundo + dourado, sem preto puro */
+html[data-client='colatto'][data-theme='dark'] {
+  --bg-primary: #0f1712;
+  --bg-surface: #151f19;
+  --bg-elevated: #1b2821;
+  --text-primary: #f4ecdf;
+  --text-secondary: #c7bcaa;
+  --text-muted: #a29584;
+  --border-subtle: rgba(244, 236, 223, 0.13);
+  --border-strong: rgba(244, 236, 223, 0.28);
+  --header-bg: rgba(15, 23, 18, 0.92);
+  --accent-electric: #d6b77c;
+  --accent-electric-text: #d6b77c;
+  --accent-soft: #22362a;
+  --band-ink: #0b110d;
+  --band-paper: #f4ecdf;
+}
+
+html[data-client='colatto'][data-theme='dark'] .colatto-hero {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-client='colatto'][data-theme='dark'] :is(.btn-primary, .button--primary) {
+  border-color: rgba(31, 26, 20, 0.18) !important;
+  background: linear-gradient(135deg, #e6cd9a 0%, #c4a166 55%, #b08d57 100%) !important;
+  color: #1f1a14 !important;
+}
+
+html[data-client='colatto'][data-theme='dark'] :is(.btn-outline, .button--outline) {
+  border-color: rgba(244, 236, 223, 0.4) !important;
+  background: rgba(247, 242, 232, 0.06) !important;
+  color: #f4ecdf !important;
+}
+
+html[data-client='colatto'][data-theme='dark'] :is(.btn-outline, .button--outline):hover:not(:disabled) {
+  border-color: #f4ecdf !important;
+  background: #f4ecdf !important;
+  color: #1f3b2e !important;
+}
+
+@media (max-width: 767px) {
+  html[data-client='colatto'] .colatto-hero-seal {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 62px;
+    height: 62px;
+  }
+
+  html[data-client='colatto'] .colatto-hero-seal strong {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='colatto'] :is(.btn, .button, .header-rx-link)::after {
+    display: none;
+  }
+
+  html[data-client='colatto'] .colatto-hero-seal {
+    transform: none;
+  }
+}
