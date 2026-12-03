@@ -732,6 +732,235 @@ html[data-client='colatto'] .prep-caption {
   }
 }
 
+/* Texto do passo ativo: só aparece no celular (no desktop cada passo já mostra o seu). */
+html[data-client='colatto'] .prep-active-text {
+  display: none;
+}
+
+/* Celular: home mais enxuta e vídeos do preparo adaptados -------------- */
+@media (max-width: 640px) {
+  /* Hero */
+  html[data-client='colatto'] .colatto-hero-inner {
+    gap: 1.5rem;
+    padding-block: 1.6rem 1.4rem;
+  }
+
+  html[data-client='colatto'] .colatto-kicker {
+    margin-bottom: 0.8rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+
+  html[data-client='colatto'] .colatto-title {
+    font-size: 2.65rem;
+    line-height: 0.98;
+  }
+
+  html[data-client='colatto'] .colatto-sub {
+    margin-top: 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  html[data-client='colatto'] .colatto-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+  }
+
+  html[data-client='colatto'] .colatto-actions .btn,
+  html[data-client='colatto'] .colatto-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    height: auto;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  html[data-client='colatto'] .colatto-actions .btn *,
+  html[data-client='colatto'] .colatto-actions button * {
+    white-space: normal;
+  }
+
+  html[data-client='colatto'] .colatto-proof {
+    display: none;
+  }
+
+  html[data-client='colatto'] .colatto-hero-media img {
+    aspect-ratio: 16 / 10;
+  }
+
+  html[data-client='colatto'] .colatto-floating-card {
+    display: none;
+  }
+
+  html[data-client='colatto'] .colatto-hero-stats dd {
+    font-size: 1.35rem;
+  }
+
+  /* Faixa de confiança em 2 colunas */
+  html[data-client='colatto'] .colatto-trust-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  html[data-client='colatto'] .colatto-trust-item,
+  html[data-client='colatto'] .colatto-trust-item:first-child {
+    padding: 0.9rem 0.75rem;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  html[data-client='colatto'] .colatto-trust-item:nth-child(even) {
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  html[data-client='colatto'] .colatto-trust-item span {
+    display: none;
+  }
+
+  /* Títulos de seção */
+  html[data-client='colatto'] .section-title {
+    font-size: 1.95rem;
+  }
+
+  /* Como preparamos: título → vídeo → passos compactos → botão */
+  html[data-client='colatto'] .prep-section {
+    padding-block: 2.5rem;
+  }
+
+  html[data-client='colatto'] .prep-inner {
+    gap: 0;
+  }
+
+  html[data-client='colatto'] .prep-copy {
+    display: contents;
+  }
+
+  html[data-client='colatto'] .prep-copy .eyebrow { order: 1; }
+  html[data-client='colatto'] .prep-title { order: 2; }
+  html[data-client='colatto'] .prep-intro { order: 3; }
+  html[data-client='colatto'] .prep-media { order: 4; }
+  html[data-client='colatto'] .prep-steps { order: 5; }
+  html[data-client='colatto'] .prep-actions { order: 6; }
+
+  html[data-client='colatto'] .prep-title {
+    max-width: none;
+    margin: 0.5rem 0 0.6rem;
+    font-size: 2.1rem;
+  }
+
+  html[data-client='colatto'] .prep-intro {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  html[data-client='colatto'] .prep-media {
+    max-width: none;
+    margin-top: 1.25rem;
+  }
+
+  html[data-client='colatto'] .prep-video-frame {
+    aspect-ratio: 4 / 5;
+    max-height: 62svh;
+    margin-inline: auto;
+    border-radius: 12px;
+  }
+
+  /* Os vídeos são 9:16 com um painel de texto embaixo (~30%). A filmagem ocupa
+     exatamente o topo em 4:5, então mostramos só ela; o texto vem do HTML. */
+  html[data-client='colatto'] .prep-video-frame video,
+  html[data-client='colatto'] .prep-cover img {
+    object-position: 50% 0;
+  }
+
+  html[data-client='colatto'] .prep-active-text {
+    display: block;
+    min-height: 2.9em;
+    margin: 0.75rem 0 0;
+    color: rgba(244, 236, 223, 0.78);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  html[data-client='colatto'] .prep-active-text span {
+    margin-right: 0.35rem;
+    color: var(--accent-electric);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  html[data-client='colatto'] .prep-caption {
+    display: none;
+  }
+
+  html[data-client='colatto'] .prep-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+  }
+
+  html[data-client='colatto'] .prep-step {
+    flex-direction: column;
+    gap: 0.2rem;
+    height: 100%;
+    padding: 0.55rem 0.4rem;
+    text-align: center;
+    align-items: center;
+  }
+
+  html[data-client='colatto'] .prep-step__number {
+    padding-top: 0;
+    font-size: 0.62rem;
+  }
+
+  html[data-client='colatto'] .prep-step strong {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  html[data-client='colatto'] .prep-step__text {
+    display: none;
+  }
+
+  html[data-client='colatto'] .prep-actions {
+    margin-top: 1.25rem;
+    gap: 0.5rem;
+  }
+
+  html[data-client='colatto'] .prep-cta,
+  html[data-client='colatto'] .prep-cta[data-slot='button'] {
+    width: 100%;
+  }
+
+  html[data-client='colatto'] .prep-actions__note {
+    max-width: none;
+    width: 100%;
+    text-align: center;
+  }
+
+  html[data-client='colatto'] .prep-cover__label {
+    bottom: 0.9rem;
+    font-size: 0.6rem;
+  }
+}
+
 html[data-client='colatto'] .product-card-badge .chip__label {
   color: var(--accent-electric-ink) !important;
 }

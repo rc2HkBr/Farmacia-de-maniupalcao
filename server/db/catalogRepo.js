@@ -1,5 +1,5 @@
 import { hasDatabaseUrl, query, getLocalStore } from './client.js';
-import { calculateKitDiscountCents, normalizeText, sanitizeProductForPublic } from '../utils/formatters.js';
+import { calculateKitDiscountCents, normalizeText, sanitizeProductForPublic, versionAssetUrl } from '../utils/formatters.js';
 import { brand, brandHelpers, digits } from '../config/brand.js';
 
 function sortProducts(list, sortKey = 'relevancia') {
@@ -231,6 +231,11 @@ export async function getHomeData() {
       query('SELECT id, title, subtitle, cta_label, cta_href, image_desktop_url, image_mobile_url FROM banners WHERE active = TRUE ORDER BY sort_order ASC'),
     ]);
   }
+  banners = banners.map((b) => ({
+    ...b,
+    image_desktop_url: versionAssetUrl(b.image_desktop_url),
+    image_mobile_url: versionAssetUrl(b.image_mobile_url),
+  }));
 
   const formulas = allProducts.filter((p) => p.product_kind === 'formula');
   const dermocosmetics = allProducts.filter((p) => p.product_kind === 'dermocosmetico');
