@@ -175,10 +175,17 @@ html[data-client='pharmaflora'] .pharma-bts-frame {
   background: #000;
 }
 
-html[data-client='pharmaflora'] .pharma-bts-frame iframe {
+html[data-client='pharmaflora'] .pharma-bts-frame iframe,
+html[data-client='pharmaflora'] .pharma-bts-frame video {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+html[data-client='pharmaflora'] .pharma-bts-frame video {
+  display: block;
+  object-fit: cover;
+  background: #000;
 }
 
 @media (max-width: 1023px) {

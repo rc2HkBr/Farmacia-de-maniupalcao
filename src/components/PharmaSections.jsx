@@ -108,7 +108,7 @@ export function FeaturedProducts({ content }) {
 }
 
 export function BehindTheScenes({ content }) {
-  if (!content?.embed) return null;
+  if (!content?.video && !content?.embed) return null;
 
   return (
     <section className="section-block container pharma-bts" aria-labelledby="pharma-bts-title">
@@ -129,13 +129,26 @@ export function BehindTheScenes({ content }) {
 
       <Card className="pharma-bts-card rounded-none shadow-none">
         <div className="pharma-bts-frame">
-          <iframe
-            src={content.embed}
-            title={content.title}
-            loading="lazy"
-            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
-            allowFullScreen
-          />
+          {content.video ? (
+            <video
+              src={content.video}
+              poster={content.poster}
+              controls
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={content.title}
+            />
+          ) : (
+            <iframe
+              src={content.embed}
+              title={content.title}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          )}
         </div>
       </Card>
     </section>
