@@ -9,6 +9,7 @@ import { PreparationFlow } from '../components/PreparationFlow.jsx';
 import {
   EditorialFeature,
   FeaturedProducts,
+  PharmaStory,
   QualityDelivery,
 } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
@@ -127,6 +128,7 @@ export function HomePage({ onOpenCart }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [protocolSlots, setProtocolSlots] = useState([null, null, null]);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const avatarGroupRef = useRef(null);
 
   useEffect(() => {
@@ -150,7 +152,7 @@ export function HomePage({ onOpenCart }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [catalogAttempt]);
 
   useEffect(() => {
     if (!data) return;
@@ -264,51 +266,14 @@ export function HomePage({ onOpenCart }) {
     onOpenCart?.();
   };
 
-  if (error) {
-    return (
-      <section className="container" style={{ paddingBlock: '3rem' }}>
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>Erro ao carregar a vitrine</Alert.Title>
-            <Alert.Description>{error}</Alert.Description>
-          </Alert.Content>
-        </Alert>
-      </section>
-    );
-  }
-
-  if (!data) {
-    return (
-      <HomePageSkeleton
-        statusNode={
-          <ShimmeringText
-            text={`Preparando ${brand.name}…`}
-            duration={1.1}
-            wave
-            color="rgba(255, 255, 255, 0.72)"
-            shimmeringColor="#FFFFFF"
-          />
-        }
-      />
-    );
-  }
-
-  const banner = data.banners?.[0] || {
-    title: brand.copy.tagline,
-    subtitle: '',
-    cta_href: '/enviar-receita',
-    image_desktop_url: '/assets/banners/hero-desktop.webp',
-    image_mobile_url: '/assets/banners/hero-mobile.webp',
-  };
-
-  const dutyMessage = getDutyMessage(data.settings?.duty);
+  const heroMedia = brand.copy.heroMedia;
+  const dutyMessage = getDutyMessage(data?.settings?.duty);
   const dutyPillVisible = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
 
-  const pixBps = Number(data.settings?.pix_discount_bps ?? 0);
-  const maxNoInterest = Math.min(3, Number(data.settings?.max_installments ?? 3));
-  const bestsellers = data.sections?.bestsellers || [];
-  const launches = data.sections?.launches || [];
+  const pixBps = Number(data?.settings?.pix_discount_bps ?? 0);
+  const maxNoInterest = Math.min(3, Number(data?.settings?.max_installments ?? 3));
+  const bestsellers = data?.sections?.bestsellers || [];
+  const launches = data?.sections?.launches || [];
   const claimedSharedSlugs = new Set();
   const claimSharedName = (slug) => {
     if (!slug || claimedSharedSlugs.has(slug)) return undefined;
@@ -329,14 +294,11 @@ export function HomePage({ onOpenCart }) {
               </p>
             )}
             <p className="colatto-kicker">{brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}</p>
-            <div className="pharma-hero-award">
-              <span className="pharma-hero-award__mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9l6-.9L12 3.5Z" />
-                </svg>
-              </span>
-              Mérito Empresarial 2026
-            </div>
+            {brand.copy.story?.badge && (
+              <Link href="/sobre" className="pharma-hero-award">
+                {brand.copy.story.badge}
+              </Link>
+            )}
             <h1 className="colatto-title">
               {brand.copy.heroTitle.lead} <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
@@ -385,55 +347,33 @@ export function HomePage({ onOpenCart }) {
             </ul>
           </div>
 
-          <div className="colatto-hero-media">
-            <picture>
-              {banner.image_mobile_url ? (
-                <source media="(max-width: 767px)" srcSet={banner.image_mobile_url} />
-              ) : null}
+          {heroMedia ? (
+            <figure className="colatto-hero-media pharma-hero-feature">
+              <video
+                className="pharma-hero-video"
+                src={heroMedia.video}
+                poster={heroMedia.poster}
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={heroMedia.caption}
+              />
+              <figcaption>{heroMedia.caption}</figcaption>
+            </figure>
+          ) : (
+            <div className="colatto-hero-media">
               <img
-                src={banner.image_desktop_url}
-                alt={`Frascos e potes de fórmulas manipuladas da ${brand.name}`}
-                width="960"
-                height="1200"
+                src="/assets/banners/hero-mobile.webp"
+                alt={`Fórmulas e cuidados da ${brand.name}`}
+                width="720"
+                height="900"
                 fetchPriority="high"
               />
-            </picture>
-            <div className="pharma-hero-seal" aria-hidden="true">
-              <strong>25</strong>
-              <span>anos</span>
             </div>
-            <div className="colatto-floating-card colatto-floating-card--top">
-              <IconFlask />
-              <strong>Manipulado em {brand.address.city}</strong>
-              <span>Controle de qualidade por lote</span>
-            </div>
-            <div className="colatto-floating-card colatto-floating-card--bottom">
-              <IconShield />
-              <strong>Receita conferida</strong>
-              <span>Dupla checagem farmacêutica</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="container">
-          <dl className="colatto-hero-stats" aria-label={`Números da ${brand.name}`}>
-            <div>
-              <dt>Fórmulas no catálogo</dt>
-              <dd>{data.totalProducts || protocolFormulas.length || 14}</dd>
-            </div>
-            <div>
-              <dt>Desconto no protocolo</dt>
-              <dd>10%</dd>
-            </div>
-            <div>
-              <dt>Orçamento em até</dt>
-              <dd>24h</dd>
-            </div>
-            <div>
-              <dt>Retirada e entrega</dt>
-              <dd>{brand.address.city}</dd>
-            </div>
-          </dl>
+          )}
         </div>
       </section>
 
@@ -523,7 +463,7 @@ export function HomePage({ onOpenCart }) {
               </Button>
               <a
                 className="btn btn-outline"
-                href={`https://wa.me/${String(data.settings?.whatsapp || brand.whatsapp).replace(/\D+/g, '')}`}
+                href={`https://wa.me/${String(data?.settings?.whatsapp || brand.whatsapp).replace(/\D+/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -556,6 +496,25 @@ export function HomePage({ onOpenCart }) {
           </ol>
         </div>
       </section>
+
+      {error ? (
+        <section className="section-block container" aria-label="Vitrine">
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>A vitrine está temporariamente indisponível</Alert.Title>
+              <Alert.Description>
+                <Button variant="outline" onPress={() => {
+                  setError('');
+                  setCatalogAttempt((attempt) => attempt + 1);
+                }}>
+                  Tentar novamente
+                </Button>
+              </Alert.Description>
+            </Alert.Content>
+          </Alert>
+        </section>
+      ) : !data ? <HomePageSkeleton statusNode={<ShimmeringText text="Carregando fórmulas…" wave />} /> : null}
 
       {/* Mais vendidos */}
       {bestsellers.length > 0 ? (
@@ -747,7 +706,9 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {/* Sobre a farmácia (texto institucional do cliente, opcional em brand.copy.about) */}
+      {brand.copy.story ? <PharmaStory content={brand.copy.story} /> : null}
+
+      {/* Sobre a farmácia */}
       {!brand.copy.story && brand.copy.about ? (
         <section className="section-block container about-block" aria-labelledby="about-title">
           <div className="about-grid">
@@ -822,7 +783,7 @@ export function HomePage({ onOpenCart }) {
               </div>
             </div>
             <span className="section-link" style={{ pointerEvents: 'none' }}>
-              {data.settings?.instagram || brand.instagram}
+              {data?.settings?.instagram || brand.instagram}
             </span>
           </div>
 

@@ -30,6 +30,7 @@ import {
 } from '../utils/theme.js';
 import { showToast } from '../utils/format.js';
 import { MatrixLoader } from '../components/PageLoaders.jsx';
+import { CustomerOrders } from '../components/CustomerOrders.jsx';
 
 export function ProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -164,13 +165,13 @@ export function ProfilePage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <div>
           <Chip color="accent" variant="soft" size="sm" className="font-semibold mb-2">
-            HeroUI v3 • Personalização
+            Área do cliente
           </Chip>
           <h1 className="display-heading" style={{ fontSize: '2.25rem' }}>
-            Perfil do Usuário &amp; Tema do Site
+            Minha conta
           </h1>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
-            Escolha o modo claro/escuro e a paleta de cores oficial do site e salve no seu perfil.
+            Acompanhe seus pedidos, dados de contato e preferências do site.
           </p>
         </div>
         {profile ? (
@@ -195,8 +196,10 @@ export function ProfilePage() {
             </Alert>
           ) : null}
 
+          {profile ? <CustomerOrders profile={profile} /> : null}
+
           {/* Aparência e Paleta de Cores */}
-          <Card className="p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
+          <Card className="account-card p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
             <h2 className="display-heading" style={{ fontSize: '1.45rem', marginBottom: '0.75rem' }}>
               Aparência e Paleta de Cores
             </h2>
@@ -279,7 +282,7 @@ export function ProfilePage() {
 
           {/* Dados do Perfil ou Login/Cadastro */}
           {profile ? (
-            <Card className="p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
+            <Card className="account-card p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
               <h2 className="display-heading" style={{ fontSize: '1.45rem', marginBottom: '0.75rem' }}>
                 Seus Dados ({profile.email})
               </h2>
@@ -307,7 +310,13 @@ export function ProfilePage() {
               </form>
             </Card>
           ) : (
-            <Card className="p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
+            <Card className="account-card account-auth-card p-6 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none">
+              <h2 className="display-heading" style={{ fontSize: '1.45rem', marginBottom: '0.35rem' }}>
+                Acesse sua conta
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', marginBottom: '1rem' }}>
+                Entre ou crie sua conta para acompanhar pedidos, status de entrega e histórico.
+              </p>
               <Tabs selectedKey={authTab} onSelectionChange={(k) => setAuthTab(String(k))}>
                 <Tabs.ListContainer className="mb-4">
                   <Tabs.List aria-label="Acesso ao perfil">

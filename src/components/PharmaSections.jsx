@@ -52,6 +52,7 @@ export function PharmaStory({ content }) {
             width="900"
             height="1125"
             loading="lazy"
+            decoding="async"
           />
           {content.badge ? (
             <Chip color="accent" variant="soft" className="pharma-story-badge font-semibold">
@@ -63,8 +64,8 @@ export function PharmaStory({ content }) {
               className="pharma-story-play"
               href={videoHref}
               onClick={scrollToHash}
-              aria-label="Assistir aos vídeos da Pharma Flora"
-              title="Assistir aos vídeos da Pharma Flora"
+              aria-label="Assistir ao vídeo da premiação"
+              title="Assistir ao vídeo da premiação"
             >
               <PlayIcon />
             </a>
@@ -285,7 +286,6 @@ export function BehindTheScenes({ content }) {
                   src={item.video}
                   poster={item.poster}
                   controls
-                  loop
                   playsInline
                   preload="none"
                   aria-label={item.title}

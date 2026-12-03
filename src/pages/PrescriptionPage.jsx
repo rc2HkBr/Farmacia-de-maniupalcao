@@ -18,6 +18,13 @@ const STATUS_ORDER = [
   'entregue',
 ];
 
+const RX_STEPS = [
+  { num: 1, label: 'Seus dados' },
+  { num: 2, label: 'Entrega' },
+  { num: 3, label: 'Receita' },
+  { num: 4, label: 'Enviar' },
+];
+
 const IconCheck = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="m5 12 4 4 10-10" />
@@ -111,6 +118,7 @@ function formatBytes(bytes) {
 export function PrescriptionPage({ defaultView = 'submit' }) {
   const [view, setView] = useState(defaultView);
   const [files, setFiles] = useState([]);
+  const [preparingFiles, setPreparingFiles] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -119,12 +127,21 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
   const [trackLoading, setTrackLoading] = useState(false);
   const [trackValues, setTrackValues] = useState({ protocolo: '', contato: '' });
   const [consent, setConsent] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [deliveryPreference, setDeliveryPreference] = useState('whatsapp');
   const [phoneVal, setPhoneVal] = useState('');
   const [cpfVal, setCpfVal] = useState('');
   const [cepVal, setCepVal] = useState('');
   const [isControlled, setIsControlled] = useState('');
-  const fileInputRef = useRef(null);
+  const [rxStep, setRxStep] = useState(1);
   const formRef = useRef(null);
+  const previousStepRef = useRef(rxStep);
+
+  useEffect(() => {
+    if (previousStepRef.current === rxStep) return;
+    previousStepRef.current = rxStep;
+    formRef.current?.querySelector('.rx-step-panel:not([hidden]) .rx-step-title')?.focus();
+  }, [rxStep]);
 
   const productHint = useMemo(() => {
     try {
@@ -161,11 +178,13 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
   const handleFiles = async (event) => {
     const selected = Array.from(event.target.files || []);
     event.target.value = '';
-    if (!selected.length) return;
+    if (!selected.length || preparingFiles) return;
 
-    const next = [...files];
+    setPreparingFiles(true);
+    setError('');
+    const added = [];
     for (const file of selected) {
-      if (next.length >= MAX_FILES) {
+      if (files.length + added.length >= MAX_FILES) {
         showToast(`Envie no máximo ${MAX_FILES} arquivos.`, { variant: 'danger' });
         break;
       }
@@ -179,7 +198,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
       }
       try {
         const prepared = await compressImageIfNeeded(file);
-        next.push({
+        added.push({
           filename: file.name,
           mime_type: prepared.mimeType,
           byte_size: prepared.byteSize,
@@ -189,7 +208,8 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
         showToast(err.message, { variant: 'danger' });
       }
     }
-    setFiles(next);
+    setFiles((current) => [...current, ...added].slice(0, MAX_FILES));
+    setPreparingFiles(false);
   };
 
   const removeFile = (index) => {
@@ -238,6 +258,8 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
       setResult(res.prescription);
       setFiles([]);
       setConsent(false);
+      setCustomerName('');
+      setDeliveryPreference('whatsapp');
       setPhoneVal('');
       setCpfVal('');
       setCepVal('');
@@ -273,6 +295,46 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
   const trackedStatusIndex = tracking
     ? STATUS_ORDER.indexOf(tracking.status)
     : -1;
+
+  const goNext = () => {
+    if (rxStep === 1) {
+      const form = formRef.current;
+      const name = form?.querySelector('#rx-name');
+      const phone = form?.querySelector('#rx-phone');
+      const nameOk = name ? name.reportValidity() : true;
+      if (!nameOk || (phone && !phone.reportValidity())) return;
+      if (form?.querySelector('#rx-email')?.reportValidity() === false) return;
+    }
+    if (rxStep === 3) {
+      if (preparingFiles) return;
+      if (!isControlled) {
+        setError('Informe se a receita contém medicamento controlado ou antimicrobiano.');
+        return;
+      }
+      if (!files.length) {
+        setError('Anexe pelo menos uma foto ou PDF da receita para continuar.');
+        return;
+      }
+      if (!consent) {
+        setError('Autorize o tratamento dos dados de saúde para continuar.');
+        return;
+      }
+    }
+    setError('');
+    setRxStep((current) => Math.min(4, current + 1));
+  };
+
+  const goBack = () => {
+    setError('');
+    setRxStep((current) => Math.max(1, current - 1));
+  };
+
+  const reviewDeliveryLabel =
+    deliveryPreference === 'retirada'
+      ? `Retirada na ${brandHelpers.streetLine}`
+      : deliveryPreference === 'entrega'
+        ? `Entrega por motoboy em ${brand.address.city}`
+        : 'Orçamento pelo WhatsApp';
 
   return (
     <div className="container rx-page">
@@ -359,168 +421,313 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               </div>
             ) : (
               <>
-                <h2>Dados da receita</h2>
+                <ol className="co-steps rx-steps" aria-label="Etapas do envio de receita">
+                  {RX_STEPS.map((stepItem) => (
+                    <li
+                      key={stepItem.num}
+                      data-state={
+                        rxStep === stepItem.num ? 'current' : rxStep > stepItem.num ? 'done' : 'todo'
+                      }
+                    >
+                      <button
+                        type="button"
+                        className="co-step-btn"
+                        aria-current={rxStep === stepItem.num ? 'step' : undefined}
+                        disabled={stepItem.num > rxStep}
+                        onClick={() => setRxStep(stepItem.num)}
+                      >
+                        <span aria-hidden="true">{stepItem.num}</span>
+                        {stepItem.label}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+
+                <h2>Sua receita em 4 passos</h2>
                 <p>
-                  Preencha os dados de contato. O CPF e o CEP ajudam a localizar o protocolo, emitir
-                  nota fiscal e calcular o frete.
+                  Preencha um passo por vez. Você pode voltar e alterar qualquer informação antes de
+                  enviar para a farmacêutica.
                 </p>
-                <form ref={formRef} onSubmit={handleSubmit}>
-                  <div className="rx-form-grid">
-                    <div className="rx-field">
-                      <label htmlFor="rx-name">Nome do responsável <span>*</span></label>
-                      <input id="rx-name" name="name" required autoComplete="name" placeholder="Seu nome completo" />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-phone">WhatsApp com DDD <span>*</span></label>
-                      <input
-                        id="rx-phone"
-                        name="phone"
-                        required
-                        inputMode="tel"
-                        autoComplete="tel"
-                        placeholder={brandHelpers.phonePlaceholder}
-                        value={phoneVal}
-                        onChange={(e) => setPhoneVal(maskPhone(e.target.value))}
-                      />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-email">E-mail</label>
-                      <input id="rx-email" name="email" type="email" autoComplete="email" placeholder="opcional@email.com" />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-cpf">CPF (rastreio e NF-e)</label>
-                      <input
-                        id="rx-cpf"
-                        name="cpf"
-                        inputMode="numeric"
-                        placeholder="000.000.000-00"
-                        value={cpfVal}
-                        onChange={(e) => setCpfVal(maskCPF(e.target.value))}
-                      />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-patient">Nome do paciente</label>
-                      <input id="rx-patient" name="patient_name" placeholder="Se for diferente do responsável" />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-cep">CEP (para cálculo de frete)</label>
-                      <input
-                        id="rx-cep"
-                        name="cep"
-                        inputMode="numeric"
-                        placeholder={brand.address.cep}
-                        value={cepVal}
-                        onChange={(e) => setCepVal(maskCEP(e.target.value))}
-                      />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-neighborhood">Bairro</label>
-                      <input id="rx-neighborhood" name="neighborhood" placeholder="Ex.: Centro" />
-                    </div>
-                    <div className="rx-field">
-                      <label htmlFor="rx-city">Cidade</label>
-                      <input id="rx-city" name="city" defaultValue={brand.address.city} />
-                    </div>
-                    <div className="rx-field rx-span-2">
-                      <label htmlFor="rx-delivery">Como prefere receber?</label>
-                      <select id="rx-delivery" name="delivery_preference" defaultValue="whatsapp">
-                        <option value="whatsapp">Orçamento pelo WhatsApp</option>
-                        <option value="retirada">Retirar na {brand.name} ({brandHelpers.streetLine})</option>
-                        <option value="entrega">Entrega por motoboy em {brand.address.city} / Correios</option>
-                      </select>
-                    </div>
-                  </div>
 
-                  <div className="rx-field" style={{ marginTop: '0.85rem' }}>
-                    <label>
-                      Receita contém medicamento controlado (Tarja Preta / Antimicrobiano / Portaria 344/98)? <span>*</span>
-                    </label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.35rem' }}>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem', cursor: 'pointer' }}>
+                <form
+                  ref={formRef}
+                  onSubmit={(event) => {
+                    if (rxStep < 4) {
+                      event.preventDefault();
+                      goNext();
+                      return;
+                    }
+                    handleSubmit(event);
+                  }}
+                >
+                  <div className="rx-step-panel" hidden={rxStep !== 1}>
+                    <h3 className="rx-step-title" tabIndex={-1}>Seus dados</h3>
+                    <p className="rx-step-hint">
+                      Como a farmacêutica fala com você sobre a receita e o orçamento.
+                    </p>
+                    <div className="rx-form-grid">
+                      <div className="rx-field">
+                        <label htmlFor="rx-name">Nome do responsável <span>*</span></label>
                         <input
-                          type="radio"
-                          name="is_controlled"
-                          value="nao"
-                          checked={isControlled === 'nao'}
-                          onChange={() => setIsControlled('nao')}
+                          id="rx-name"
+                          name="name"
+                          required
+                          autoComplete="name"
+                          placeholder="Seu nome completo"
+                          value={customerName}
+                          onChange={(event) => setCustomerName(event.target.value)}
                         />
-                        Não — fórmula isenta de retenção de receita
-                      </label>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem', cursor: 'pointer' }}>
-                        <input
-                          type="radio"
-                          name="is_controlled"
-                          value="sim"
-                          checked={isControlled === 'sim'}
-                          onChange={() => setIsControlled('sim')}
-                        />
-                        Sim — contém controlado ou antimicrobiano
-                      </label>
-                    </div>
-                    {isControlled === 'sim' ? (
-                      <div className="rx-warning" style={{ marginTop: '0.55rem' }}>
-                        <strong>Exigência ANVISA (Portaria 344/98 / RDC 471/2021):</strong> para
-                        medicamentos controlados e antimicrobianos, a <strong>receita física original</strong>{' '}
-                        (ou receita digital com assinatura <strong>ICP-Brasil e QR Code válido</strong>)
-                        será exigida na retirada na farmácia ou conferida antes da liberação/entrega.
                       </div>
-                    ) : null}
-                  </div>
-
-                  <label className="rx-upload" htmlFor="rx-files">
-                    <IconUpload />
-                    <strong>Anexar receita (câmera ou arquivo)</strong>
-                    <span>Foto nítida ou PDF, até 10 MB por arquivo (3 arquivos no total).</span>
-                    <input
-                      ref={fileInputRef}
-                      id="rx-files"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,application/pdf"
-                      capture="environment"
-                      multiple
-                      onChange={handleFiles}
-                    />
-                  </label>
-
-                  {files.map((file, index) => (
-                    <div className="rx-file-chip" key={`${file.filename}-${index}`}>
-                      <span>
-                        <strong>{file.filename}</strong> · {formatBytes(file.byte_size)}
-                      </span>
-                      <button type="button" onClick={() => removeFile(index)} aria-label={`Remover ${file.filename}`}>
-                        Remover
+                      <div className="rx-field">
+                        <label htmlFor="rx-phone">WhatsApp com DDD <span>*</span></label>
+                        <input
+                          id="rx-phone"
+                          name="phone"
+                          required
+                          inputMode="tel"
+                          autoComplete="tel"
+                          placeholder={brandHelpers.phonePlaceholder}
+                          value={phoneVal}
+                          onChange={(e) => setPhoneVal(maskPhone(e.target.value))}
+                        />
+                      </div>
+                      <div className="rx-field">
+                        <label htmlFor="rx-email">E-mail</label>
+                        <input id="rx-email" name="email" type="email" autoComplete="email" placeholder="opcional@email.com" />
+                      </div>
+                      <div className="rx-field">
+                        <label htmlFor="rx-cpf">CPF (rastreio e NF-e)</label>
+                        <input
+                          id="rx-cpf"
+                          name="cpf"
+                          inputMode="numeric"
+                          placeholder="000.000.000-00"
+                          value={cpfVal}
+                          onChange={(e) => setCpfVal(maskCPF(e.target.value))}
+                        />
+                      </div>
+                      <div className="rx-field rx-span-2">
+                        <label htmlFor="rx-patient">Nome do paciente</label>
+                        <input id="rx-patient" name="patient_name" placeholder="Se for diferente do responsável" />
+                      </div>
+                    </div>
+                    <div className="rx-step-actions rx-step-actions--end">
+                      <button type="button" className="btn btn-primary" onClick={goNext}>
+                        Continuar para entrega →
                       </button>
                     </div>
-                  ))}
-
-                  <div className="rx-field" style={{ marginTop: '0.8rem' }}>
-                    <label htmlFor="rx-notes">Observações para a farmacêutica</label>
-                    <textarea
-                      id="rx-notes"
-                      name="notes"
-                      rows={3}
-                      placeholder="Informe alergias, preferência por cápsula vegetal, sem lactose/corante, medicamentos em uso ou detalhes da receita."
-                    />
                   </div>
 
-                  <label className="rx-check">
-                    <input
-                      type="checkbox"
-                      checked={consent}
-                      onChange={(e) => setConsent(e.target.checked)}
-                    />
-                    <span>
-                      <strong>Autorizo o tratamento dos meus dados de saúde</strong> para análise da
-                      receita e envio do orçamento, conforme a LGPD (Lei 13.709/2018). Os arquivos são
-                      armazenados com sigilo farmacêutico e não são compartilhados com terceiros.
-                    </span>
-                  </label>
+                  <div className="rx-step-panel" hidden={rxStep !== 2}>
+                    <h3 className="rx-step-title" tabIndex={-1}>Entrega</h3>
+                    <p className="rx-step-hint">
+                      Onde você quer receber? Em Unaí, a entrega é feita por motoboy.
+                    </p>
+                    <div className="rx-form-grid">
+                      <div className="rx-field">
+                        <label htmlFor="rx-cep">CEP</label>
+                        <input
+                          id="rx-cep"
+                          name="cep"
+                          inputMode="numeric"
+                          placeholder={brand.address.cep}
+                          value={cepVal}
+                          onChange={(e) => setCepVal(maskCEP(e.target.value))}
+                        />
+                      </div>
+                      <div className="rx-field">
+                        <label htmlFor="rx-neighborhood">Bairro</label>
+                        <input id="rx-neighborhood" name="neighborhood" placeholder="Ex.: Centro" />
+                      </div>
+                      <div className="rx-field">
+                        <label htmlFor="rx-city">Cidade</label>
+                        <input id="rx-city" name="city" defaultValue={brand.address.city} />
+                      </div>
+                      <div className="rx-field rx-span-2">
+                        <label htmlFor="rx-delivery">Como prefere receber?</label>
+                        <select
+                          id="rx-delivery"
+                          name="delivery_preference"
+                          value={deliveryPreference}
+                          onChange={(event) => setDeliveryPreference(event.target.value)}
+                        >
+                          <option value="whatsapp">Orçamento pelo WhatsApp</option>
+                          <option value="retirada">Retirar na {brand.name} ({brandHelpers.streetLine})</option>
+                          <option value="entrega">Entrega por motoboy em {brand.address.city}</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="rx-step-actions">
+                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                        ← Voltar
+                      </button>
+                      <button type="button" className="btn btn-primary" onClick={goNext}>
+                        Continuar para receita →
+                      </button>
+                    </div>
+                  </div>
 
-                  {error ? <div className="rx-warning" style={{ marginTop: '0.8rem' }}>{error}</div> : null}
+                  <div className="rx-step-panel" hidden={rxStep !== 3}>
+                    <h3 className="rx-step-title" tabIndex={-1}>Receita</h3>
+                    <p className="rx-step-hint">
+                      Anexe uma foto nítida ou o PDF. A farmacêutica confere a prescrição antes de
+                      montar o orçamento.
+                    </p>
 
-                  <button type="submit" className="rx-submit" disabled={submitting}>
-                    {submitting ? 'Enviando receita…' : 'Enviar receita para orçamento'}
-                  </button>
+                    <div className="rx-field">
+                      <label>
+                        A receita contém medicamento controlado (Tarja Preta / Antimicrobiano / Portaria 344/98)? <span>*</span>
+                      </label>
+                      <div className="rx-radio-cards">
+                        <label className={`rx-radio-card${isControlled === 'nao' ? ' is-selected' : ''}`}>
+                          <input
+                            type="radio"
+                            name="is_controlled"
+                            value="nao"
+                            checked={isControlled === 'nao'}
+                            onChange={() => setIsControlled('nao')}
+                          />
+                          <span>
+                            <strong>Não</strong>
+                            <small>Fórmula isenta de retenção de receita.</small>
+                          </span>
+                        </label>
+                        <label className={`rx-radio-card${isControlled === 'sim' ? ' is-selected' : ''}`}>
+                          <input
+                            type="radio"
+                            name="is_controlled"
+                            value="sim"
+                            checked={isControlled === 'sim'}
+                            onChange={() => setIsControlled('sim')}
+                          />
+                          <span>
+                            <strong>Sim</strong>
+                            <small>Contém controlado ou antimicrobiano.</small>
+                          </span>
+                        </label>
+                      </div>
+                      {isControlled === 'sim' ? (
+                        <div className="rx-warning" style={{ marginTop: '0.55rem' }}>
+                          <strong>Exigência ANVISA (Portaria 344/98 / RDC 471/2021):</strong> para
+                          medicamentos controlados e antimicrobianos, a <strong>receita física original</strong>{' '}
+                          (ou receita digital com assinatura <strong>ICP-Brasil e QR Code válido</strong>)
+                          será exigida na retirada na farmácia ou conferida antes da liberação/entrega.
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <label className="rx-upload" htmlFor="rx-files">
+                      <IconUpload />
+                      <strong>{preparingFiles ? 'Preparando anexos…' : 'Anexar foto ou PDF'}</strong>
+                      <span>Foto nítida ou PDF, até 10 MB por arquivo (3 arquivos no total).</span>
+                      <input
+                        id="rx-files"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        disabled={preparingFiles}
+                        multiple
+                        onChange={handleFiles}
+                      />
+                    </label>
+
+                    {files.map((file, index) => (
+                      <div className="rx-file-chip" key={`${file.filename}-${index}`}>
+                        <span>
+                          <strong>{file.filename}</strong> · {formatBytes(file.byte_size)}
+                        </span>
+                        <button type="button" onClick={() => removeFile(index)} aria-label={`Remover ${file.filename}`}>
+                          Remover
+                        </button>
+                      </div>
+                    ))}
+
+                    <div className="rx-field" style={{ marginTop: '0.8rem' }}>
+                      <label htmlFor="rx-notes">Observações para a farmacêutica</label>
+                      <textarea
+                        id="rx-notes"
+                        name="notes"
+                        rows={3}
+                        placeholder="Informe alergias, preferência por cápsula vegetal, sem lactose/corante, medicamentos em uso ou detalhes da receita."
+                      />
+                    </div>
+
+                    <label className="rx-check">
+                      <input
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                      />
+                      <span>
+                        <strong>Autorizo o tratamento dos meus dados de saúde</strong> para análise da
+                        receita e envio do orçamento, conforme a LGPD (Lei 13.709/2018). Os arquivos são
+                        armazenados com sigilo farmacêutico e não são compartilhados com terceiros.
+                      </span>
+                    </label>
+
+                    {error ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{error}</div> : null}
+
+                    <div className="rx-step-actions">
+                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                        ← Voltar
+                      </button>
+                      <button type="button" className="btn btn-primary" onClick={goNext} disabled={preparingFiles}>
+                        Revisar e enviar →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rx-step-panel" hidden={rxStep !== 4}>
+                    <h3 className="rx-step-title" tabIndex={-1}>Confira antes de enviar</h3>
+                    <p className="rx-step-hint">
+                      Tudo certo? Depois de enviar, você recebe um protocolo e a farmacêutica responde
+                      pelo WhatsApp.
+                    </p>
+
+                    <div className="rx-review-list">
+                      <div className="rx-review-item">
+                        <div>
+                          <strong>Seus dados</strong>
+                          <span>{customerName.trim() || '—'} · {phoneVal || '—'}</span>
+                        </div>
+                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(1)}>
+                          Alterar
+                        </button>
+                      </div>
+                      <div className="rx-review-item">
+                        <div>
+                          <strong>Como receber</strong>
+                          <span>{reviewDeliveryLabel}</span>
+                        </div>
+                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(2)}>
+                          Alterar
+                        </button>
+                      </div>
+                      <div className="rx-review-item">
+                        <div>
+                          <strong>Receita</strong>
+                          <span>
+                            {files.length} arquivo{files.length === 1 ? '' : 's'} anexado
+                            {files.length === 1 ? '' : 's'}
+                            {isControlled === 'sim' ? ' · controlado/antimicrobiano' : ''}
+                          </span>
+                        </div>
+                        <button type="button" className="rx-review-edit" onClick={() => setRxStep(3)}>
+                          Alterar
+                        </button>
+                      </div>
+                    </div>
+
+                    {error ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{error}</div> : null}
+
+                    <button type="submit" className="rx-submit" disabled={submitting}>
+                      {submitting ? 'Enviando receita…' : 'Enviar receita para orçamento'}
+                    </button>
+                    <div className="rx-step-actions">
+                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                        ← Voltar
+                      </button>
+                    </div>
+                  </div>
                 </form>
               </>
             )}
@@ -558,7 +765,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               <ul className="rx-side-list">
                 <li><IconShield /> Receita e dados pessoais tratados conforme a LGPD.</li>
                 <li><IconClock /> Resposta em até 1 dia útil, de segunda a sábado.</li>
-                <li><IconTruck /> Retirada na {brandHelpers.streetLine}, ou entrega em {brand.address.city} e Brasil.</li>
+                <li><IconTruck /> Retirada na {brandHelpers.streetLine}, ou entrega por motoboy em {brand.address.city}.</li>
               </ul>
             </div>
           </aside>
@@ -594,7 +801,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               </button>
             </form>
 
-            {trackError ? <div className="rx-warning" style={{ marginTop: '0.8rem' }}>{trackError}</div> : null}
+            {trackError ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{trackError}</div> : null}
 
             {tracking ? (
               <div className="rx-track-result">
@@ -607,7 +814,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   {new Date(tracking.created_at).toLocaleDateString('pt-BR')}
                 </p>
                 {tracking.is_controlled ? (
-                  <div className="rx-warning" style={{ marginTop: '0.65rem' }}>
+                  <div role="alert" className="rx-warning" style={{ marginTop: '0.65rem' }}>
                     Receita com medicamento controlado/antimicrobiano: apresente a receita original
                     (ou digital ICP-Brasil) na entrega ou retirada.
                   </div>

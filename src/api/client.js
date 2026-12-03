@@ -53,7 +53,8 @@ async function request(url, options = {}) {
 
   if (cacheable) {
     inflightRequests.set(url, exec);
-    exec.finally(() => inflightRequests.delete(url));
+    const removeInflight = () => inflightRequests.delete(url);
+    exec.then(removeInflight, removeInflight);
   }
 
   return exec;
@@ -190,6 +191,9 @@ export const apiClient = {
   },
   getProfile() {
     return request('/api/storefront/profile');
+  },
+  getCustomerOrders() {
+    return request('/api/storefront/orders');
   },
   registerProfile(payload) {
     return request('/api/storefront/profile', {

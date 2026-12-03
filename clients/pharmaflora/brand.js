@@ -58,7 +58,12 @@ export default {
   copy: {
     tagline: 'Sua fórmula, do jeito certo.',
     announcement: 'Envie sua receita pelo WhatsApp • Entrega em Unaí-MG',
-    heroTitle: { lead: 'Sua fórmula,', emphasis: 'do jeito certo.' }, // h1 da home
+    heroTitle: { lead: 'Sua receita,', emphasis: 'manipulada em Unaí.' },
+    heroMedia: {
+      video: '/assets/video/hero-film.mp4',
+      poster: '/assets/video/hero-film.jpg',
+      caption: 'Por dentro do laboratório da Pharma Flora',
+    },
     metaTitle: 'Farmácia Pharma Flora — Manipulação e Drogaria em Unaí-MG',
     metaDescription:
       'Farmácia Pharma Flora, em Unaí-MG: 25 anos de tradição em manipulação, drogaria e suplementos. Creatina Gummy, Coenzima Q10, Morosil e ProGo com atendimento farmacêutico. Peça pelo WhatsApp.',
@@ -66,10 +71,10 @@ export default {
     ogDescription:
       'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Atendimento farmacêutico e pedidos pelo WhatsApp.',
     // Linha acima do título da home
-    kicker: 'Manipulação e drogaria · Unaí-MG · 25 anos',
+    kicker: 'Pharma Flora · 25 anos em Unaí',
     // Parágrafo do hero da home
     heroIntro:
-      'Há 25 anos cuidando da saúde de Unaí, a Pharma Flora une manipulação, drogaria e suplementos com atendimento farmacêutico próximo. Envie sua receita ou fale com a nossa equipe pelo WhatsApp.',
+      'Envie uma foto ou PDF da sua receita. Nossa equipe farmacêutica confere a prescrição e envia o orçamento pelo WhatsApp, com prazo e opções de retirada ou entrega.',
     // Texto curto do rodapé
     footerBlurb:
       'Há 25 anos em Unaí, unindo manipulação, drogaria e cuidado farmacêutico.',
@@ -86,12 +91,12 @@ export default {
         { value: '2026', label: 'Mérito Empresarial' },
         { value: 'Unaí-MG', label: 'manipulação e drogaria' },
       ],
-      image: '/assets/story/premio.jpg',
+      image: '/assets/story/premio.webp',
       imageAlt: 'Equipe da Pharma Flora no evento do Mérito Empresarial 2026',
       badge: 'Mérito Empresarial 2026',
       cta: { label: 'Conhecer nossa história', href: '/sobre' },
       secondaryCta: { label: 'Falar no WhatsApp', whatsapp: true },
-      videoHref: '/sobre',
+      videoHref: '/sobre#sobre-videos',
     },
     heroSubtitle:
       'Manipulação, drogaria e suplementos com 25 anos de tradição em Unaí-MG. Envie sua receita ou fale com a equipe.',
@@ -142,7 +147,7 @@ export default {
           text: 'A receita é conferida pela farmacêutica e vira um orçamento com prazo e valor.',
           video: '/assets/video/preparo-01-receita.mp4',
           poster: '/assets/video/preparo-01-receita.jpg',
-          duration: '10 s',
+          duration: '8 s',
         },
         {
           title: 'Pesagem e manipulação',
@@ -158,7 +163,7 @@ export default {
           text: 'Dose, encapsulamento e identificação passam por conferência antes de sair.',
           video: '/assets/video/preparo-03-qualidade.mp4',
           poster: '/assets/video/preparo-03-qualidade.jpg',
-          duration: '22 s',
+          duration: '20 s',
         },
         {
           title: 'Pronto para você',
@@ -178,14 +183,6 @@ export default {
       title: 'Gente de Unaí, cuidando de Unaí',
       text: 'Conheça a equipe e a história de quem está à frente da farmácia há 25 anos.',
       items: [
-        {
-          title: 'Por dentro da farmácia',
-          tag: 'Nossa equipe',
-          text: 'A equipe farmacêutica apresenta a rotina e o cuidado por trás de cada fórmula.',
-          video: '/assets/video/preparo-02-pesagem.mp4',
-          poster: '/assets/video/preparo-02-pesagem.jpg',
-          duration: '12 s',
-        },
         {
           title: 'Mérito Empresarial 2026',
           tag: 'Nossa história',

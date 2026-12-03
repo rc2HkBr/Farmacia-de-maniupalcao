@@ -78,39 +78,12 @@ export function ProductCardSkeleton({ count = 4 }) {
 /** Full-bleed hero + trust strip + product grid skeleton matching HomePage. */
 export function HomePageSkeleton({ statusNode }) {
   return (
-    <div aria-busy="true" aria-label={`Carregando vitrine ${brand.name}`}>
-      <section className="skel-hero-wrap">
-        <div className="skel-hero-scrim" aria-hidden="true" />
-        <div className="container hero-overlay-content ld-hero-copy">
-          <div className="skel-status-pill ld-hero-status">
-            <MatrixLoader variant="scan" />
-            <span>{statusNode || `Carregando vitrine ${brand.name}…`}</span>
-          </div>
-          <div className="skel-box ld-hero-title" />
-          <div className="skel-box ld-hero-subtitle" />
-          <div className="skel-box ld-hero-cta" />
-        </div>
-      </section>
-
-      <section className="trust-strip" aria-hidden="true">
-        <div className="container trust-grid">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="trust-item ld-trust-item">
-              <div className="skel-box ld-w-74 ld-h-14" />
-              <div className="skel-box skel-line-sm ld-w-88" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="container section-block" aria-hidden="true">
-        <div className="section-head">
-          <div className="skel-box skel-line-lg ld-w-230px" />
-          <div className="skel-box skel-line ld-w-110px" />
-        </div>
+    <section className="container section-block" aria-busy="true" aria-label="Vitrine">
+      <div role="status">{statusNode || 'Carregando fórmulas…'}</div>
+      <div aria-hidden="true">
         <ProductCardSkeleton count={4} />
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 

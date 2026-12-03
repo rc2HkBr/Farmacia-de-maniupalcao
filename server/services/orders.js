@@ -734,3 +734,60 @@ export async function cancelPendingOrderByCustomer(orderNumber) {
   }
   return getOrderStatusForPolling(clean);
 }
+
+/**
+ * Pedidos visíveis para o cliente autenticado, casando e-mail e/ou telefone.
+ * Retorna apenas o formato público (sem CPF, custos ou dados internos).
+ */
+export async function listCustomerOrders({ email, phone } = {}) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = onlyDigits(phone);
+  if (!cleanEmail && !cleanPhone) return [];
+
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    const orders = (store.orders || [])
+      .filter(
+        (order) =>
+          (cleanEmail && String(order.customer_email || '').toLowerCase() === cleanEmail) ||
+          (cleanPhone && onlyDigits(order.customer_phone) === cleanPhone)
+      )
+      .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    return orders.map((order) =>
+      sanitizeOrderForClient(
+        order,
+        (store.order_items || []).filter((item) => Number(item.order_id) === Number(order.id))
+      )
+    );
+  }
+
+  const conditions = [];
+  const params = [];
+  if (cleanEmail) {
+    params.push(cleanEmail);
+    conditions.push(`LOWER(customer_email) = $${params.length}`);
+  }
+  if (cleanPhone) {
+    params.push(cleanPhone);
+    conditions.push(`regexp_replace(customer_phone, '\\D', '', 'g') = $${params.length}`);
+  }
+
+  const rows = await query(
+    `SELECT * FROM orders WHERE ${conditions.join(' OR ')} ORDER BY created_at DESC LIMIT 50`,
+    params
+  );
+  if (!rows.length) return [];
+
+  const ids = rows.map((row) => row.id);
+  const items = await query(
+    'SELECT * FROM order_items WHERE order_id = ANY($1::int[])',
+    [ids]
+  );
+
+  return rows.map((order) =>
+    sanitizeOrderForClient(
+      order,
+      items.filter((item) => Number(item.order_id) === Number(order.id))
+    )
+  );
+}

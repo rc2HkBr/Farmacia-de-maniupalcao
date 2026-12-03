@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { brand } from '../config/brand.js';
 import { PharmaStory, BehindTheScenes } from '../components/PharmaSections.jsx';
 
@@ -6,12 +6,18 @@ export function AboutPage() {
   const story = brand.copy.story;
   const owners = brand.copy.owners;
 
+  useEffect(() => {
+    if (window.location.hash === '#sobre-videos') {
+      document.getElementById('sobre-videos')?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
+
   const storyContent = story
     ? {
         ...story,
         videoHref: '#sobre-videos',
         cta: { label: 'Falar com a equipe', whatsapp: true },
-        secondaryCta: { label: 'Assistir aos vídeos', href: '#sobre-videos' },
+        secondaryCta: { label: 'Assistir ao vídeo da premiação', href: '#sobre-videos' },
       }
     : null;
 
@@ -23,8 +29,8 @@ export function AboutPage() {
           25 anos de cuidado, feitos em Unaí.
         </h1>
         <p>
-          Conheça a história da Pharma Flora, a equipe que está à frente da farmácia e os vídeos
-          de quem manipula, confere e entrega cada fórmula.
+          Conheça a história da Pharma Flora, a equipe que atende em Unaí e o registro da
+          entrega do Mérito Empresarial 2026.
         </p>
       </section>
 
