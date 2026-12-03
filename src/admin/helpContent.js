@@ -1,7 +1,9 @@
 /**
- * Conteúdo da Ajuda do painel admin da Farmácia Colatto: um guia por aba e um glossário.
+ * Conteúdo da Ajuda do painel admin: um guia por aba e um glossário.
  * Mantenha uma entrada por aba. O teste etapa35 falha se uma aba ficar sem guia.
  */
+
+import { brand, brandHelpers } from '../config/brand.js';
 
 export const HELP_SECTIONS = {
   dashboard: {
@@ -31,7 +33,7 @@ export const HELP_SECTIONS = {
     how: [
       'Use os botões de etapa para filtrar entre conferência farmacêutica, manipulação, controle de qualidade, pronto para retirada e postado.',
       'Use "Imprimir Ficha de Pesagem" para gerar a Ordem de Manipulação com espaços de lote e validade dos insumos.',
-      'Em Unaí-MG, use "Imprimir Romaneio" e "Confirmar pagamento presencial" quando o recebimento for na entrega/retirada.',
+      `Em ${brandHelpers.cityUfDash}, use "Imprimir Romaneio" e "Confirmar pagamento presencial" quando o recebimento for na entrega/retirada.`,
     ],
     tips: ['O sistema confere a versão do pedido antes de salvar. Se aparecer "conflito de versão", recarregue a lista.'],
   },
@@ -61,7 +63,7 @@ export const HELP_SECTIONS = {
     title: 'Nota Fiscal (NF-e)',
     what: 'Emissão opcional de NF-e pela Focus NFe. Fica desligada até você ativar.',
     how: [
-      'Preencha razão social (Floriano Antonio Ratkiewicz Ltda – ME), CNPJ (15.515.874/0001-59), inscrição estadual, UF (MG) e série.',
+      `Preencha razão social (${brand.legalName}), CNPJ (${brand.cnpj}), inscrição estadual, UF (${brand.address.uf}) e série.`,
       'Comece no ambiente de homologação (testes). A nota de homologação não tem valor fiscal.',
       'Marque "Ativar emissão" e salve. Na lista de pedidos pagos, clique em "Conferir" antes de emitir.',
     ],
@@ -98,13 +100,23 @@ export const HELP_SECTIONS = {
     tips: ['Use a margem desejada junto ao fator de equivalência dos ativos antes de fechar tabelas de preço.'],
   },
   shipping: {
-    title: 'Bairros Unaí, RT & Frete',
-    what: 'Dados do Responsável Técnico (CRF-MG), horários, aviso ANVISA e taxas de motoboy por bairro de Unaí.',
+    title: `Bairros ${brand.address.city}, RT & Frete`,
+    what: `Dados do Responsável Técnico (CRF-MG), horários, aviso ANVISA e taxas de motoboy por bairro de ${brand.address.city}.`,
     how: [
       'Preencha Nome Completo e CRF-MG do Responsável Técnico — exibidos no rodapé e documentos (ANVISA RDC 67/2007).',
-      'Ajuste as taxas de motoboy por bairro de Unaí-MG e salve na própria linha.',
+      `Ajuste as taxas de motoboy por bairro de ${brandHelpers.cityUfDash} e salve na própria linha.`,
     ],
     tips: ['Taxa em centavos: R$ 7,00 = 700.'],
+  },
+  duty: {
+    title: 'Plantão',
+    what: 'Escala dos dias de plantão. No dia cadastrado, o site mostra o aviso sozinho e o remove no dia seguinte.',
+    how: [
+      'Escolha a data, o horário de início e de término do plantão e, se quiser, uma observação curta.',
+      'Salve. Para trocar o horário de um dia, salve de novo com a mesma data: ele atualiza a linha.',
+      'Para cancelar um plantão, use "Remover" na lista. O aviso sai do site na hora.',
+    ],
+    tips: ['Os horários seguem o fuso de Brasília. O aviso aparece na faixa do topo, na home e no rodapé.'],
   },
   marketing: {
     title: 'Cupons, Q&A & Trocas',
@@ -161,6 +173,6 @@ export const GLOSSARY = [
   { term: 'Pix', def: 'Pagamento instantâneo confirmado automaticamente via webhook do Mercado Pago.' },
   { term: 'Webhook', def: 'Notificação automática enviada pelo Mercado Pago quando um pagamento muda de status.' },
   { term: '2FA / TOTP', def: 'Autenticação em duas etapas com código temporário de 6 dígitos no login administrativo.' },
-  { term: 'Rastreio', def: 'Código dos Correios ou status de entrega local por motoboy em Unaí-MG.' },
+  { term: 'Rastreio', def: `Código dos Correios ou status de entrega local por motoboy em ${brandHelpers.cityUfDash}.` },
   { term: 'Versão (pedido)', def: 'Controle otimista que evita sobrescrever alterações simultâneas em pedidos.' },
 ];

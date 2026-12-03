@@ -1,5 +1,6 @@
 import { hasDatabaseUrl, query, getLocalStore } from './client.js';
 import { calculateKitDiscountCents, normalizeText, sanitizeProductForPublic } from '../utils/formatters.js';
+import { brand, brandHelpers, digits } from '../config/brand.js';
 
 function sortProducts(list, sortKey = 'relevancia') {
   const copy = [...list];
@@ -105,21 +106,21 @@ export async function getPublicSettings() {
 
 function sanitizeSettings(s) {
   return {
-    store_name: s.store_name || 'Farmácia Colatto',
-    legal_name: s.legal_name || 'Floriano Antonio Ratkiewicz Ltda – ME',
-    cnpj: s.cnpj || '15.515.874/0001-59',
-    city: s.city || 'Unaí',
-    state: s.state || 'MG',
-    origin_cep: s.origin_cep || '38610000',
-    unai_cep_start: s.unai_cep_start || '38610000',
-    unai_cep_end: s.unai_cep_end || '38629999',
-    whatsapp: s.whatsapp || '5538998269950',
-    phone_primary: s.phone_primary || '(38) 3676-1498',
-    phone_secondary: s.phone_secondary || '(38) 3676-7002',
-    instagram: s.instagram || '@farmaciacolatto',
-    email: s.email || 'atendimento@farmaciacolatto.com.br',
-    address: s.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000',
-    support_hours: s.support_hours || 'Segunda a sexta, 07h às 19h | Sábado, 07h às 12h',
+    store_name: s.store_name || brand.name,
+    legal_name: s.legal_name || brand.legalName,
+    cnpj: s.cnpj || brand.cnpj,
+    city: s.city || brand.address.city,
+    state: s.state || brand.address.uf,
+    origin_cep: s.origin_cep || digits(brand.address.cep),
+    unai_cep_start: s.unai_cep_start || brand.localDelivery.cepStart,
+    unai_cep_end: s.unai_cep_end || brand.localDelivery.cepEnd,
+    whatsapp: s.whatsapp || brand.whatsapp,
+    phone_primary: s.phone_primary || brand.phones[0],
+    phone_secondary: s.phone_secondary || brand.phones[1],
+    instagram: s.instagram || brand.instagram,
+    email: s.email || brand.email,
+    address: s.address || brandHelpers.fullAddress,
+    support_hours: s.support_hours || brand.hours.full,
     announcement_text: s.announcement_text || '',
     pix_discount_bps: Number(s.pix_discount_bps ?? 0),
     max_installments: Number(s.max_installments ?? 3),
@@ -130,10 +131,10 @@ function sanitizeSettings(s) {
     free_shipping_mg_df_cents: Number(s.free_shipping_mg_df_cents ?? 25000),
     free_shipping_national_cents: Number(s.free_shipping_national_cents ?? 35000),
     local_pickup_enabled: Boolean(s.local_pickup_enabled ?? true),
-    local_pickup_address: s.local_pickup_address || 'Rua São José, 768, Centro, Unaí/MG',
-    local_pickup_hours: s.local_pickup_hours || 'Segunda a sexta 07h–19h | Sábado 07h–12h',
-    pharmacist_name: s.pharmacist_name || 'Farmacêutica Responsável',
-    pharmacist_crf: s.pharmacist_crf || 'CRF-MG 00000',
+    local_pickup_address: s.local_pickup_address || brandHelpers.shortAddress,
+    local_pickup_hours: s.local_pickup_hours || brand.hours.short,
+    pharmacist_name: s.pharmacist_name || brand.pharmacist.name,
+    pharmacist_crf: s.pharmacist_crf || brand.pharmacist.crf,
     anvisa_notice:
       s.anvisa_notice ||
       'Venda sob prescrição de profissional habilitado, podendo este ser o nosso farmacêutico.',
@@ -209,7 +210,14 @@ export async function getAllPublicProducts() {
 }
 
 export async function getHomeData() {
-  const [settings, allProducts] = await Promise.all([getPublicSettings(), getAllPublicProducts()]);
+  // Import dinâmico evita ciclo (dutyShifts → adminService → orders → catalogRepo).
+  const { getDutyStatus } = await import('../services/dutyShifts.js');
+  const [baseSettings, allProducts, duty] = await Promise.all([
+    getPublicSettings(),
+    getAllPublicProducts(),
+    getDutyStatus().catch(() => ({ today: null, active_now: false, next: null })),
+  ]);
+  const settings = { ...baseSettings, duty };
 
   let categories;
   let banners;

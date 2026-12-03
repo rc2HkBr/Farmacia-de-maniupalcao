@@ -1,4 +1,5 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
+import { brand, brandHelpers } from '../config/brand.js';
 import { formatCashLine, formatCentsToBRL } from '../utils/formatters.js';
 
 function getBaseUrl() {
@@ -8,7 +9,7 @@ function getBaseUrl() {
 function buildTemplate(templateKey, order) {
   const baseUrl = getBaseUrl();
   const trackUrl = `${baseUrl}/rastrear?pedido=${encodeURIComponent(order.order_number)}`;
-  const footer = `\n\n---\nFarmácia Colatto — Unaí - MG\nRua São José, 768 — Centro · WhatsApp (38) 99826-9950\nAtendimento: ${process.env.STORE_EMAIL || 'atendimento@farmaciacolatto.com.br'}\nAcompanhe seu pedido: ${trackUrl}`;
+  const footer = `\n\n---\n${brand.name} — ${brand.address.city} - ${brand.address.uf}\n${brand.address.street}, ${brand.address.number} — ${brand.address.district} · WhatsApp ${brandHelpers.whatsappDisplay}\nAtendimento: ${process.env.STORE_EMAIL || brand.email}\nAcompanhe seu pedido: ${trackUrl}`;
 
   switch (templateKey) {
     case 'order_received': {
@@ -21,28 +22,28 @@ function buildTemplate(templateKey, order) {
             })})`
           : order.payment_method.toUpperCase();
       return {
-        subject: `Pedido ${order.order_number} recebido — Farmácia Colatto`,
+        subject: `Pedido ${order.order_number} recebido — ${brand.name}`,
         text: `Olá, ${order.customer_name}!\n\nRecebemos seu pedido ${order.order_number} no valor de ${formatCentsToBRL(order.total_cents)}.\nForma de pagamento: ${paymentLabel}.\nPrazo estimado de manipulação/entrega: ${order.shipping_deadline_min_days} a ${order.shipping_deadline_max_days} dias úteis após confirmação.${footer}`,
       };
     }
     case 'payment_confirmed':
       return {
-        subject: `Pagamento confirmado! Pedido ${order.order_number} — Farmácia Colatto`,
+        subject: `Pagamento confirmado! Pedido ${order.order_number} — ${brand.name}`,
         text: `Olá, ${order.customer_name}!\n\nSeu pagamento para o pedido ${order.order_number} foi confirmado. Já iniciamos a conferência e o preparo da sua fórmula (${order.shipping_carrier}).${footer}`,
       };
     case 'order_dispatched':
       return {
-        subject: `Pedido ${order.order_number} enviado — Farmácia Colatto`,
-        text: `Olá, ${order.customer_name}!\n\nBoas notícias: seu pedido ${order.order_number} ${order.is_unai && !order.tracking_code ? 'saiu para entrega em Unaí-MG' : 'foi postado nos Correios'}.\n${order.tracking_code ? `Código de rastreio: ${order.tracking_code}\n` : ''}${footer}`,
+        subject: `Pedido ${order.order_number} enviado — ${brand.name}`,
+        text: `Olá, ${order.customer_name}!\n\nBoas notícias: seu pedido ${order.order_number} ${order.is_unai && !order.tracking_code ? 'saiu para entrega em ${brandHelpers.cityUfDash}' : 'foi postado nos Correios'}.\n${order.tracking_code ? `Código de rastreio: ${order.tracking_code}\n` : ''}${footer}`,
       };
     case 'order_expired':
       return {
-        subject: `Pedido ${order.order_number} cancelado por expiração — Farmácia Colatto`,
+        subject: `Pedido ${order.order_number} cancelado por expiração — ${brand.name}`,
         text: `Olá, ${order.customer_name}.\n\nComo não identificamos a confirmação do pagamento dentro do prazo, o pedido ${order.order_number} foi cancelado automaticamente e os itens voltaram ao estoque da farmácia.\nVocê pode refazer seu pedido a qualquer momento em ${baseUrl}.${footer}`,
       };
     default:
       return {
-        subject: `Atualização do pedido ${order.order_number} — Farmácia Colatto`,
+        subject: `Atualização do pedido ${order.order_number} — ${brand.name}`,
         text: `Olá, ${order.customer_name}! Seu pedido ${order.order_number} foi atualizado para: ${order.order_status}.${footer}`,
       };
   }
@@ -52,7 +53,7 @@ export async function sendTransactionalEmail({ order, templateKey }) {
   if (!order?.customer_email) return { skipped: true };
   const { subject, text } = buildTemplate(templateKey, order);
   const resendKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM || 'Farmácia Colatto <pedidos@farmaciacolatto.com.br>';
+  const from = process.env.EMAIL_FROM || brand.emailFrom;
 
   let providerId = '';
   let status = 'logged_local';
@@ -86,7 +87,7 @@ export async function sendTransactionalEmail({ order, templateKey }) {
       errorMsg = err.message;
     }
   } else if (process.env.NODE_ENV !== 'test') {
-    console.info(`[FarmaciaColatto:email:${templateKey}] -> ${order.customer_email} | ${subject}`);
+    console.info(`[${brand.name.replace(/\s+/g, '')}:email:${templateKey}] -> ${order.customer_email} | ${subject}`);
   }
 
   const logRow = {

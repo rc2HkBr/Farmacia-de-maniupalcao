@@ -1,5 +1,6 @@
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { calculatePriceFromMargin, slugify } from '../utils/formatters.js';
+import { brand } from '../config/brand.js';
 
 /**
  * Analisa texto CSV ou colagem de planilha (separador `,`, `;` ou `\t`).
@@ -108,7 +109,7 @@ export async function applySupplierCsvImport({
   supplierId = 2,
   syncType = 'csv',
   markMissingOutOfStock = false,
-  adminEmail = 'admin@farmaciacolatto.com.br',
+  adminEmail = `admin@${brand.domain}`,
 }) {
   const parsed = parseSpreadsheetRows(rawText);
   if (parsed.errors.length > 0) {
@@ -152,7 +153,7 @@ export async function applySupplierCsvImport({
             slug: row.product_slug,
             description: `${row.product_name} importado via planilha de fornecedor.`,
             gender: row.gender,
-            tags: row.stock_mode === 'pronta_entrega_unai' ? ['Pronta Entrega Unaí'] : ['Lançamento'],
+            tags: row.stock_mode === 'pronta_entrega_unai' ? [`Pronta Entrega ${brand.address.city}`] : ['Lançamento'],
             fabric_composition: '100% Algodão',
             care_instructions: 'Lavar em água fria e secar à sombra.',
             size_chart: [{ tamanho: row.size, referencia: 'Modelagem padrão nacional' }],

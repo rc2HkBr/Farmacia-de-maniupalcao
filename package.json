@@ -1,9 +1,9 @@
 {
-  "name": "farmacia-colatto",
+  "name": "farmacia-white-label",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Farmácia Colatto — loja online e gestão de farmácia de manipulação em Unaí-MG",
+  "description": "Loja online e gestão para farmácias de manipulação (white-label: um cliente por deploy, ver docs/NOVO-CLIENTE.md)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -13,7 +13,8 @@
     "dev:check": "node scripts/local-dev-check.mjs",
     "assets": "node scripts/generate-brand-assets.mjs",
     "db:migrate": "node db/migrate.js",
-    "db:seed": "node db/seed.js"
+    "db:seed": "node db/seed.js",
+    "client:new": "node scripts/new-client.mjs"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
@@ -25,8 +26,7 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
-    "three": "^0.187.0"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "sharp": "^0.35.6",
@@ -34,5 +34,8 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "imports": {
+    "#brand": "./clients/colatto/brand.js"
   }
 }

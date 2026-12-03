@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Chip } from '@heroui/react';
+import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import {
@@ -18,6 +18,7 @@ import {
   triggerSuccessCheck,
 } from '../utils/format.js';
 import { Link } from '../components/Link.jsx';
+import { brand, brandHelpers } from '../config/brand.js';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 
 function loadMercadoPagoSdk() {
@@ -32,9 +33,9 @@ function loadMercadoPagoSdk() {
   });
 }
 
-const DRAFT_KEY = 'colatto_checkout_draft_v1';
-const REMEMBER_KEY = 'colatto_remember_customer_v1';
-const PENDING_PAYMENT_KEY = 'colatto_pending_payment_v1';
+const DRAFT_KEY = 'store_checkout_draft_v1';
+const REMEMBER_KEY = 'store_remember_customer_v1';
+const PENDING_PAYMENT_KEY = 'store_pending_payment_v1';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function loadDraft() {
@@ -226,6 +227,27 @@ const PIX_PENDING_STATES = [
   'Conferindo confirmação Pix...',
   'Atualizando pedido ao vivo...',
 ];
+
+// Campo de texto do checkout em HeroUI v3 (TextField + Label + Input).
+// Mantém as classes existentes no <Input> (field-control / t-input) para o layout e
+// para o shake de erro (triggerErrorShake procura `.t-input` dentro do wrapper).
+function CkTextField({ name, type, label, value, onChange, required, className = 'w-full', inputClassName = 'field-control', inputRef, ...inputProps }) {
+  return (
+    <TextField
+      name={name}
+      type={type}
+      isRequired={required}
+      validationBehavior="native"
+      value={value}
+      onChange={onChange}
+      className={className}
+    >
+      {/* O HeroUI já marca campos obrigatórios com *, então removemos o * do texto */}
+      <Label className="field-label">{required && typeof label === 'string' ? label.replace(/\s*\*\s*$/, '') : label}</Label>
+      <Input ref={inputRef} className={inputClassName} {...inputProps} />
+    </TextField>
+  );
+}
 
 export function CheckoutPage({ settings = {} }) {
   const [items, setItems] = useState(() => cartStore.getItems());
@@ -478,8 +500,8 @@ export function CheckoutPage({ settings = {} }) {
 
   if (prescriptionLoading) {
     return (
-      <section className="container" style={{ paddingBlock: '4rem', textAlign: 'center' }}>
-        <h1 className="display-heading" style={{ fontSize: '1.8rem' }}>
+      <section className="container ck-page-center">
+        <h1 className="display-heading ck-title-sm">
           Carregando orçamento da receita…
         </h1>
       </section>
@@ -488,11 +510,11 @@ export function CheckoutPage({ settings = {} }) {
 
   if (prescriptionError) {
     return (
-      <section className="container" style={{ paddingBlock: '4rem', maxWidth: '640px', textAlign: 'center' }}>
-        <h1 className="display-heading" style={{ fontSize: '1.8rem' }}>
+      <section className="container ck-page-center ck-page-narrow">
+        <h1 className="display-heading ck-title-sm">
           Não foi possível abrir o pagamento da receita
         </h1>
-        <p style={{ color: 'var(--text-secondary)', margin: '0.75rem 0 1.5rem' }}>{prescriptionError}</p>
+        <p className="ck-lead">{prescriptionError}</p>
         <a href="/receita" className="btn btn-primary">
           Acompanhar protocolo
         </a>
@@ -502,14 +524,14 @@ export function CheckoutPage({ settings = {} }) {
 
   if (!items.length && !createdOrder) {
     return (
-      <section className="container" style={{ paddingBlock: '4rem', textAlign: 'center' }}>
-        <h1 className="display-heading" style={{ fontSize: '2rem' }}>
+      <section className="container ck-page-center">
+        <h1 className="display-heading ck-title-md">
           Sua sacola está vazia
         </h1>
-        <p style={{ color: 'var(--text-secondary)', margin: '0.75rem 0 1.5rem' }}>
+        <p className="ck-lead">
           Adicione fórmulas prontas ou envie sua receita para orçamento antes de finalizar.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div className="ck-actions-center">
           <a href="/catalogo" className="btn btn-primary">
             Explorar fórmulas
           </a>
@@ -542,14 +564,14 @@ export function CheckoutPage({ settings = {} }) {
   ]);
 
   if (createdOrder) {
-    const whatsappDigits = String(settings.whatsapp || '5538998269950').replace(/\D+/g, '');
+    const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
     const cashLineText =
       createdOrder.payment_method === 'cash'
         ? createdOrder.cash_line || formatCashLine(createdOrder.cash)
         : '';
 
     const waLines = [
-      `*Pedido ${createdOrder.order_number}* — Farmácia Colatto`,
+      `*Pedido ${createdOrder.order_number}* — ${brand.name}`,
       '',
       `*Cliente:* ${createdOrder.customer_name || draft.name}`,
       `*WhatsApp:* ${draft.phone || createdOrder.customer_phone || ''}`,
@@ -606,25 +628,25 @@ export function CheckoutPage({ settings = {} }) {
     };
 
     return (
-      <section className="container" style={{ paddingBlock: '2.5rem 4rem', maxWidth: '760px' }}>
+      <section className="container ck-confirmation">
         <Card ref={confirmationRef} className="pix-panel rounded-none shadow-none">
           {isApproved ? (
             <div
-              style={{ marginBottom: '0.75rem' }}
+              className="ck-confirmation-mark"
               dangerouslySetInnerHTML={{ __html: renderSuccessCheckMarkup(56) }}
             />
           ) : null}
           <Chip color={isApproved ? 'success' : 'accent'} variant="soft" className="self-center font-semibold">
             {isApproved ? 'Pagamento Aprovado' : isCashOrder ? 'Pagamento em Dinheiro' : 'Aguardando Pagamento'}
           </Chip>
-          <h1 className="display-heading" style={{ fontSize: '2.2rem', marginTop: '0.65rem' }}>
+          <h1 className="display-heading ck-title-lg ck-confirmation-title">
             Pedido {createdOrder.order_number}
           </h1>
-          <p style={{ color: 'var(--text-secondary)', margin: '0.4rem 0 1.25rem' }}>
+          <p className="ck-confirmation-subtitle">
             {isApproved
               ? 'Pagamento confirmado! Já iniciamos a separação e você receberá as atualizações por e-mail.'
               : isCashOrder
-                ? `Pedido reservado para pagamento em dinheiro na entrega/retirada (${cashLineText || 'Sem necessidade de troco'}). Envie a confirmação abaixo pelo WhatsApp para agilizar a rota em Unaí-MG.`
+                ? `Pedido reservado para pagamento em dinheiro na entrega/retirada (${cashLineText || 'Sem necessidade de troco'}). Envie a confirmação abaixo pelo WhatsApp para agilizar a rota em ${brandHelpers.cityUfDash}.`
                 : createdOrder.payment_method === 'pix'
                   ? 'Escaneie o QR Code ou copie o código Pix abaixo. Este código expira em 30 minutos e a tela atualiza automaticamente após o pagamento.'
                   : 'Seu boleto foi gerado. Assim que compensado, seu pedido entra em preparação.'}
@@ -640,29 +662,22 @@ export function CheckoutPage({ settings = {} }) {
                   }}
                 />
               </div>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '0.85rem',
-                  marginBottom: '1.5rem',
-                }}
-              >
+              <div className="ck-pix-box">
                 {createdOrder.mp_qr_code_base64 ? (
                   <img
                     src={`data:${createdOrder.qr_mime || 'image/png'};base64,${createdOrder.mp_qr_code_base64}`}
-                    alt="QR Code Pix Farmácia Colatto"
+                    alt={`QR Code Pix ${brand.name}`}
                     width="210"
                     height="210"
-                    style={{ border: '1px solid var(--border-subtle)' }}
+                    loading="lazy"
+                    className="ck-pix-qr"
                   />
                 ) : null}
-                <div style={{ width: '100%', maxWidth: '520px', textAlign: 'left' }}>
+                <div className="ck-pix-copy">
                   <label htmlFor="pix-copy-input" className="field-label">
                     Pix Copia e Cola
                   </label>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div className="ck-pix-copy-row">
                     <input
                       id="pix-copy-input"
                       className="field-control tabular-nums"
@@ -682,7 +697,7 @@ export function CheckoutPage({ settings = {} }) {
                     </Button>
                   </div>
                   {copyPixMsg ? (
-                    <div id="copy-pix-msg" style={{ fontSize: '0.78rem', color: 'var(--color-success)', marginTop: '0.35rem' }}>
+                    <div id="copy-pix-msg" className="ck-note-success">
                       {copyPixMsg}
                     </div>
                   ) : null}
@@ -692,23 +707,16 @@ export function CheckoutPage({ settings = {} }) {
           ) : null}
 
           {createdOrder.payment_method === 'boleto' && createdOrder.mp_boleto_barcode ? (
-            <div style={{ background: 'var(--bg-surface)', padding: '1rem', marginBottom: '1.5rem', textAlign: 'left' }}>
+            <div className="ck-boleto-box">
               <strong>Linha digitável do Boleto:</strong>
-              <div className="tabular-nums" style={{ fontFamily: 'monospace', margin: '0.4rem 0' }}>
+              <div className="tabular-nums ck-boleto-code">
                 {createdOrder.mp_boleto_barcode}
               </div>
             </div>
           ) : null}
 
-          <div
-            style={{
-              textAlign: 'left',
-              borderTop: '1px solid var(--border-subtle)',
-              paddingTop: '1rem',
-              marginTop: '1rem',
-            }}
-          >
-            <h2 className="display-heading" style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+          <div className="ck-order-summary">
+            <h2 className="display-heading ck-title-xs">
               Resumo do Pedido
             </h2>
             {createdOrder.items.map((i, idx) => (
@@ -731,15 +739,7 @@ export function CheckoutPage({ settings = {} }) {
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: '0.75rem',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="ck-actions-wrap">
             {isCashOrder ? (
               <>
                 <a
@@ -836,7 +836,7 @@ export function CheckoutPage({ settings = {} }) {
 
     if (draft.payment_method === 'cash') {
       if (!shippingQuote?.is_unai) {
-        setCheckoutError('Pagamento em dinheiro está disponível apenas para entrega ou retirada em Unaí-MG.');
+        setCheckoutError(`Pagamento em dinheiro está disponível apenas para entrega ou retirada em ${brandHelpers.cityUfDash}.`);
         return;
       }
       if (draft.cash_need_change) {
@@ -946,23 +946,14 @@ export function CheckoutPage({ settings = {} }) {
 
   return (
     <section className="container">
-      <div
-        style={{
-          paddingTop: '1.75rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'baseline',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-        }}
-      >
-        <h1 className="display-heading" style={{ fontSize: '2.2rem' }}>
+      <div className="ck-header-row">
+        <h1 className="display-heading ck-title-lg">
           Finalizar Compra
         </h1>
         <Link
           href="/catalogo"
           transitionTypes={['nav-back']}
-          style={{ fontSize: '0.85rem', textDecoration: 'underline' }}
+          className="ck-back-link"
         >
           ← Voltar e continuar comprando
         </Link>
@@ -1020,85 +1011,60 @@ export function CheckoutPage({ settings = {} }) {
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 1}>
             <div className="checkout-step-head">
               <span className="step-badge">1</span>
-              <h2 className="display-heading" style={{ fontSize: '1.35rem' }}>
+              <h2 className="display-heading ck-title-section">
                 Identificação
               </h2>
             </div>
             <div className="field-grid cols-2">
-              <div>
-                <label className="field-label" htmlFor="ck-name">
-                  Nome completo *
-                </label>
-                <input
-                  id="ck-name"
-                  name="name"
-                  required
-                  className="field-control"
-                  value={draft.name}
-                  placeholder="Maria Silva"
-                  onChange={(e) => updateDraft({ name: e.target.value })}
-                />
-              </div>
+              <CkTextField
+                id="ck-name"
+                name="name"
+                label="Nome completo *"
+                required
+                value={draft.name}
+                placeholder="Maria Silva"
+                onChange={(value) => updateDraft({ name: value })}
+              />
               <div className="t-input-wrap" id="ck-cpf-wrap" ref={cpfWrapRef}>
-                <label className="field-label" htmlFor="ck-cpf">
-                  CPF *
-                </label>
-                <input
-                  ref={cpfInputRef}
+                <CkTextField
                   id="ck-cpf"
                   name="cpf"
+                  label="CPF *"
                   required
+                  inputRef={cpfInputRef}
                   inputMode="numeric"
                   maxLength={14}
-                  className="field-control t-input tabular-nums"
+                  inputClassName="field-control t-input tabular-nums"
                   value={draft.cpf}
                   placeholder="000.000.000-00"
-                  onChange={(e) => updateDraft({ cpf: maskCPF(e.target.value) })}
+                  onChange={(value) => updateDraft({ cpf: maskCPF(value) })}
                 />
                 <p className="t-error-msg">CPF inválido. Verifique os 11 dígitos.</p>
               </div>
-              <div>
-                <label className="field-label" htmlFor="ck-email">
-                  E-mail *
-                </label>
-                <input
-                  id="ck-email"
-                  name="email"
-                  type="email"
-                  required
-                  className="field-control"
-                  value={draft.email}
-                  placeholder="voce@email.com"
-                  onChange={(e) => updateDraft({ email: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-phone">
-                  WhatsApp / Celular *
-                </label>
-                <input
-                  id="ck-phone"
-                  name="phone"
-                  required
-                  inputMode="tel"
-                  maxLength={15}
-                  className="field-control tabular-nums"
-                  value={draft.phone}
-                  placeholder="(38) 99999-0000"
-                  onChange={(e) => updateDraft({ phone: maskPhone(e.target.value) })}
-                />
-              </div>
+              <CkTextField
+                id="ck-email"
+                name="email"
+                type="email"
+                label="E-mail *"
+                required
+                value={draft.email}
+                placeholder="voce@email.com"
+                onChange={(value) => updateDraft({ email: value })}
+              />
+              <CkTextField
+                id="ck-phone"
+                name="phone"
+                label="WhatsApp / Celular *"
+                required
+                inputMode="tel"
+                maxLength={15}
+                inputClassName="field-control tabular-nums"
+                value={draft.phone}
+                placeholder={brandHelpers.phonePlaceholder}
+                onChange={(value) => updateDraft({ phone: maskPhone(value) })}
+              />
             </div>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginTop: '0.85rem',
-                fontSize: '0.82rem',
-                color: 'var(--text-secondary)',
-              }}
-            >
+            <label className="ck-checkbox-row">
               <input
                 type="checkbox"
                 id="ck-remember-me"
@@ -1110,25 +1076,16 @@ export function CheckoutPage({ settings = {} }) {
               />
               Lembrar meus dados neste aparelho (contato e endereço por até 30 dias)
             </label>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginTop: '0.5rem',
-                fontSize: '0.82rem',
-                color: 'var(--text-secondary)',
-              }}
-            >
+            <label className="ck-checkbox-row ck-checkbox-row--tight">
               <input
                 type="checkbox"
                 name="marketing_opt_in"
                 checked={Boolean(draft.marketing_opt_in)}
                 onChange={(e) => updateDraft({ marketing_opt_in: e.target.checked })}
               />
-              Quero receber lançamentos e cupons da Farmácia Colatto por e-mail (LGPD — você pode cancelar quando quiser).
+              Quero receber lançamentos e cupons da {brand.name} por e-mail (LGPD — você pode cancelar quando quiser).
             </label>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+            <div className="ck-step-actions ck-step-actions--end">
               <Button type="button" variant="primary" size="sm" onPress={() => setStep(2)}>
                 Continuar para entrega →
               </Button>
@@ -1139,152 +1096,121 @@ export function CheckoutPage({ settings = {} }) {
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 2}>
             <div className="checkout-step-head">
               <span className="step-badge">2</span>
-              <h2 className="display-heading" style={{ fontSize: '1.35rem' }}>
+              <h2 className="display-heading ck-title-section">
                 Endereço de Entrega
               </h2>
             </div>
             <div className="field-grid cols-3">
-              <div>
-                <label className="field-label" htmlFor="ck-cep">
-                  CEP *
-                </label>
-                <input
-                  id="ck-cep"
-                  name="cep"
-                  required
-                  inputMode="numeric"
-                  maxLength={9}
-                  className="field-control tabular-nums"
-                  value={draft.cep}
-                  placeholder="38610-000"
-                  onChange={async (e) => {
-                    const masked = maskCEP(e.target.value);
-                    const nextDraft = { ...draft, cep: masked };
-                    updateDraft({ cep: masked });
-                    cartStore.saveCep(masked);
-                    if (masked.replace(/\D+/g, '').length === 8) {
-                      await refreshShippingQuote(nextDraft);
-                      await applyCouponIfPresent(nextDraft.coupon_code);
-                    }
+              <CkTextField
+                id="ck-cep"
+                name="cep"
+                label="CEP *"
+                required
+                inputMode="numeric"
+                maxLength={9}
+                inputClassName="field-control tabular-nums"
+                value={draft.cep}
+                placeholder={brand.address.cep}
+                onChange={async (value) => {
+                  const masked = maskCEP(value);
+                  const nextDraft = { ...draft, cep: masked };
+                  updateDraft({ cep: masked });
+                  cartStore.saveCep(masked);
+                  if (masked.replace(/\D+/g, '').length === 8) {
+                    await refreshShippingQuote(nextDraft);
+                    await applyCouponIfPresent(nextDraft.coupon_code);
+                  }
+                }}
+              />
+              <CkTextField
+                id="ck-city"
+                name="city"
+                label="Cidade"
+                value={draft.city}
+                placeholder={brand.address.city}
+                onChange={(value) => updateDraft({ city: value })}
+              />
+              <CkTextField
+                id="ck-state"
+                name="state"
+                label="UF"
+                maxLength={2}
+                value={draft.state}
+                placeholder="MG"
+                onChange={(value) => updateDraft({ state: value })}
+              />
+            </div>
+            <div className="field-grid cols-3 ck-grid-offset">
+              <CkTextField
+                id="ck-street"
+                name="street"
+                label="Rua / Avenida *"
+                required
+                value={draft.street}
+                onChange={(value) => updateDraft({ street: value })}
+              />
+              <CkTextField
+                id="ck-number"
+                name="number"
+                label="Número *"
+                required
+                value={draft.number}
+                onChange={(value) => updateDraft({ number: value })}
+              />
+              <CkTextField
+                id="ck-complement"
+                name="complement"
+                label="Complemento"
+                value={draft.complement}
+                placeholder="Apto / Casa"
+                onChange={(value) => updateDraft({ complement: value })}
+              />
+            </div>
+            <div className="field-grid cols-2 ck-grid-offset">
+              {isUnai && shippingQuote?.neighborhoods?.length ? (
+                <Select
+                  name="neighborhood"
+                  className="w-full"
+                  selectedKey={draft.neighborhood || null}
+                  onSelectionChange={(key) => {
+                    const nextDraft = { ...draft, neighborhood: String(key ?? '') };
+                    updateDraft({ neighborhood: nextDraft.neighborhood });
+                    refreshShippingQuote(nextDraft);
                   }}
-                />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-city">
-                  Cidade
-                </label>
-                <input
-                  id="ck-city"
-                  name="city"
-                  className="field-control"
-                  value={draft.city}
-                  placeholder="Unaí"
-                  onChange={(e) => updateDraft({ city: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-state">
-                  UF
-                </label>
-                <input
-                  id="ck-state"
-                  name="state"
-                  maxLength={2}
-                  className="field-control"
-                  value={draft.state}
-                  placeholder="MG"
-                  onChange={(e) => updateDraft({ state: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="field-grid cols-3" style={{ marginTop: '0.85rem' }}>
-              <div>
-                <label className="field-label" htmlFor="ck-street">
-                  Rua / Avenida *
-                </label>
-                <input
-                  id="ck-street"
-                  name="street"
+                >
+                  <Label className="field-label">Bairro *</Label>
+                  <Select.Trigger className="field-control">
+                    <Select.Value />
+                    <Select.Indicator />
+                  </Select.Trigger>
+                  <Select.Popover>
+                    <ListBox>
+                      {shippingQuote.neighborhoods.map((nb) => (
+                        <ListBox.Item key={nb.name} id={nb.name} textValue={nb.name}>
+                          {nb.name} ({nb.fee_cents === 0 ? 'Grátis' : formatBRL(nb.fee_cents)})
+                        </ListBox.Item>
+                      ))}
+                    </ListBox>
+                  </Select.Popover>
+                </Select>
+              ) : (
+                <CkTextField
+                  id="ck-neighborhood"
+                  name="neighborhood"
+                  label="Bairro *"
                   required
-                  className="field-control"
-                  value={draft.street}
-                  onChange={(e) => updateDraft({ street: e.target.value })}
+                  value={draft.neighborhood}
+                  onChange={(value) => updateDraft({ neighborhood: value })}
                 />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-number">
-                  Número *
-                </label>
-                <input
-                  id="ck-number"
-                  name="number"
-                  required
-                  className="field-control"
-                  value={draft.number}
-                  onChange={(e) => updateDraft({ number: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-complement">
-                  Complemento
-                </label>
-                <input
-                  id="ck-complement"
-                  name="complement"
-                  className="field-control"
-                  value={draft.complement}
-                  placeholder="Apto / Casa"
-                  onChange={(e) => updateDraft({ complement: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="field-grid cols-2" style={{ marginTop: '0.85rem' }}>
-              <div>
-                <label className="field-label" htmlFor="ck-neighborhood">
-                  Bairro *
-                </label>
-                {isUnai && shippingQuote?.neighborhoods?.length ? (
-                  <select
-                    id="ck-neighborhood"
-                    name="neighborhood"
-                    className="field-control"
-                    value={draft.neighborhood}
-                    onChange={(e) => {
-                      const nextDraft = { ...draft, neighborhood: e.target.value };
-                      updateDraft({ neighborhood: e.target.value });
-                      refreshShippingQuote(nextDraft);
-                    }}
-                  >
-                    {shippingQuote.neighborhoods.map((nb) => (
-                      <option key={nb.name} value={nb.name}>
-                        {nb.name} ({nb.fee_cents === 0 ? 'Grátis' : formatBRL(nb.fee_cents)})
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    id="ck-neighborhood"
-                    name="neighborhood"
-                    required
-                    className="field-control"
-                    value={draft.neighborhood}
-                    onChange={(e) => updateDraft({ neighborhood: e.target.value })}
-                  />
-                )}
-              </div>
-              <div>
-                <label className="field-label" htmlFor="ck-reference">
-                  Ponto de referência
-                </label>
-                <input
-                  id="ck-reference"
-                  name="reference"
-                  className="field-control"
-                  value={draft.reference}
-                  placeholder="Opcional"
-                  onChange={(e) => updateDraft({ reference: e.target.value })}
-                />
-              </div>
+              )}
+              <CkTextField
+                id="ck-reference"
+                name="reference"
+                label="Ponto de referência"
+                value={draft.reference}
+                placeholder="Opcional"
+                onChange={(value) => updateDraft({ reference: value })}
+              />
             </div>
           </Card>
 
@@ -1292,22 +1218,15 @@ export function CheckoutPage({ settings = {} }) {
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 2}>
             <div className="checkout-step-head">
               <span className="step-badge">3</span>
-              <h2 className="display-heading" style={{ fontSize: '1.35rem' }}>
+              <h2 className="display-heading ck-title-section">
                 Modalidade de Frete
               </h2>
             </div>
 
             {shippingQuote?.is_mixed_cart ? (
-              <div
-                style={{
-                  background: 'var(--accent-soft)',
-                  padding: '0.75rem',
-                  fontSize: '0.82rem',
-                  marginBottom: '0.85rem',
-                }}
-              >
-                <strong>Pedido misto (Pronta Entrega Unaí + Encomenda):</strong>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.4rem' }}>
+              <div className="ck-mixed-box">
+                <strong>Pedido misto (Pronta Entrega {brand.address.city} + Encomenda):</strong>
+                <label className="ck-mixed-check">
                   <input
                     type="checkbox"
                     id="ck-split-mixed"
@@ -1318,7 +1237,7 @@ export function CheckoutPage({ settings = {} }) {
                       refreshShippingQuote(nextDraft);
                     }}
                   />
-                  Receber itens de Unaí primeiro (motoboy/retirada) e aguardar o restante separado.
+                  Receber itens de {brand.address.city} primeiro (motoboy/retirada) e aguardar o restante separado.
                 </label>
               </div>
             ) : null}
@@ -1329,7 +1248,7 @@ export function CheckoutPage({ settings = {} }) {
                   key={opt.code}
                   className={`radio-option ${draft.shipping_method === opt.code ? 'is-selected' : ''}`}
                 >
-                  <span style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
+                  <span className="ck-radio-inner ck-radio-inner--top">
                     <input
                       type="radio"
                       name="shipping_method"
@@ -1339,7 +1258,7 @@ export function CheckoutPage({ settings = {} }) {
                     />
                     <span>
                       <strong>{opt.label}</strong>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <div className="ck-radio-desc">
                         {opt.deadline_label} — {opt.description || ''}
                       </div>
                     </span>
@@ -1353,11 +1272,11 @@ export function CheckoutPage({ settings = {} }) {
                 </label>
               ))
             ) : (
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-                Informe seu CEP acima para calcular Motoboy Unaí ou Correios (Mini Envios, PAC e SEDEX).
+              <p className="ck-shipping-empty">
+                Informe seu CEP acima para calcular Motoboy {brand.address.city} ou Correios (Mini Envios, PAC e SEDEX).
               </p>
             )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
+            <div className="ck-step-actions">
               <Button type="button" variant="outline" size="sm" onPress={() => setStep(1)}>
                 ← Voltar
               </Button>
@@ -1371,13 +1290,13 @@ export function CheckoutPage({ settings = {} }) {
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 3}>
             <div className="checkout-step-head">
               <span className="step-badge">4</span>
-              <h2 className="display-heading" style={{ fontSize: '1.35rem' }}>
+              <h2 className="display-heading ck-title-section">
                 Pagamento (Mercado Pago)
               </h2>
             </div>
 
             <label className={`radio-option ${draft.payment_method === 'pix' ? 'is-selected' : ''}`}>
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1387,18 +1306,18 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Pix — 5% de desconto</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div className="ck-radio-desc">
                     Aprovação imediata, QR Code com validade de 30 minutos.
                   </div>
                 </span>
               </span>
-              <strong className="tabular-nums" style={{ color: 'var(--color-success)' }}>
+              <strong className="tabular-nums ck-price-success">
                 {formatBRL(calcPixCents(subtotalCents - kitDiscount - couponDiscount, pixDiscountBps) + shippingCents)}
               </strong>
             </label>
 
             <label className={`radio-option ${draft.payment_method === 'credit_card' ? 'is-selected' : ''}`}>
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1408,7 +1327,7 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Cartão de Crédito (até {maxInstallments}x)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div className="ck-radio-desc">
                     Até {noInterestInstallments}x sem juros • Processamento seguro Mercado Pago (Mercado Livre).
                   </div>
                 </span>
@@ -1421,12 +1340,7 @@ export function CheckoutPage({ settings = {} }) {
             {draft.payment_method === 'credit_card' ? (
               <div
                 ref={tiltContainerRef}
-                style={{
-                  padding: '1rem',
-                  background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-subtle)',
-                  marginBottom: '0.75rem',
-                }}
+                className="ck-card-box"
               >
                 <div className="mp-card-stage">
                   <div className="t-tilt mp-tilt-wrap" aria-label="Cartão de crédito processado pelo Mercado Pago">
@@ -1434,7 +1348,7 @@ export function CheckoutPage({ settings = {} }) {
                       <div className="mp-card-top">
                         <span className="mp-card-chip" aria-hidden="true" />
                         <span className="mp-processor-badge">Mercado Pago • Mercado Livre</span>
-                        <strong id="mp-card-brand" style={{ fontSize: '0.78rem', letterSpacing: '0.06em' }}>
+                        <strong id="mp-card-brand" className="ck-card-brand">
                           {cardBrandDisplay}
                         </strong>
                       </div>
@@ -1442,12 +1356,11 @@ export function CheckoutPage({ settings = {} }) {
                         {cardNumberDisplay}
                       </div>
                       <div className="mp-card-bottom">
-                        <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="ck-card-holder-wrap">
                           <div className="mp-card-meta-label">Titular</div>
                           <div
                             id="mp-card-holder-preview"
-                            className="mp-card-meta-val"
-                            style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                            className="mp-card-meta-val ck-card-holder"
                           >
                             {(cardHolder.trim() || draft.name || 'TITULAR DO CARTÃO').toUpperCase()}
                           </div>
@@ -1468,130 +1381,121 @@ export function CheckoutPage({ settings = {} }) {
                       <div className="t-tilt-glare" aria-hidden="true" />
                     </div>
                   </div>
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                  <span className="ck-card-hint">
                     Passe o mouse ou arraste no cartão • Tokenização criptografada Mercado Pago (Mercado Livre)
                   </span>
                 </div>
 
                 <div className="field-grid cols-2">
                   <div>
-                    <label className="field-label" htmlFor="ck-installments">
-                      Parcelas
-                    </label>
-                    <select
-                      id="ck-installments"
+                    <Select
                       name="installments"
-                      className="field-control"
-                      value={Number(draft.installments || 1)}
-                      onChange={(e) => updateDraft({ installments: Number(e.target.value) })}
+                      className="w-full"
+                      selectedKey={String(Number(draft.installments || 1))}
+                      onSelectionChange={(key) => updateDraft({ installments: Number(key) })}
                     >
-                      {Array.from({ length: maxInstallments }, (_, i) => i + 1).map((n) => {
-                        const base = subtotalCents - kitDiscount - couponDiscount + shippingCents;
-                        const val = Math.round(base / n);
-                        return (
-                          <option key={n} value={n}>
-                            {n}x de {formatBRL(val)}
-                            {n <= noInterestInstallments ? ' sem juros' : ''}
-                          </option>
-                        );
-                      })}
-                    </select>
+                      <Label className="field-label">Parcelas</Label>
+                      <Select.Trigger className="field-control">
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox>
+                          {Array.from({ length: maxInstallments }, (_, i) => i + 1).map((n) => {
+                            const base = subtotalCents - kitDiscount - couponDiscount + shippingCents;
+                            const val = Math.round(base / n);
+                            const label = `${n}x de ${formatBRL(val)}${n <= noInterestInstallments ? ' sem juros' : ''}`;
+                            return (
+                              <ListBox.Item key={n} id={String(n)} textValue={label}>
+                                {label}
+                              </ListBox.Item>
+                            );
+                          })}
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
                   </div>
 
                   {hasMpPublicKey ? (
                     <>
-                      <div>
-                        <label className="field-label" htmlFor="ck-card-holder">
-                          Nome impresso no cartão
-                        </label>
-                        <input
-                          id="ck-card-holder"
-                          className="field-control"
-                          autoComplete="cc-name"
-                          placeholder="Como no cartão"
-                          value={cardHolder}
-                          onChange={(e) => setCardHolder(e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="ck-card-number">
-                          Número do cartão
-                        </label>
-                        <input
-                          id="ck-card-number"
+                      <CkTextField
+                        id="ck-card-holder"
+                        label="Nome impresso no cartão"
+                        autoComplete="cc-name"
+                        placeholder="Como no cartão"
+                        value={cardHolder}
+                        onChange={setCardHolder}
+                      />
+                      <CkTextField
+                        id="ck-card-number"
+                        label="Número do cartão"
+                        inputMode="numeric"
+                        maxLength={19}
+                        inputClassName="field-control tabular-nums"
+                        autoComplete="cc-number"
+                        placeholder="0000 0000 0000 0000"
+                        value={cardNumber}
+                        onChange={(value) => {
+                          const digits = value.replace(/\D+/g, '').slice(0, 16);
+                          setCardNumber(digits.replace(/(\d{4})(?=\d)/g, '$1 '));
+                        }}
+                      />
+                      <div className="ck-card-fields">
+                        <CkTextField
+                          id="ck-card-month"
+                          label="Mês"
                           inputMode="numeric"
-                          maxLength={19}
-                          className="field-control tabular-nums"
-                          autoComplete="cc-number"
-                          placeholder="0000 0000 0000 0000"
-                          value={cardNumber}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D+/g, '').slice(0, 16);
-                            setCardNumber(digits.replace(/(\d{4})(?=\d)/g, '$1 '));
-                          }}
+                          maxLength={2}
+                          inputClassName="field-control tabular-nums"
+                          placeholder="MM"
+                          value={cardMonth}
+                          onChange={setCardMonth}
                         />
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
-                        <div>
-                          <label className="field-label" htmlFor="ck-card-month">
-                            Mês
-                          </label>
-                          <input
-                            id="ck-card-month"
-                            inputMode="numeric"
-                            maxLength={2}
-                            className="field-control tabular-nums"
-                            placeholder="MM"
-                            value={cardMonth}
-                            onChange={(e) => setCardMonth(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <label className="field-label" htmlFor="ck-card-year">
-                            Ano
-                          </label>
-                          <input
-                            id="ck-card-year"
-                            inputMode="numeric"
-                            maxLength={4}
-                            className="field-control tabular-nums"
-                            placeholder="AAAA"
-                            value={cardYear}
-                            onChange={(e) => setCardYear(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <label className="field-label" htmlFor="ck-card-cvv">
-                            CVV
-                          </label>
-                          <input
-                            id="ck-card-cvv"
-                            inputMode="numeric"
-                            maxLength={4}
-                            className="field-control tabular-nums"
-                            placeholder="123"
-                            value={cardCvv}
-                            onChange={(e) => setCardCvv(e.target.value)}
-                          />
-                        </div>
+                        <CkTextField
+                          id="ck-card-year"
+                          label="Ano"
+                          inputMode="numeric"
+                          maxLength={4}
+                          inputClassName="field-control tabular-nums"
+                          placeholder="AAAA"
+                          value={cardYear}
+                          onChange={setCardYear}
+                        />
+                        <CkTextField
+                          id="ck-card-cvv"
+                          label="CVV"
+                          inputMode="numeric"
+                          maxLength={4}
+                          inputClassName="field-control tabular-nums"
+                          placeholder="123"
+                          value={cardCvv}
+                          onChange={setCardCvv}
+                        />
                       </div>
                     </>
                   ) : (
-                    <div>
-                      <label className="field-label" htmlFor="ck-card-mode">
-                        Modo Teste Local (Sandbox)
-                      </label>
-                      <select
-                        id="ck-card-mode"
-                        name="card_token_demo"
-                        className="field-control"
-                        value={cardDemoToken}
-                        onChange={(e) => setCardDemoToken(e.target.value)}
-                      >
-                        <option value="SANDBOX_APPROVED_TOKEN">Cartão Teste Aprovado (Sandbox)</option>
-                        <option value="FORCE_REJECT">Simular Cartão Recusado</option>
-                      </select>
-                    </div>
+                    <Select
+                      name="card_token_demo"
+                      className="w-full"
+                      selectedKey={cardDemoToken}
+                      onSelectionChange={(key) => setCardDemoToken(String(key))}
+                    >
+                      <Label className="field-label">Modo Teste Local (Sandbox)</Label>
+                      <Select.Trigger className="field-control">
+                        <Select.Value />
+                        <Select.Indicator />
+                      </Select.Trigger>
+                      <Select.Popover>
+                        <ListBox>
+                          <ListBox.Item id="SANDBOX_APPROVED_TOKEN" textValue="Cartão Teste Aprovado (Sandbox)">
+                            Cartão Teste Aprovado (Sandbox)
+                          </ListBox.Item>
+                          <ListBox.Item id="FORCE_REJECT" textValue="Simular Cartão Recusado">
+                            Simular Cartão Recusado
+                          </ListBox.Item>
+                        </ListBox>
+                      </Select.Popover>
+                    </Select>
                   )}
                 </div>
               </div>
@@ -1599,7 +1503,7 @@ export function CheckoutPage({ settings = {} }) {
 
             {settings.boleto_enabled !== false ? (
               <label className={`radio-option ${draft.payment_method === 'boleto' ? 'is-selected' : ''}`}>
-                <span style={{ display: 'flex', gap: '0.65rem' }}>
+                <span className="ck-radio-inner">
                   <input
                     type="radio"
                     name="payment_method"
@@ -1609,7 +1513,7 @@ export function CheckoutPage({ settings = {} }) {
                   />
                   <span>
                     <strong>Boleto Bancário</strong>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="ck-radio-desc">
                       Vencimento em 2 dias úteis • Compensação em até 48h.
                     </div>
                   </span>
@@ -1625,7 +1529,7 @@ export function CheckoutPage({ settings = {} }) {
                   : undefined
               }
             >
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1636,8 +1540,8 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Pix na retirada (presencial na loja)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Disponível apenas ao selecionar Retirada na Loja em Unaí-MG.
+                  <div className="ck-radio-desc">
+                    Disponível apenas ao selecionar Retirada na Loja em {brandHelpers.cityUfDash}.
                   </div>
                 </span>
               </span>
@@ -1648,7 +1552,7 @@ export function CheckoutPage({ settings = {} }) {
               className={`radio-option ${draft.payment_method === 'card_machine_credit' ? 'is-selected' : ''}`}
               style={!isUnai ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
             >
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1659,8 +1563,8 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Crédito na maquininha (entrega ou retirada)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Pagamento presencial com o motoboy ou na retirada em Unaí-MG.
+                  <div className="ck-radio-desc">
+                    Pagamento presencial com o motoboy ou na retirada em {brandHelpers.cityUfDash}.
                   </div>
                 </span>
               </span>
@@ -1671,7 +1575,7 @@ export function CheckoutPage({ settings = {} }) {
               className={`radio-option ${draft.payment_method === 'card_machine_debit' ? 'is-selected' : ''}`}
               style={!isUnai ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
             >
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1682,8 +1586,8 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Débito na maquininha (entrega ou retirada)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Pagamento presencial no débito em Unaí-MG.
+                  <div className="ck-radio-desc">
+                    Pagamento presencial no débito em {brandHelpers.cityUfDash}.
                   </div>
                 </span>
               </span>
@@ -1694,7 +1598,7 @@ export function CheckoutPage({ settings = {} }) {
               className={`radio-option ${draft.payment_method === 'whatsapp_arrange' ? 'is-selected' : ''}`}
               style={!isUnai ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
             >
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1705,7 +1609,7 @@ export function CheckoutPage({ settings = {} }) {
                 />
                 <span>
                   <strong>Combinar com a loja (WhatsApp)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div className="ck-radio-desc">
                     O pedido fica registrado e você combina os detalhes direto pelo WhatsApp.
                   </div>
                 </span>
@@ -1717,7 +1621,7 @@ export function CheckoutPage({ settings = {} }) {
               className={`radio-option ${draft.payment_method === 'cash' ? 'is-selected' : ''}`}
               style={!isUnai ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
             >
-              <span style={{ display: 'flex', gap: '0.65rem' }}>
+              <span className="ck-radio-inner">
                 <input
                   type="radio"
                   name="payment_method"
@@ -1727,11 +1631,11 @@ export function CheckoutPage({ settings = {} }) {
                   onChange={() => updateDraft({ payment_method: 'cash' })}
                 />
                 <span>
-                  <strong>Dinheiro (na entrega / retirada em Unaí-MG)</strong>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Dinheiro (na entrega / retirada em {brandHelpers.cityUfDash})</strong>
+                  <div className="ck-radio-desc">
                     {isUnai
                       ? 'Pague ao motoboy ou no ponto de retirada, com envio do resumo pelo WhatsApp.'
-                      : 'Disponível apenas para endereços em Unaí-MG (informe um CEP de Unaí).'}
+                      : `Disponível apenas para endereços em ${brandHelpers.cityUfDash} (informe um CEP de ${brand.address.city}).`}
                   </div>
                 </span>
               </span>
@@ -1742,15 +1646,9 @@ export function CheckoutPage({ settings = {} }) {
               <div
                 id="ck-cash-wrap"
                 ref={cashWrapRef}
-                className="t-input-wrap"
-                style={{
-                  padding: '1rem',
-                  background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-subtle)',
-                  marginTop: '0.25rem',
-                }}
+                className="t-input-wrap ck-cash-box"
               >
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem', fontWeight: 600 }}>
+                <label className="ck-cash-check">
                   <input
                     type="checkbox"
                     id="ck-cash-need-change"
@@ -1766,38 +1664,36 @@ export function CheckoutPage({ settings = {} }) {
                 </label>
 
                 {draft.cash_need_change ? (
-                  <div style={{ marginTop: '0.75rem' }}>
-                    <label className="field-label" htmlFor="ck-cash-change-for">
-                      Troco para quanto? (R$) *
-                    </label>
-                    <input
+                  <div className="ck-cash-change">
+                    <CkTextField
                       id="ck-cash-change-for"
                       name="cash_change_for"
+                      label="Troco para quanto? (R$) *"
                       inputMode="decimal"
-                      className="field-control t-input tabular-nums"
+                      inputClassName="field-control t-input tabular-nums"
                       placeholder={`Ex.: ${Math.ceil(totalCents / 10000) * 100 || 200},00`}
                       value={draft.cash_change_for}
-                      onChange={(e) => updateDraft({ cash_change_for: e.target.value })}
+                      onChange={(value) => updateDraft({ cash_change_for: value })}
                     />
                     {(() => {
                       const cfCents = parseReaisToCents(draft.cash_change_for);
                       if (!draft.cash_change_for) return null;
                       if (cfCents < totalCents) {
                         return (
-                          <div style={{ fontSize: '0.78rem', color: 'var(--color-danger)', marginTop: '0.35rem' }}>
+                          <div className="ck-note-danger">
                             O valor deve ser pelo menos {formatBRL(totalCents)}.
                           </div>
                         );
                       }
                       return (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--color-success)', marginTop: '0.35rem' }}>
+                        <div className="ck-note-success-sm">
                           Troco estimado para o motoboy: <strong>{formatBRL(cfCents - totalCents)}</strong>
                         </div>
                       );
                     })()}
                   </div>
                 ) : (
-                  <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <p className="ck-cash-note">
                     Sem necessidade de troco (pagamento exato na entrega ou retirada).
                   </p>
                 )}
@@ -1805,7 +1701,7 @@ export function CheckoutPage({ settings = {} }) {
               </div>
             ) : null}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
+            <div className="ck-step-actions">
               <Button type="button" variant="outline" size="sm" onPress={() => setStep(2)}>
                 ← Voltar
               </Button>
@@ -1819,28 +1715,28 @@ export function CheckoutPage({ settings = {} }) {
           <Card className="checkout-card rounded-none shadow-none" hidden={step !== 4} id="ck-review-card">
             <div className="checkout-step-head">
               <span className="step-badge">4</span>
-              <h2 className="display-heading" style={{ fontSize: '1.35rem' }}>
+              <h2 className="display-heading ck-title-section">
                 Confira antes de enviar
               </h2>
             </div>
 
-            <div style={{ display: 'grid', gap: '0.85rem' }}>
-              <div style={{ padding: '0.85rem', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-                <div style={{ fontSize: '0.85rem' }}>
+            <div className="ck-review-list">
+              <div className="ck-review-item">
+                <div className="ck-review-text">
                   <strong>Seus dados</strong>
                   <div>{draft.name || '—'} • {draft.phone || '—'}</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>CPF: {draft.cpf || '—'} • {draft.email || 'Sem e-mail'}</div>
+                  <div className="ck-muted">CPF: {draft.cpf || '—'} • {draft.email || 'Sem e-mail'}</div>
                 </div>
                 <Button type="button" size="sm" variant="outline" onPress={() => setStep(1)}>
                   Alterar
                 </Button>
               </div>
 
-              <div style={{ padding: '0.85rem', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-                <div style={{ fontSize: '0.85rem' }}>
+              <div className="ck-review-item">
+                <div className="ck-review-text">
                   <strong>Como receber</strong>
                   <div>{selectedShip?.label || draft.shipping_method || 'Não selecionado'}</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>
+                  <div className="ck-muted">
                     {draft.street}, {draft.number} — {draft.neighborhood} (CEP {draft.cep})
                   </div>
                 </div>
@@ -1849,12 +1745,12 @@ export function CheckoutPage({ settings = {} }) {
                 </Button>
               </div>
 
-              <div style={{ padding: '0.85rem', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
-                <div style={{ fontSize: '0.85rem' }}>
+              <div className="ck-review-item">
+                <div className="ck-review-text">
                   <strong>Pagamento</strong>
                   <div>{PAYMENT_LABELS[draft.payment_method] || draft.payment_method}</div>
                   {draft.payment_method === 'cash' ? (
-                    <div style={{ color: 'var(--text-secondary)' }}>
+                    <div className="ck-muted">
                       {draft.cash_need_change ? `Troco para R$ ${draft.cash_change_for}` : 'Sem necessidade de troco'}
                     </div>
                   ) : null}
@@ -1865,7 +1761,7 @@ export function CheckoutPage({ settings = {} }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
+            <div className="ck-step-actions">
               <Button type="button" variant="outline" size="sm" onPress={() => setStep(3)}>
                 ← Voltar
               </Button>
@@ -1875,27 +1771,18 @@ export function CheckoutPage({ settings = {} }) {
 
         {/* Resumo lateral */}
         <Card as="aside" className="summary-box rounded-none shadow-none" aria-label="Resumo do pedido">
-          <h2 className="display-heading" style={{ fontSize: '1.45rem', marginBottom: '0.85rem' }}>
+          <h2 className="display-heading ck-summary-heading">
             Resumo do Pedido
           </h2>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.6rem',
-              borderBottom: '1px solid var(--border-subtle)',
-              paddingBottom: '0.85rem',
-              marginBottom: '0.85rem',
-            }}
-          >
+          <div className="ck-summary-items">
             {items.map((i) => (
               <div
                 key={i.variant_id}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', fontSize: '0.84rem' }}
+                className="ck-summary-item"
               >
                 <span>
                   {i.quantity}x {i.name}{' '}
-                  <span style={{ color: 'var(--text-secondary)' }}>
+                  <span className="ck-muted">
                     ({i.color_name}/{i.size})
                   </span>
                 </span>
@@ -1904,15 +1791,20 @@ export function CheckoutPage({ settings = {} }) {
             ))}
           </div>
 
-          <div className="t-input-wrap" id="ck-coupon-wrap" ref={couponWrapRef} style={{ marginBottom: '0.65rem' }}>
-            <div style={{ display: 'flex', gap: '0.45rem' }}>
-              <input
-                id="ck-coupon-input"
-                className="field-control t-input"
-                placeholder="Cupom (ex.: UNAI10)"
+          <div className="t-input-wrap ck-coupon-wrap" id="ck-coupon-wrap" ref={couponWrapRef}>
+            <div className="ck-coupon-row">
+              <TextField
+                aria-label="Cupom de desconto"
                 value={draft.coupon_code}
-                onChange={(e) => updateDraft({ coupon_code: e.target.value.toUpperCase() })}
-              />
+                onChange={(value) => updateDraft({ coupon_code: value.toUpperCase() })}
+                className="min-w-0 flex-1"
+              >
+                <Input
+                  id="ck-coupon-input"
+                  className="field-control t-input"
+                  placeholder={`Cupom (ex.: ${brand.copy.localCoupon})`}
+                />
+              </TextField>
               <Button
                 type="button"
                 variant="outline"
@@ -1927,7 +1819,7 @@ export function CheckoutPage({ settings = {} }) {
           </div>
 
           {appliedCoupon?.valid ? (
-            <div style={{ color: 'var(--color-success)', fontSize: '0.78rem', marginBottom: '0.65rem' }}>
+            <div className="ck-coupon-applied">
               Cupom {appliedCoupon.coupon.code} aplicado!
             </div>
           ) : null}
@@ -1937,19 +1829,19 @@ export function CheckoutPage({ settings = {} }) {
             <span className="tabular-nums">{formatBRL(subtotalCents)}</span>
           </div>
           {kitDiscount > 0 ? (
-            <div className="summary-line" style={{ color: 'var(--color-success)' }}>
+            <div className="summary-line ck-summary-discount">
               <span>Desconto Protocolo 3 fórmulas (10%)</span>
               <span className="tabular-nums">- {formatBRL(kitDiscount)}</span>
             </div>
           ) : null}
           {couponDiscount > 0 ? (
-            <div className="summary-line" style={{ color: 'var(--color-success)' }}>
+            <div className="summary-line ck-summary-discount">
               <span>Cupom ({appliedCoupon?.coupon?.code})</span>
               <span className="tabular-nums">- {formatBRL(couponDiscount)}</span>
             </div>
           ) : null}
           {pixDiscount > 0 ? (
-            <div className="summary-line" style={{ color: 'var(--color-success)' }}>
+            <div className="summary-line ck-summary-discount">
               <span>Desconto Pix</span>
               <span className="tabular-nums">- {formatBRL(pixDiscount)}</span>
             </div>
@@ -1999,7 +1891,7 @@ export function CheckoutPage({ settings = {} }) {
             />
           </div>
 
-          <p style={{ margin: '0.75rem 0 0', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+          <p className="ck-summary-footnote">
             Ambiente protegido. Pedidos Pix expiram em 35 minutos sem confirmação e devolvem automaticamente os itens ao estoque.
           </p>
         </Card>

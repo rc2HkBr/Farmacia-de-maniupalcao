@@ -3,10 +3,11 @@
  *
  *   NEW_ADMIN_PASSWORD='sua-senha-forte' npx vercel env run --environment production -- node db/set-admin-password.js
  *
- * Opcional: ADMIN_EMAIL (padrão: admin@farmaciacolatto.com.br). Mínimo de 12 caracteres.
+ * Opcional: ADMIN_EMAIL (padrão: admin@<domínio do cliente>). Mínimo de 12 caracteres.
  */
 import pg from 'pg';
 import { hashPasswordScrypt } from '../server/services/adminAuth.js';
+import { brand } from '../server/config/brand.js';
 
 const { Pool } = pg;
 
@@ -20,7 +21,7 @@ export function validateNewPassword(password) {
 async function run() {
   const databaseUrl = process.env.DATABASE_URL;
   const password = process.env.NEW_ADMIN_PASSWORD || '';
-  const email = (process.env.ADMIN_EMAIL || 'admin@farmaciacolatto.com.br').trim().toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || `admin@${brand.domain}`).trim().toLowerCase();
 
   if (!databaseUrl) {
     console.error('Erro: DATABASE_URL não disponível.');

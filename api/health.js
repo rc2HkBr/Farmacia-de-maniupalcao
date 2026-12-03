@@ -1,5 +1,6 @@
 import { hasDatabaseUrl, query } from '../server/db/client.js';
 import { sendJson, methodNotAllowed } from '../server/utils/http.js';
+import { brand } from '../server/config/brand.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
 
   return sendJson(res, 200, {
     ok: true,
-    service: 'Farmácia Colatto',
+    service: brand.name,
     mode,
     database: dbOk ? 'ok' : 'error',
     timestamp: new Date().toISOString(),

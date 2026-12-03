@@ -1275,7 +1275,7 @@
 /* --------------------------------------------------------------------------
    Responsivo
    -------------------------------------------------------------------------- */
-@media (max-width: 980px) {
+@media (max-width: 1023px) {
   .colatto-hero-inner,
   .colatto-rx-band,
   .colatto-editorial,
@@ -1342,7 +1342,7 @@
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 639px) {
   .colatto-title {
     font-size: clamp(2.5rem, 12vw, 3.5rem);
   }

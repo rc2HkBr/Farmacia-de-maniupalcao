@@ -77,7 +77,7 @@ export function IntegrationsPanel() {
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', margin: '0 0 1rem' }}>
-        <strong style={{ color: connection?.connected ? 'var(--color-success, #1f7a4d)' : 'var(--text-secondary)' }}>
+        <strong style={{ color: connection?.connected ? 'var(--color-success)' : 'var(--text-secondary)' }}>
           {connection?.connected ? 'Conta conectada' : 'Conta não conectada'}
         </strong>
         <button type="button" className="btn btn-primary" disabled={busy} onClick={connect}>
@@ -93,7 +93,7 @@ export function IntegrationsPanel() {
             <label key={k.key} style={{ display: 'grid', gap: '0.25rem' }}>
               <span style={{ fontWeight: 600 }}>
                 {k.label}{' '}
-                <small style={{ fontWeight: 400, color: k.configured ? 'var(--color-success, #1f7a4d)' : 'var(--text-secondary)' }}>
+                <small style={{ fontWeight: 400, color: k.configured ? 'var(--color-success)' : 'var(--text-secondary)' }}>
                   {k.configured ? `· configurada (…${k.last4})` : '· não configurada'}
                 </small>
               </span>
@@ -116,7 +116,7 @@ export function IntegrationsPanel() {
       )}
 
       {msg.text ? (
-        <p role="status" style={{ marginTop: '0.8rem', color: msg.type === 'error' ? 'var(--color-danger, #b4152b)' : 'var(--color-success, #1f7a4d)' }}>
+        <p role="status" style={{ marginTop: '0.8rem', color: msg.type === 'error' ? 'var(--color-danger)' : 'var(--color-success)' }}>
           {msg.text}
         </p>
       ) : null}

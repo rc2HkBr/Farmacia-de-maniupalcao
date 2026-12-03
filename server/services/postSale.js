@@ -10,7 +10,7 @@ const TIMELINE_STEPS = [
   { key: 'em_conferencia_farmaceutica', label: 'Em conferência farmacêutica' },
   { key: 'em_manipulacao', label: 'Em manipulação na bancada' },
   { key: 'controle_de_qualidade', label: 'Controle de qualidade' },
-  { key: 'pronto_para_retirada', label: 'Pronto para retirada / Postado / Saiu em Unaí' },
+  { key: 'pronto_para_retirada', label: 'Pronto para retirada / Postado / Saiu para entrega' },
   { key: 'entregue', label: 'Entregue' },
 ];
 

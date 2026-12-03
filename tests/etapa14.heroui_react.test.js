@@ -18,12 +18,13 @@ test('HeroUI v3 — dependências @heroui/react, @heroui/styles, React 19 e Tail
   assert.match(viteCfg, /@tailwindcss\/vite/);
 });
 
-test('HeroUI v3 — heroui.css importa tailwindcss + @heroui/styles e aplica paleta Farmácia Colatto', () => {
+test('HeroUI v3 — heroui.css importa tailwindcss + @heroui/styles e aplica a paleta da marca', () => {
   const herouiCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/heroui.css'), 'utf8');
   assert.match(herouiCss, /@import\s+"tailwindcss";/);
   assert.match(herouiCss, /@import\s+"@heroui\/styles";/);
   assert.ok(herouiCss.indexOf('@import "tailwindcss"') < herouiCss.indexOf('@import "@heroui/styles"'));
-  assert.match(herouiCss, /--accent:\s*#0A0B0C;/);
+  // O acento vem da marca do cliente (--brand-ink), com o preto da Colatto como fallback.
+  assert.match(herouiCss, /--accent:\s*var\(--brand-ink,\s*#0A0B0C\);/);
   assert.match(herouiCss, /\[data-theme="dark"\]/);
 });
 

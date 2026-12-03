@@ -3,15 +3,16 @@ import { Button, Card } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { renderSuccessCheckMarkup, triggerSuccessCheck } from '../utils/format.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 export function LegalPage({ pageType = 'privacidade', settings = {} }) {
-  const storeName = settings.store_name || 'Farmácia Colatto';
-  const email = settings.email || 'atendimento@farmaciacolatto.com.br';
-  const legalName = settings.legal_name || 'Floriano Antonio Ratkiewicz Ltda – ME';
-  const cnpj = settings.cnpj || '15.515.874/0001-59';
-  const address = settings.address || 'Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000';
-  const pharmacist = settings.pharmacist_name || 'Farmacêutica Responsável';
-  const crf = settings.pharmacist_crf || 'CRF-MG 00000';
+  const storeName = settings.store_name || brand.name;
+  const email = settings.email || brand.email;
+  const legalName = settings.legal_name || brand.legalName;
+  const cnpj = settings.cnpj || brand.cnpj;
+  const address = settings.address || brandHelpers.fullAddress;
+  const pharmacist = settings.pharmacist_name || brand.pharmacist.name;
+  const crf = settings.pharmacist_crf || brand.pharmacist.crf;
 
   const [feedback, setFeedback] = useState({ message: '', ok: false });
   const feedbackRef = useRef(null);
@@ -53,7 +54,7 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
             <strong>Manipulação:</strong> conforme o prazo informado em cada produto ou orçamento (em média 1 a 2 dias úteis após confirmação do pagamento e conferência farmacêutica).
           </li>
           <li>
-            <strong>Unaí-MG:</strong> retirada gratuita na {address} ou entrega via motoboy após a fórmula ficar pronta.
+            <strong>{brandHelpers.cityUfDash}:</strong> retirada gratuita na {address} ou entrega via motoboy após a fórmula ficar pronta.
           </li>
           <li>
             <strong>Demais cidades do Brasil:</strong> postagem nos Correios após a conclusão da manipulação, somando o prazo de transporte da modalidade escolhida.
@@ -101,7 +102,7 @@ export function LegalPage({ pageType = 'privacidade', settings = {} }) {
           <a href={`mailto:${email}`} style={{ textDecoration: 'underline' }}>
             {email}
           </a>
-          , telefones (38) 3676-1498 / (38) 3676-7002 ou WhatsApp (38) 99826-9950.
+          , telefone{brand.phones.length > 1 ? 's' : ''} {brand.phones.join(' / ')} ou WhatsApp {brandHelpers.whatsappDisplay}.
         </p>
       </section>
     );

@@ -1,8 +1,8 @@
 import { apiClient } from '../api/client.js';
 
-const STORAGE_KEY = 'colatto_cart_v1';
-const CEP_KEY = 'colatto_cep_v1';
-const COUPON_KEY = 'colatto_coupon_v1';
+const STORAGE_KEY = 'store_cart_v1';
+const CEP_KEY = 'store_cep_v1';
+const COUPON_KEY = 'store_coupon_v1';
 
 function readStorage(key, fallback) {
   try {
@@ -22,7 +22,7 @@ function writeStorage(key, value) {
 }
 
 function emitCartChanged() {
-  window.dispatchEvent(new CustomEvent('colatto:cartchange'));
+  window.dispatchEvent(new CustomEvent('store:cartchange'));
 }
 
 export const cartStore = {

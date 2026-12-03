@@ -1,7 +1,8 @@
 import { getAllPublicProducts, getHomeData } from '../../server/db/catalogRepo.js';
 import { methodNotAllowed } from '../../server/utils/http.js';
+import { brand } from '../../server/config/brand.js';
 
-export async function generateSitemapXml(baseUrl = 'https://farmaciacolatto.com.br') {
+export async function generateSitemapXml(baseUrl = process.env.PUBLIC_BASE_URL || brand.baseUrl) {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const [{ categories }, products] = await Promise.all([getHomeData(), getAllPublicProducts()]);
 

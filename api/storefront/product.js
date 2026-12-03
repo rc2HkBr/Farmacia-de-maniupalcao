@@ -1,5 +1,6 @@
 import { getProductBySlug, submitProductQuestion, registerStockNotification, validateCartItems } from '../../server/db/catalogRepo.js';
 import { sendJson, methodNotAllowed, getQuery, readJsonBody } from '../../server/utils/http.js';
+import { brand } from '../../server/config/brand.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
         });
         return sendJson(res, 201, {
           ok: true,
-          message: 'Sua dúvida foi enviada para a equipe Farmácia Colatto e aparecerá aqui assim que respondida.',
+          message: `Sua dúvida foi enviada para a equipe ${brand.name} e aparecerá aqui assim que respondida.`,
           item: result,
         });
       }

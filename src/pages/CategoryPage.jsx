@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card } from '@heroui/react';
+import { Alert, Button, Card, Label, ListBox, Select } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
@@ -8,6 +8,7 @@ import { ProductCard } from '../components/ProductCard.jsx';
 import { CatalogPagination } from '../components/AnimatedPagination.jsx';
 import { CatalogPageSkeleton, MatrixLoader, ProductCardSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
+import { brand } from '../config/brand.js';
 
 const PAGE_SIZE = 6;
 
@@ -199,7 +200,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
   const title = activeCategory
     ? activeCategory.name
     : filters.modalidade === 'pronta_entrega_unai'
-      ? 'Manipulado em Unaí - MG'
+      ? `Manipulado em ${brand.address.city} - ${brand.address.uf}`
       : filters.q
         ? `Busca: "${filters.q}"`
         : 'Catálogo Completo';
@@ -236,95 +237,130 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
           onSubmit={handleFilterSubmit}
           style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
         >
-          <div>
-            <label className="filter-group-title" htmlFor="f-categoria" style={{ display: 'block' }}>
+          {/* Filtros do formulário: uncontrolled (defaultSelectedKey + name), lidos por FormData no submit. */}
+          <Select
+            name="categoria"
+            className="w-full"
+            defaultSelectedKey={filters.categoria || ''}
+          >
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Categoria
-            </label>
-            <select
-              id="f-categoria"
-              name="categoria"
-              className="filter-select"
-              defaultValue={filters.categoria}
-            >
-              <option value="">Todas as categorias</option>
-              {categories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue="Todas as categorias">Todas as categorias</ListBox.Item>
+                {categories.map((c) => (
+                  <ListBox.Item key={c.slug} id={c.slug} textValue={c.name}>
+                    {c.name}
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
-          <div>
-            <label className="filter-group-title" htmlFor="f-modalidade" style={{ display: 'block' }}>
+          <Select
+            name="modalidade"
+            className="w-full"
+            selectedKey={filters.modalidade || ''}
+            onSelectionChange={(key) => {
+              setPage(1);
+              setFilters((prev) => ({ ...prev, modalidade: String(key ?? '') }));
+            }}
+          >
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Disponibilidade
-            </label>
-            <select
-              id="f-modalidade"
-              name="modalidade"
-              className="filter-select"
-              value={filters.modalidade}
-              onChange={(e) => {
-                setPage(1);
-                setFilters((prev) => ({ ...prev, modalidade: e.target.value }));
-              }}
-            >
-              <option value="">Todas (Unaí + Encomenda)</option>
-              <option value="pronta_entrega_unai">Manipulado em Unaí</option>
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue={`Todas (${brand.address.city} + Encomenda)`}>Todas ({brand.address.city} + Encomenda)</ListBox.Item>
+                <ListBox.Item id="pronta_entrega_unai" textValue={`Manipulado em ${brand.address.city}`}>Manipulado em {brand.address.city}</ListBox.Item>
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
-          <div>
-            <label className="filter-group-title" htmlFor="f-genero" style={{ display: 'block' }}>
+          <Select name="genero" className="w-full" defaultSelectedKey={filters.genero || ''}>
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Indicação
-            </label>
-            <select id="f-genero" name="genero" className="filter-select" defaultValue={filters.genero}>
-              <option value="">Todas</option>
-              <option value="unissex">Uso adulto</option>
-              <option value="feminino">Uso feminino</option>
-              <option value="masculino">Uso masculino</option>
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue="Todas">Todas</ListBox.Item>
+                <ListBox.Item id="unissex" textValue="Uso adulto">Uso adulto</ListBox.Item>
+                <ListBox.Item id="feminino" textValue="Uso feminino">Uso feminino</ListBox.Item>
+                <ListBox.Item id="masculino" textValue="Uso masculino">Uso masculino</ListBox.Item>
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
-          <div>
-            <label className="filter-group-title" htmlFor="f-tamanho" style={{ display: 'block' }}>
+          <Select name="tamanho" className="w-full" defaultSelectedKey={filters.tamanho || ''}>
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Apresentação
-            </label>
-            <select id="f-tamanho" name="tamanho" className="filter-select" defaultValue={filters.tamanho}>
-              <option value="">Todas as apresentações</option>
-              {sizes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue="Todas as apresentações">Todas as apresentações</ListBox.Item>
+                {sizes.map((s) => (
+                  <ListBox.Item key={s} id={s} textValue={s}>
+                    {s}
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
-          <div>
-            <label className="filter-group-title" htmlFor="f-cor" style={{ display: 'block' }}>
+          <Select name="cor" className="w-full" defaultSelectedKey={filters.cor || ''}>
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Embalagem
-            </label>
-            <select id="f-cor" name="cor" className="filter-select" defaultValue={filters.cor}>
-              <option value="">Todas as embalagens</option>
-              {colors.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue="Todas as embalagens">Todas as embalagens</ListBox.Item>
+                {colors.map((c) => (
+                  <ListBox.Item key={c.name} id={c.name} textValue={c.name}>
+                    {c.name}
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
-          <div>
-            <label className="filter-group-title" htmlFor="f-preco" style={{ display: 'block' }}>
+          <Select name="max_price" className="w-full" defaultSelectedKey={String(filters.max_price || '')}>
+            <Label className="filter-group-title" style={{ display: 'block' }}>
               Preço máximo
-            </label>
-            <select id="f-preco" name="max_price" className="filter-select" defaultValue={filters.max_price}>
-              <option value="">Sem limite</option>
-              <option value="10000">Até R$ 100,00</option>
-              <option value="20000">Até R$ 200,00</option>
-              <option value="30000">Até R$ 300,00</option>
-            </select>
-          </div>
+            </Label>
+            <Select.Trigger className="filter-select">
+              <Select.Value />
+              <Select.Indicator />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                <ListBox.Item id="" textValue="Sem limite">Sem limite</ListBox.Item>
+                <ListBox.Item id="10000" textValue="Até R$ 100,00">Até R$ 100,00</ListBox.Item>
+                <ListBox.Item id="20000" textValue="Até R$ 200,00">Até R$ 200,00</ListBox.Item>
+                <ListBox.Item id="30000" textValue="Até R$ 300,00">Até R$ 300,00</ListBox.Item>
+              </ListBox>
+            </Select.Popover>
+          </Select>
 
           <Button type="submit" variant="secondary" fullWidth className="btn-dark rounded-sm font-semibold">
             Aplicar filtros
@@ -366,27 +402,33 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                 data-tab-value="pronta_entrega_unai"
                 aria-selected={filters.modalidade === 'pronta_entrega_unai'}
               >
-                Manipulado em Unaí
+                Manipulado em {brand.address.city}
               </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <label htmlFor="catalog-sort" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                Ordenar:
-              </label>
-              <select
+              <Select
                 id="catalog-sort"
-                className="filter-select"
+                aria-label="Ordenar produtos"
+                selectedKey={filters.ordenar}
+                onSelectionChange={(key) => handleSortChange(String(key))}
                 style={{ width: 'auto', minWidth: '190px' }}
-                value={filters.ordenar}
-                onChange={(e) => handleSortChange(e.target.value)}
               >
-                <option value="relevancia">Relevância</option>
-                <option value="lancamentos">Lançamentos</option>
-                <option value="menor_preco">Menor preço</option>
-                <option value="maior_preco">Maior preço</option>
-                <option value="mais_vendidos">Mais vendidos</option>
-              </select>
+                <Label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Ordenar:</Label>
+                <Select.Trigger className="filter-select">
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover>
+                  <ListBox>
+                    <ListBox.Item id="relevancia" textValue="Relevância">Relevância</ListBox.Item>
+                    <ListBox.Item id="lancamentos" textValue="Lançamentos">Lançamentos</ListBox.Item>
+                    <ListBox.Item id="menor_preco" textValue="Menor preço">Menor preço</ListBox.Item>
+                    <ListBox.Item id="maior_preco" textValue="Maior preço">Maior preço</ListBox.Item>
+                    <ListBox.Item id="mais_vendidos" textValue="Mais vendidos">Mais vendidos</ListBox.Item>
+                  </ListBox>
+                </Select.Popover>
+              </Select>
             </div>
           </div>
         </div>
@@ -473,7 +515,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                 Nenhum produto combinou com esses filtros
               </h2>
               <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0 1.25rem' }}>
-                Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da Farmácia Colatto.
+                Tente ampliar a apresentação, embalagem ou disponibilidade para ver todo o catálogo da {brand.name}.
               </p>
               <Button
                 type="button"

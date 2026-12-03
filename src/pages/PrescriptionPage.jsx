@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../api/client.js';
 import { formatBRL, showToast } from '../utils/format.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 const MAX_FILES = 3;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -341,8 +342,8 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   </button>
                   <a
                     className="btn btn-outline"
-                    href={`https://wa.me/5538998269950?text=${encodeURIComponent(
-                      `Olá Farmácia Colatto! Enviei a receita pelo site. Protocolo ${result.protocol}${
+                    href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(
+                      `Olá ${brand.name}! Enviei a receita pelo site. Protocolo ${result.protocol}${
                         result.is_controlled ? ' (possui medicamento controlado/antimicrobiano)' : ''
                       }.`
                     )}`}
@@ -377,7 +378,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                         required
                         inputMode="tel"
                         autoComplete="tel"
-                        placeholder="(38) 99999-0000"
+                        placeholder={brandHelpers.phonePlaceholder}
                         value={phoneVal}
                         onChange={(e) => setPhoneVal(maskPhone(e.target.value))}
                       />
@@ -407,7 +408,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                         id="rx-cep"
                         name="cep"
                         inputMode="numeric"
-                        placeholder="38610-000"
+                        placeholder={brand.address.cep}
                         value={cepVal}
                         onChange={(e) => setCepVal(maskCEP(e.target.value))}
                       />
@@ -418,14 +419,14 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                     </div>
                     <div className="rx-field">
                       <label htmlFor="rx-city">Cidade</label>
-                      <input id="rx-city" name="city" defaultValue="Unaí" />
+                      <input id="rx-city" name="city" defaultValue={brand.address.city} />
                     </div>
                     <div className="rx-field rx-span-2">
                       <label htmlFor="rx-delivery">Como prefere receber?</label>
                       <select id="rx-delivery" name="delivery_preference" defaultValue="whatsapp">
                         <option value="whatsapp">Orçamento pelo WhatsApp</option>
-                        <option value="retirada">Retirar na Farmácia Colatto (Rua São José, 768)</option>
-                        <option value="entrega">Entrega por motoboy em Unaí / Correios</option>
+                        <option value="retirada">Retirar na {brand.name} ({brandHelpers.streetLine})</option>
+                        <option value="entrega">Entrega por motoboy em {brand.address.city} / Correios</option>
                       </select>
                     </div>
                   </div>
@@ -557,7 +558,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               <ul className="rx-side-list">
                 <li><IconShield /> Receita e dados pessoais tratados conforme a LGPD.</li>
                 <li><IconClock /> Resposta em até 1 dia útil, de segunda a sábado.</li>
-                <li><IconTruck /> Retirada na Rua São José, 768, ou entrega em Unaí e Brasil.</li>
+                <li><IconTruck /> Retirada na {brandHelpers.streetLine}, ou entrega em {brand.address.city} e Brasil.</li>
               </ul>
             </div>
           </aside>
@@ -584,7 +585,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                     id="track-contact"
                     value={trackValues.contato}
                     onChange={(e) => setTrackValues((prev) => ({ ...prev, contato: e.target.value }))}
-                    placeholder="(38) 99999-0000"
+                    placeholder={brandHelpers.phonePlaceholder}
                   />
                 </div>
               </div>
@@ -677,7 +678,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
               </p>
               <a
                 className="btn btn-primary"
-                href="https://wa.me/5538998269950"
+                href={`https://wa.me/${brand.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ display: 'inline-flex', marginTop: '0.6rem' }}

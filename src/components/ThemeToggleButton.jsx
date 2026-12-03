@@ -12,8 +12,8 @@ export function ThemeToggleButton({ id = 'theme-toggle-btn', variant = 'header' 
     const onThemeChange = (e) => {
       setTheme(e.detail?.theme || getCurrentTheme());
     };
-    window.addEventListener('colatto:themechange', onThemeChange);
-    return () => window.removeEventListener('colatto:themechange', onThemeChange);
+    window.addEventListener('store:themechange', onThemeChange);
+    return () => window.removeEventListener('store:themechange', onThemeChange);
   }, []);
 
   const isDark = theme === 'dark';

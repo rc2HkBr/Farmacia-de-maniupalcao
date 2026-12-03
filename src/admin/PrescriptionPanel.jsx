@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Button, Card, Chip } from '@heroui/react';
 import { formatBRL, showToast } from '../utils/format.js';
+import { brand } from '../config/brand.js';
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -190,7 +191,7 @@ export function PrescriptionPanel() {
   const whatsappDigits = String(prescription?.customer_phone || '').replace(/\D+/g, '');
   const whatsappText = encodeURIComponent(
     [
-      `Olá ${prescription?.customer_name || ''}! Seu orçamento da Farmácia Colatto está pronto.`,
+      `Olá ${prescription?.customer_name || ''}! Seu orçamento da ${brand.name} está pronto.`,
       `Protocolo: ${prescription?.protocol || ''}`,
       `Total: ${formatBRL(quoteTotalCents)} · Prazo de manipulação: ${form.manipulation_days || 1} dia(s) útil(eis).`,
       fullPaymentLink ? `Link para aprovar e pagar (Pix/Cartão): ${fullPaymentLink}` : '',
@@ -372,7 +373,13 @@ export function PrescriptionPanel() {
                     {files.map((file) => (
                       <div key={file.id}>
                         {String(file.mime_type).startsWith('image/') ? (
-                          <img src={file.file_url} alt={file.filename} />
+                          <img
+                            src={file.file_url}
+                            alt={file.filename ? `Receita ${file.filename}` : 'Arquivo da receita'}
+                            width="1200"
+                            height="1600"
+                            loading="lazy"
+                          />
                         ) : (
                           <iframe src={file.file_url} title={file.filename} />
                         )}
@@ -562,7 +569,7 @@ export function PrescriptionPanel() {
                       rows={2}
                       value={form.quote_notes}
                       onChange={(e) => setForm((prev) => ({ ...prev, quote_notes: e.target.value }))}
-                      placeholder="Ex.: prazo de manipulação, posologia orientada, retirada na Rua São José 768."
+                      placeholder={`Ex.: prazo de manipulação, posologia orientada, retirada na ${brand.address.street} ${brand.address.number}.`}
                     />
                   </div>
                   <div className="rx-field rx-span-2">

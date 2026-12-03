@@ -11,12 +11,12 @@ export function navigate(to, options = {}) {
   }
   const nextUrl = `${target.pathname}${target.search}${target.hash}`;
   if (nextUrl === `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-    window.dispatchEvent(new CustomEvent('colatto:routechange', { detail: { transitionTypes } }));
+    window.dispatchEvent(new CustomEvent('store:routechange', { detail: { transitionTypes } }));
     return;
   }
   window.history.pushState({}, '', nextUrl);
   window.scrollTo({ top: 0, behavior: 'instant' });
-  window.dispatchEvent(new CustomEvent('colatto:routechange', { detail: { transitionTypes } }));
+  window.dispatchEvent(new CustomEvent('store:routechange', { detail: { transitionTypes } }));
 }
 
 export function bindSpaLinks(root = document) {
@@ -40,7 +40,6 @@ export function bindSpaLinks(root = document) {
       !href ||
       href.startsWith('/admin') ||
       href.startsWith('/api/') ||
-      href.startsWith('/spin.html') ||
       link.target === '_blank'
     ) {
       return;
