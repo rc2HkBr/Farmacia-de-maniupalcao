@@ -175,6 +175,22 @@ export default {
       ],
       cta: { label: 'Ver catálogo', href: '/catalogo' },
     },
+    promo: {
+      eyebrow: 'Carro-chefe da Vivi',
+      title: 'Shake Morosil',
+      emphasis: 'seu aliado na composição corporal.',
+      text:
+        'Morosil, CactiX, colágeno em peptídeos, Metaboly e picolinato de cromo em um shake prático para o dia a dia. Mais saciedade e menos vontade de comer fora de hora, com constância.',
+      bullets: ['Saciedade', 'Controle da vontade de comer', 'Colágeno em peptídeos'],
+      image: '/assets/promo/shake-morosil.jpg',
+      imageAlt: 'Cliente segurando o pote do Shake Morosil da Vivi Naturalis',
+      badge: 'Mais pedido',
+      ctaLabel: 'Quero o Shake Morosil',
+      ctaMessage: 'Olá! Quero saber mais sobre o Shake Morosil 💚',
+      secondaryLabel: 'Ver fórmulas',
+      secondaryHref: '/catalogo',
+      disclaimer: 'Não é fórmula milagrosa: funciona com rotina e acompanhamento.',
+    },
     qualityDelivery: {
       eyebrow: 'Cuidado em cada etapa',
       title: 'Da conferência da receita à sua casa.',

@@ -3140,3 +3140,185 @@ html[data-client='vivinaturalis'] .billing-preview {
 .billing-preview {
   min-width: 0;
 }
+
+/* ── Anúncio de produto em destaque (PromoBanner, brand.copy.promo) ── */
+.promo-banner {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.promo-banner__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  border-radius: var(--radius-lg, 22px);
+  background:
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--promo-ink) 35%, transparent) 0, transparent 55%),
+    radial-gradient(circle at 10% 110%, color-mix(in srgb, var(--promo-ink) 22%, transparent) 0, transparent 45%),
+    var(--promo-bg, #1F4D3A);
+  color: #fff;
+}
+
+.promo-banner__eyebrow {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--promo-ink);
+  color: var(--promo-accent-ink, #0E2A1D);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.promo-banner__title {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.promo-banner__title em {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--promo-ink);
+  font-size: 0.55em;
+  font-style: normal;
+  line-height: 1.15;
+}
+
+.promo-banner__text {
+  max-width: 34rem;
+  margin: 1.1rem 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+
+.promo-banner__bullets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promo-banner__bullets li {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.promo-banner__bullets li::before {
+  content: '✓ ';
+  color: var(--promo-ink);
+}
+
+.promo-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.promo-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.6rem;
+  border-radius: 999px;
+  background: var(--promo-ink);
+  color: var(--promo-accent-ink, #0E2A1D);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--promo-ink) 45%, transparent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.promo-banner__cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--promo-ink) 60%, transparent);
+}
+
+.promo-banner__cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.promo-banner__secondary {
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+.promo-banner__secondary:hover {
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+}
+
+.promo-banner__disclaimer {
+  margin: 1rem 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-xs);
+}
+
+.promo-banner__media {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 300px);
+  margin: 0;
+  transform: rotate(2.5deg);
+}
+
+.promo-banner__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  object-fit: cover;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.promo-banner__badge {
+  position: absolute;
+  top: -0.9rem;
+  left: -1rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--promo-bg);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  transform: rotate(-6deg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 767px) {
+  .promo-banner__card {
+    grid-template-columns: 1fr;
+  }
+
+  .promo-banner__media {
+    order: -1;
+    width: min(70%, 240px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-banner__cta {
+    transition: none;
+  }
+
+  .promo-banner__cta:hover {
+    transform: none;
+  }
+}

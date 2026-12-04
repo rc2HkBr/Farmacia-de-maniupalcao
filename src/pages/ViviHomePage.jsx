@@ -8,6 +8,7 @@ import { ProductCard } from '../components/ProductCard.jsx';
 import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { MutedVideo } from '../components/MutedVideo.jsx';
+import { PromoBanner } from '../components/PromoBanner.jsx';
 import { Link } from '../components/Link.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 
@@ -313,6 +314,9 @@ export function ViviHomePage({ onOpenCart }) {
           </div>
         </div>
       </section>
+
+      {/* Anúncio de produto em destaque (brand.copy.promo) */}
+      <PromoBanner promo={brand.copy.promo} />
 
       {/* CONFIANÇA */}
       <section className="vivi-trust" aria-label="Benefícios da Vivi Naturalis">
