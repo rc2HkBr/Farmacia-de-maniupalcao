@@ -26,6 +26,8 @@ export default {
   emailFrom: 'Vivi Naturalis <pedidos@vivinaturalis.com.br>' /* TODO confirmar */,
   instagram: '@vivinaturalis_unai',
   instagramUrl: 'https://www.instagram.com/vivinaturalis_unai/',
+  instagramFollowers: '18,4 mil',
+  instagramPosts: '590',
 
   // Contato público (link da bio do Instagram)
   whatsapp: '5538999678072',
@@ -33,12 +35,13 @@ export default {
 
   // Endereço e área de entrega local
   address: {
-    street: 'Endereço a confirmar',
-    number: 's/n',
+    street: 'Rua Calixto Martins',
+    number: '',
     district: 'Centro',
     city: 'Unaí',
     uf: 'MG',
-    cep: '38610-000' /* TODO confirmar */,
+    cep: '', // não confirmado no perfil público
+    reference: 'em frente à Sorveteria Moranguinhos',
   },
   localDelivery: { cepStart: '38610000', cepEnd: '38629999' },
   shipping: {
@@ -108,17 +111,18 @@ export default {
       'A farmácia de manipulação queridinha de Unaí. Fórmulas personalizadas, atendimento farmacêutico e cuidado de verdade.',
     footerBlurb:
       'Farmácia de manipulação em Unaí-MG. Fórmulas personalizadas e atendimento farmacêutico próximo.',
-    footerAddress: 'Unaí-MG',
-    pickupNote: 'retirada na farmácia, em Unaí-MG',
-    pickupLabel: 'Retirada na farmácia, em Unaí-MG',
-    pickupAddress: 'Vivi Naturalis — Unaí-MG (endereço confirmado no orçamento)',
+    footerAddress: 'Rua Calixto Martins, em frente à Sorveteria Moranguinhos — Unaí-MG',
+    pickupNote: 'retirada na farmácia, na Rua Calixto Martins, em Unaí-MG',
+    pickupLabel: 'Retirada na farmácia, na Rua Calixto Martins',
+    pickupAddress: 'Vivi Naturalis — Rua Calixto Martins, em frente à Sorveteria Moranguinhos, Unaí-MG',
     stockBadge: 'Feito em Unaí',
     story: {
       eyebrow: 'Nossa essência',
       title: 'A farmácia de manipulação queridinha de Unaí.',
       paragraphs: [
         'A Vivi Naturalis nasceu para cuidar de perto: cada fórmula é preparada com atenção, cada receita é conferida pela equipe farmacêutica e cada cliente recebe orientação de verdade, sem pressa.',
-        'Qualidade e confiança que você merece — do primeiro contato à entrega. É esse cuidado que construiu uma comunidade que acompanha a farmácia todos os dias no Instagram.',
+        'Somos uma equipe de farmacêuticas que cuida da saúde da mulher, da pele, do cabelo, do emagrecimento e do bem-estar — sempre com fórmula individualizada e conversa de verdade.',
+        'Qualidade e confiança que você merece — do primeiro contato à entrega. É esse cuidado que construiu uma comunidade de mais de 18 mil pessoas acompanhando a farmácia todos os dias no Instagram.',
       ],
       facts: [
         { value: 'Unaí-MG', label: 'atendimento local' },

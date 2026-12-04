@@ -27,15 +27,19 @@ export function createBrandHelpers(brand) {
     /** (38) 99999-0000 — exemplo de celular com o DDD da farmácia */
     phonePlaceholder: `(${digits(brand.whatsapp).replace(/^55/, '').slice(0, 2)}) 99999-0000`,
     /** Rua São José, 768 */
-    streetLine: `${a.street}, ${a.number}`,
+    streetLine: a.number ? `${a.street}, ${a.number}` : a.street,
     /** Unaí/MG */
     cityUf: `${a.city}/${a.uf}`,
     /** Unaí-MG */
     cityUfDash: `${a.city}-${a.uf}`,
     /** Rua São José, 768 — Centro, Unaí - MG, CEP 38610-000 */
-    fullAddress: `${a.street}, ${a.number} — ${a.district}, ${a.city} - ${a.uf}, CEP ${a.cep}`,
+    fullAddress: `${a.street}${a.number ? `, ${a.number}` : ''}${
+      a.reference ? ` (${a.reference})` : ''
+    } — ${a.district}, ${a.city} - ${a.uf}${a.cep ? `, CEP ${a.cep}` : ''}`,
     /** Rua São José, 768, Centro, Unaí/MG */
-    shortAddress: `${a.street}, ${a.number}, ${a.district}, ${a.city}/${a.uf}`,
+    shortAddress: `${a.street}${a.number ? `, ${a.number}` : ''}${
+      a.reference ? ` (${a.reference})` : ''
+    }, ${a.district}, ${a.city}/${a.uf}`,
     url(path = '/') {
       return `${brand.baseUrl.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
     },

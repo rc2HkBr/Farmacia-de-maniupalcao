@@ -239,6 +239,7 @@ export async function getHomeData() {
 
   const formulas = allProducts.filter((p) => p.product_kind === 'formula');
   const dermocosmetics = allProducts.filter((p) => p.product_kind === 'dermocosmetico');
+  const supplements = allProducts.filter((p) => p.product_kind === 'suplemento');
   const unaiReady = formulas.filter((p) => p.has_unai_ready).slice(0, 8);
   const bestsellers = [...formulas]
     .filter((p) => p.sales_count > 0)
@@ -276,6 +277,7 @@ export async function getHomeData() {
       bestsellers,
       formulas,
       dermocosmetics,
+      supplements,
       protocolFormulas,
       orderBumps,
       careTrio,

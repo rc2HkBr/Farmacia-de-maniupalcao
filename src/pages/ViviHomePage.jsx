@@ -176,15 +176,28 @@ export function ViviHomePage({ onOpenCart }) {
       data?.sections?.featured,
       data?.sections?.launches,
       data?.sections?.unaiReady,
+      data?.sections?.formulas,
+      data?.sections?.supplements,
     ];
     const seen = new Set();
     const merged = [];
+    const all = [];
     lists.forEach((list) => {
       (list || []).forEach((product) => {
-        if (!product || seen.has(product.id)) return;
-        seen.add(product.id);
-        merged.push(product);
+        if (!product) return;
+        all.push(product);
       });
+    });
+    // Shake Morosil é o carro-chefe citado no perfil; prioriza no hero e na vitrine.
+    const flagship = all.find((product) => product.slug === 'shake-morosil');
+    if (flagship) {
+      seen.add(flagship.id);
+      merged.push(flagship);
+    }
+    all.forEach((product) => {
+      if (seen.has(product.id)) return;
+      seen.add(product.id);
+      merged.push(product);
     });
     return merged.slice(0, 8);
   }, [data]);
@@ -537,8 +550,12 @@ export function ViviHomePage({ onOpenCart }) {
             <span className="eyebrow">Quem cuida da sua fórmula</span>
             <h2>Atendimento de verdade, do orçamento à entrega.</h2>
             <p>
-              A Vivi acompanha cada etapa, do primeiro contato à entrega. É esse cuidado que faz a
-              diferença na sua fórmula — e o motivo para comprar com a gente.
+              A equipe de farmacêuticas da Vivi acompanha cada etapa, do primeiro contato à
+              entrega. É esse cuidado que faz a diferença na sua fórmula — e o motivo para comprar
+              com a gente.
+            </p>
+            <p className="vivi-owner__social">
+              <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram.
             </p>
             <ul className="vivi-owner__list">
               <li><IconCheck /> Conversa direta pelo WhatsApp</li>

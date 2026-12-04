@@ -78,6 +78,10 @@ export function ViviAboutPage() {
                 <span>atendimento local</span>
               </li>
               <li>
+                <strong>{brand.instagramFollowers}</strong>
+                <span>seguidores no Instagram</span>
+              </li>
+              <li>
                 <strong>100%</strong>
                 <span>conferência farmacêutica</span>
               </li>
@@ -120,8 +124,12 @@ export function ViviAboutPage() {
             verdade, sem pressa.
           </p>
           <p>
+            Somos uma equipe de farmacêuticas que cuida da saúde da mulher, da pele, do cabelo, do
+            emagrecimento e do bem-estar — sempre com fórmula individualizada e conversa de verdade.
+          </p>
+          <p>
             Qualidade e confiança do primeiro contato à entrega. É esse cuidado que construiu uma
-            comunidade que acompanha a farmácia todos os dias.
+            comunidade de mais de 18 mil pessoas acompanhando a farmácia todos os dias.
           </p>
           <ul className="vivi-about-story__list">
             <li><IconCheck /> Fórmulas personalizadas sob prescrição</li>
@@ -197,6 +205,10 @@ export function ViviAboutPage() {
           <p>
             Informação, acolhimento e atenção para quem está na melhor idade. O projeto aproxima a
             farmácia da comunidade de Unaí e leva o cuidado para além do balcão.
+          </p>
+          <p>
+            A farmácia também recebeu uma Moção de Congratulação da Câmara de Unaí e apoia projetos
+            comunitários de exercício e bem-estar.
           </p>
           <Button
             variant="outline"

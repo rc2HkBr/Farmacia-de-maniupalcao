@@ -3733,9 +3733,9 @@ html[data-client='vivinaturalis'] .vivi-about-hero .button--outline:hover {
 }
 
 html[data-client='vivinaturalis'] .vivi-about-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
   margin: 2rem 0 0;
   padding: 1.2rem 0 0;
   border-top: 1px solid rgba(251, 248, 242, 0.16);
@@ -4245,8 +4245,8 @@ html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn
   /* Stats do Sobre em três colunas, sem a terceira sozinha na linha. */
   html[data-client='vivinaturalis'] .vivi-about-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 0.65rem;
   }
 
   html[data-client='vivinaturalis'] .vivi-about-stats li {
@@ -4464,5 +4464,24 @@ html[data-client='vivinaturalis'] .vivi-owner__actions {
 
   html[data-client='vivinaturalis'] .vivi-hero__product-card strong {
     font-size: 1.15rem;
+  }
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__social {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__social strong {
+  color: var(--accent-electric-text);
+  font-weight: 800;
+}
+
+@media (max-width: 1023px) {
+  html[data-client='vivinaturalis'] .vivi-about-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 0.65rem;
   }
 }
