@@ -3135,3 +3135,8 @@ html[data-client='vivinaturalis'] .billing-preview {
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
 }
+
+/* Evita que o painel do cliente force a largura das colunas no mobile. */
+.billing-preview {
+  min-width: 0;
+}

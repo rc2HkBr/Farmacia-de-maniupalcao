@@ -504,14 +504,6 @@ export function BillingReviewPanel({ profile = null }) {
     return () => window.removeEventListener('resize', onResize);
   }, [tabIndex]);
 
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.key === 'Escape' && modalState === 'open') closeModal();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [modalState, closeModal]);
-
   useEffect(
     () => () => {
       clearTimeout(closeTimer.current);
@@ -538,6 +530,14 @@ export function BillingReviewPanel({ profile = null }) {
       cssMs('--modal-close-dur', 150)
     );
   }, []);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === 'Escape' && modalState === 'open') closeModal();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [modalState, closeModal]);
 
   const handlePay = () => {
     if (paying) return;

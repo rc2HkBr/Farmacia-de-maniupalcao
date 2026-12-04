@@ -632,3 +632,21 @@ html[data-theme='dark'] .billing-review .br-btn--pri {
 .billing-review--portal {
   display: contents;
 }
+
+/* Deixa o painel encolher dentro de grids/flex no mobile. */
+.billing-review,
+.billing-review .br-app {
+  min-width: 0;
+}
+
+.billing-review .br-app {
+  width: min(340px, 100%);
+}
+
+@media (max-width: 640px) {
+  .billing-review .br-med .br-nm {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}

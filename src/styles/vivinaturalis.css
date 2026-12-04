@@ -4220,3 +4220,46 @@ html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn
     transparent 100%
   );
 }
+
+/* ==========================================================================
+   Responsivo — ajustes de celular
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* A barra de anúncio virava 3 linhas; a home já tem CTA no hero. */
+  html[data-client='vivinaturalis'] .announcement-bar {
+    display: none;
+  }
+
+  /* Foto do produto mais curta para título, preço e CTA aparecerem antes. */
+  html[data-client='vivinaturalis'] .colatto-gallery {
+    gap: 0.5rem;
+  }
+
+  html[data-client='vivinaturalis'] .colatto-gallery-main img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 340px;
+    object-fit: contain;
+  }
+
+  /* Stats do Sobre em três colunas, sem a terceira sozinha na linha. */
+  html[data-client='vivinaturalis'] .vivi-about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-stats li {
+    min-width: 0;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-stats strong {
+    font-size: 1.05rem;
+    line-height: 1.15;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-stats span {
+    font-size: 0.66rem;
+    line-height: 1.25;
+  }
+}
