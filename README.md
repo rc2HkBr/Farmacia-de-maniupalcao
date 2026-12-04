@@ -42,6 +42,18 @@ Testes:
 npm test
 ```
 
+### Gerar mídia e assets
+
+```bash
+node scripts/vivi-assets.mjs          # marca, ícones, OG e banners
+node scripts/vivi-product-photos.mjs  # fotos realistas de embalagem
+node scripts/vivi-film.mjs            # filme 4:5 do hero + 16:9 da TV
+```
+
+O filme institucional é uma peça de marca feita com a foto real da representante,
+as embalagens e a identidade visual. Ele não simula cenas de manipulação que a
+farmácia ainda não enviou. Para os vídeos oficiais, use `scripts/vivi-media.sh`.
+
 ### Acesso ao painel na demonstração
 
 O arquivo local `.env.local` contém:
@@ -71,8 +83,7 @@ variável: o login e o 2FA voltam a ser obrigatórios.
   - ver catálogo;
   - falar no WhatsApp;
   - assistir à Vivi TV.
-- Estrutura preparada para vídeo em autoplay mudo, loop, poster e `playsInline`.
-  Enquanto a farmácia não envia o vídeo autorizado, o hero usa uma **foto real do perfil oficial**.
+- Hero com **filme institucional** em autoplay mudo, loop, poster e `playsInline`, montado com a foto real da representante e a identidade da marca. Quando a farmácia enviar o vídeo autorizado de bastidores, basta substituir os arquivos.
 - Faixa de confiança, categorias, mais pedidos, Projeto Viver de Melhor Idade, prévia do blog, história da Vivi e faixa de receita.
 - Layout responsivo com prioridade mobile.
 
@@ -157,7 +168,7 @@ Herdada e adaptada da base white-label:
 ### Demonstração (não publicar sem confirmação)
 
 - Preços, custos, estoque e prazos dos produtos.
-- Fotos/artes de produto (geradas para a apresentação; não são fotos oficiais).
+- Fotos de produto: **renders fotográficos de embalagens neutras com rótulo Vivi Naturalis** (não são fotos oficiais dos produtos).
 - Textos do blog (conteúdo editorial de demonstração).
 - Programas da Vivi TV marcados como “Em produção”.
 - Endereço completo, CNPJ, razão social, CRF, horário, domínio e e-mail.
@@ -174,7 +185,7 @@ clients/vivinaturalis/
   public/
     brand/                 logo, marca, OG image, ícones
     assets/media/          foto real da representante
-    assets/products/       artes de produto (demonstração)
+    assets/products/       fotos realistas de embalagens (demonstração)
     assets/video/tv/       MP4/WebM oficiais (a receber)
     assets/video/thumbs/   capas dos vídeos
     assets/video/legendas/ .srt/.vtt
@@ -188,7 +199,9 @@ src/
   data/viviContent.js      TV, posts do Instagram e artigos
   styles/vivinaturalis.css tema da loja
 scripts/
-  vivi-assets.mjs          gera marca e artes de produto
+  vivi-assets.mjs          gera marca, ícones e banners
+  vivi-product-photos.mjs  gera as fotos realistas de embalagem
+  vivi-film.mjs            renderiza o filme do hero e da TV
   vivi-media.sh            pipeline audiovisual
 docs/
   VIVI-PESQUISA.md         pesquisa do Instagram

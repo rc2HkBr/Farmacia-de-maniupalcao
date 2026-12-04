@@ -312,7 +312,8 @@ async function buildBanners() {
   await sharp(Buffer.from(mobile)).resize(1080, 1350).webp({ quality: 88 }).toFile(path.join(BANNERS_DIR, 'hero-mobile.webp'));
 }
 
-await buildProducts();
+// As fotos de produto são geradas por scripts/vivi-product-photos.mjs.
+// await buildProducts();
 await buildBrand();
 await buildBanners();
 console.log('Assets Vivi Naturalis gerados.');

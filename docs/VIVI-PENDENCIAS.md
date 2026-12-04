@@ -21,7 +21,7 @@ produção; **P1** são importantes para a operação; **P2** são evolução.
 
 - Confirmar a lista oficial de produtos e quais podem ser vendidos online.
 - Substituir preços, custos, estoque e prazos de demonstração.
-- Substituir as artes geradas por fotos oficiais autorizadas.
+- Substituir as fotos realistas compostas (embalagem neutra + rótulo Vivi) por fotos oficiais autorizadas.
 - Validar categorias e nomes comerciais.
 - Definir quais fórmulas exigem receita e quais são venda livre.
 - Revisar textos de posologia, contraindicações e advertências com a farmacêutica.
@@ -45,7 +45,7 @@ Arquivos: `clients/vivinaturalis/seed.js`, `clients/vivinaturalis/public/assets/
 - Validar os quatro artigos de demonstração com a farmacêutica.
 - Definir periodicidade e responsável editorial.
 - Criar fluxo de aprovação antes de publicar.
-- Adicionar imagens editoriais autorizadas (hoje são artes de produto).
+- Adicionar imagens editoriais autorizadas (hoje são fotos realistas de embalagem).
 - Incluir link para o Conselho Regional/Farmácia Responsável quando aplicável.
 
 ## 5. Comercial e pagamentos (P0)
@@ -91,7 +91,7 @@ Arquivos: `clients/vivinaturalis/seed.js`, `clients/vivinaturalis/public/assets/
 ## 9. Técnico (P2)
 
 - Substituir a foto 360×640 do Instagram por foto oficial em alta resolução.
-- Revisar o hero quando o vídeo autorizado chegar (autoplay mudo, loop, poster).
+- Substituir o filme institucional pelo vídeo real de bastidores quando a farmácia autorizar (o player e o autoplay já estão prontos).
 - Adicionar testes E2E dos fluxos de TV/blog/checkout.
 - Avaliar cache/CDN das mídias e conversão AVIF.
 - Revisar acessibilidade (contraste, foco, leitores de tela) após os textos finais.

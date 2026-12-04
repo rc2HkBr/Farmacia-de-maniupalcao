@@ -262,6 +262,7 @@ export function App() {
       </main>
       <StoreFooter settings={settings} />
       <CartDrawer isOpen={cartOpen} onOpenChange={setCartOpen} settings={settings} />
+      {pathname !== '/tv' ? (
       <button
         type="button"
         id="floating-cart-fab"
@@ -280,7 +281,10 @@ export function App() {
           </span>
         ) : null}
       </button>
-      <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
+      ) : null}
+      {pathname !== '/tv' ? (
+        <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
+      ) : null}
       <nav className="mobile-bottom-nav" aria-label="Navegação rápida mobile">
         <button
           type="button"

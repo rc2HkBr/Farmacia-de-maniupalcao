@@ -86,11 +86,19 @@ export default {
     heroIntro:
       'Fórmulas manipuladas sob prescrição, com atendimento farmacêutico próximo e a qualidade que você merece. Envie sua receita e receba o orçamento pelo WhatsApp.',
     heroMedia: {
+      video: '/assets/video/hero-vivi.mp4',
+      webm: '/assets/video/hero-vivi.webm',
+      poster: '/assets/video/hero-vivi.jpg',
       image: '/assets/media/vivi-hero.jpg',
-      caption: 'Vivi, à frente da Vivi Naturalis',
-      videoPending: true,
-      video: '',
-      poster: '/assets/media/vivi-hero.jpg',
+      caption: 'Filme institucional Vivi Naturalis',
+    },
+    tvMedia: {
+      film: '/assets/video/tv-vivi.mp4',
+      webm: '/assets/video/tv-vivi.webm',
+      poster: '/assets/video/tv-vivi.jpg',
+      mobileFilm: '/assets/video/hero-vivi.mp4',
+      mobileWebm: '/assets/video/hero-vivi.webm',
+      mobilePoster: '/assets/video/hero-vivi.jpg',
     },
     metaTitle: 'Vivi Naturalis — Farmácia de Manipulação em Unaí-MG',
     metaDescription:

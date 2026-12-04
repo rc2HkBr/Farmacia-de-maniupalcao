@@ -3,7 +3,7 @@ import { Alert, Button, Card, Label, ListBox, Select } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
-import { initSlidingTabs, showToast } from '../utils/format.js';
+import { formatBRL, initSlidingTabs, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { CatalogPagination } from '../components/AnimatedPagination.jsx';
 import { CatalogPageSkeleton, MatrixLoader, ProductCardSkeleton } from '../components/PageLoaders.jsx';
@@ -11,6 +11,26 @@ import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
 import { brand, brandHelpers } from '../config/brand.js';
 
 const PAGE_SIZE = 6;
+function FilterChips({ legend, options, value, onChange }) {
+  return (
+    <fieldset className="filter-group">
+      <legend className="filter-group-title">{legend}</legend>
+      <div className="filter-chips">
+        {options.map((option) => (
+          <button
+            key={option.value || 'all'}
+            type="button"
+            className={`filter-chip${value === option.value ? ' is-active' : ''}`}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 
 function parsePageParam(search = '') {
   const raw = Number(new URLSearchParams(search).get('page') || 1);
@@ -126,6 +146,24 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     setFilters((prev) => ({ ...prev, ordenar: nextSort }));
   };
 
+  const applyFilterPatch = (patch) => {
+    const next = { ...filters, ...patch };
+    const params = new URLSearchParams(window.location.search);
+    Object.entries(patch).forEach(([key, value]) => {
+      if (value) params.set(key, String(value));
+      else params.delete(key);
+    });
+    params.delete('page');
+    const qs = params.toString();
+    window.history.replaceState(
+      {},
+      '',
+      qs ? `${window.location.pathname}?${qs}` : window.location.pathname
+    );
+    setPage(1);
+    setFilters(next);
+  };
+
   const buildPageHref = (targetPage) => {
     const nextParams = new URLSearchParams(window.location.search);
     if (targetPage > 1) nextParams.set('page', String(targetPage));
@@ -207,6 +245,27 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
         ? `Busca: "${filters.q}"`
         : 'Catálogo Completo';
 
+  const filterChipLabels = {
+    unissex: 'Uso adulto',
+    feminino: 'Uso feminino',
+    masculino: 'Uso masculino',
+  };
+  const activeChips = [
+    ...(filters.modalidade
+      ? [{ key: 'modalidade', label: `Manipulado em ${brand.address.city}` }]
+      : []),
+    ...(filters.genero
+      ? [{ key: 'genero', label: filterChipLabels[filters.genero] || filters.genero }]
+      : []),
+    ...(filters.tamanho ? [{ key: 'tamanho', label: filters.tamanho }] : []),
+    ...(filters.cor ? [{ key: 'cor', label: filters.cor }] : []),
+    ...(filters.max_price
+      ? [{ key: 'max_price', label: `Até ${formatBRL(Number(filters.max_price))}` }]
+      : []),
+    ...(filters.lancamento === 'true' ? [{ key: 'lancamento', label: 'Lançamentos' }] : []),
+    ...(filters.q ? [{ key: 'q', label: `Busca: ${filters.q}` }] : []),
+  ];
+
   const colors = data.facets?.colors || [];
   const sizes = data.facets?.sizes || [];
   const pixBps = settings?.pix_discount_bps ?? 0;
@@ -216,188 +275,142 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
   const pageItems = allItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <section className="container catalog-layout">
-      <Button
-        type="button"
-        variant="outline"
-        className="catalog-filters-toggle font-semibold"
-        aria-expanded={filtersOpen}
-        aria-controls="catalog-filters-panel"
-        onPress={() => setFiltersOpen((open) => !open)}
-      >
-        {filtersOpen ? 'Fechar filtros' : 'Filtros'}
-      </Button>
+    <div className="catalog-page">
+      <div className="container catalog-hero">
+        <div className="catalog-hero__copy">
+          <span className="eyebrow">Catálogo</span>
+          <h1 className="display-heading">{title}</h1>
+          <p>
+            {isFetching
+              ? 'Atualizando catálogo…'
+              : `${data.total} ${data.total === 1 ? 'produto encontrado' : 'produtos encontrados'}`}
+          </p>
+        </div>
+        <div className="catalog-cat-rail" role="tablist" aria-label="Categorias de produtos">
+          <button
+            type="button"
+            className={`catalog-cat-chip${!filters.categoria ? ' is-active' : ''}`}
+            onClick={() => navigate('/catalogo')}
+          >
+            Todas
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category.slug}
+              type="button"
+              className={`catalog-cat-chip${filters.categoria === category.slug ? ' is-active' : ''}`}
+              onClick={() => navigate(`/categoria/${category.slug}`)}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
+      <section className="container catalog-layout">
       <Card
         as="aside"
         id="catalog-filters-panel"
-        className={`filters-panel rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none${filtersOpen ? ' is-open' : ''}`}
+        className={`filters-panel${filtersOpen ? ' is-open' : ''}`}
         aria-label="Filtros do catálogo"
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 className="display-heading" style={{ fontSize: '1.25rem' }}>
             Filtros
           </h2>
-          <a
-            href="/catalogo"
-            style={{ fontSize: '0.8rem', color: 'var(--accent-primary-hover)', textDecoration: 'underline' }}
+          <button
+            type="button"
+            className="filters-clear"
+            onClick={() =>
+              applyFilterPatch({
+                genero: '',
+                tamanho: '',
+                cor: '',
+                modalidade: '',
+                max_price: '',
+                lancamento: '',
+                q: '',
+              })
+            }
           >
             Limpar
-          </a>
+          </button>
         </div>
 
-        <form
-          id="catalog-filters-form"
-          onSubmit={handleFilterSubmit}
-          style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-        >
-          {/* Filtros do formulário: uncontrolled (defaultSelectedKey + name), lidos por FormData no submit. */}
-          <Select
-            name="categoria"
-            className="w-full"
-            defaultSelectedKey={filters.categoria || ''}
+        <div className="filters-groups">
+          <FilterChips
+            legend="Destaques"
+            value={filters.lancamento}
+            onChange={(value) => applyFilterPatch({ lancamento: value })}
+            options={[
+              { value: '', label: 'Todos' },
+              { value: 'true', label: 'Lançamentos' },
+            ]}
+          />
+          <FilterChips
+            legend="Disponibilidade"
+            value={filters.modalidade}
+            onChange={(value) => applyFilterPatch({ modalidade: value })}
+            options={[
+              { value: '', label: 'Todas' },
+              { value: 'pronta_entrega_unai', label: `Manipulado em ${brand.address.city}` },
+            ]}
+          />
+          <FilterChips
+            legend="Indicação"
+            value={filters.genero}
+            onChange={(value) => applyFilterPatch({ genero: value })}
+            options={[
+              { value: '', label: 'Todas' },
+              { value: 'unissex', label: 'Uso adulto' },
+              { value: 'feminino', label: 'Uso feminino' },
+              { value: 'masculino', label: 'Uso masculino' },
+            ]}
+          />
+          <FilterChips
+            legend="Apresentação"
+            value={filters.tamanho}
+            onChange={(value) => applyFilterPatch({ tamanho: value })}
+            options={[
+              { value: '', label: 'Todas' },
+              ...sizes.map((size) => ({ value: size, label: size })),
+            ]}
+          />
+          <FilterChips
+            legend="Embalagem"
+            value={filters.cor}
+            onChange={(value) => applyFilterPatch({ cor: value })}
+            options={[
+              { value: '', label: 'Todas' },
+              ...colors.map((color) => ({ value: color.name, label: color.name })),
+            ]}
+          />
+          <FilterChips
+            legend="Preço máximo"
+            value={String(filters.max_price || '')}
+            onChange={(value) => applyFilterPatch({ max_price: value })}
+            options={[
+              { value: '', label: 'Sem limite' },
+              { value: '10000', label: 'Até R$ 100' },
+              { value: '20000', label: 'Até R$ 200' },
+              { value: '30000', label: 'Até R$ 300' },
+            ]}
+          />
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            className="font-semibold"
+            onPress={() => setFiltersOpen(false)}
           >
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Categoria
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue="Todas as categorias">Todas as categorias</ListBox.Item>
-                {categories.map((c) => (
-                  <ListBox.Item key={c.slug} id={c.slug} textValue={c.name}>
-                    {c.name}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Select
-            name="modalidade"
-            className="w-full"
-            selectedKey={filters.modalidade || ''}
-            onSelectionChange={(key) => {
-              setPage(1);
-              setFilters((prev) => ({ ...prev, modalidade: String(key ?? '') }));
-            }}
-          >
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Disponibilidade
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue={`Todas (${brand.address.city} + Encomenda)`}>Todas ({brand.address.city} + Encomenda)</ListBox.Item>
-                <ListBox.Item id="pronta_entrega_unai" textValue={`Manipulado em ${brand.address.city}`}>Manipulado em {brand.address.city}</ListBox.Item>
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Select name="genero" className="w-full" defaultSelectedKey={filters.genero || ''}>
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Indicação
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue="Todas">Todas</ListBox.Item>
-                <ListBox.Item id="unissex" textValue="Uso adulto">Uso adulto</ListBox.Item>
-                <ListBox.Item id="feminino" textValue="Uso feminino">Uso feminino</ListBox.Item>
-                <ListBox.Item id="masculino" textValue="Uso masculino">Uso masculino</ListBox.Item>
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Select name="tamanho" className="w-full" defaultSelectedKey={filters.tamanho || ''}>
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Apresentação
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue="Todas as apresentações">Todas as apresentações</ListBox.Item>
-                {sizes.map((s) => (
-                  <ListBox.Item key={s} id={s} textValue={s}>
-                    {s}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Select name="cor" className="w-full" defaultSelectedKey={filters.cor || ''}>
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Embalagem
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue="Todas as embalagens">Todas as embalagens</ListBox.Item>
-                {colors.map((c) => (
-                  <ListBox.Item key={c.name} id={c.name} textValue={c.name}>
-                    {c.name}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Select name="max_price" className="w-full" defaultSelectedKey={String(filters.max_price || '')}>
-            <Label className="filter-group-title" style={{ display: 'block' }}>
-              Preço máximo
-            </Label>
-            <Select.Trigger className="filter-select">
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id="" textValue="Sem limite">Sem limite</ListBox.Item>
-                <ListBox.Item id="10000" textValue="Até R$ 100,00">Até R$ 100,00</ListBox.Item>
-                <ListBox.Item id="20000" textValue="Até R$ 200,00">Até R$ 200,00</ListBox.Item>
-                <ListBox.Item id="30000" textValue="Até R$ 300,00">Até R$ 300,00</ListBox.Item>
-              </ListBox>
-            </Select.Popover>
-          </Select>
-
-          <Button type="submit" variant="secondary" fullWidth className="btn-dark rounded-sm font-semibold">
-            Aplicar filtros
+            Ver resultados
           </Button>
-        </form>
+        </div>
       </Card>
 
       <div>
         <div className="catalog-toolbar" ref={toolbarRef}>
-          <div>
-            <h1 className="display-heading" style={{ fontSize: 'clamp(1.75rem,3vw,2.4rem)' }}>
-              {title}
-            </h1>
-            <p id="catalog-count-label" style={{ margin: '0.2rem 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-              {isFetching ? (
-                <MatrixLoader variant="scan" label="Atualizando catálogo…" />
-              ) : (
-                `${data.total} ${data.total === 1 ? 'produto encontrado' : 'produtos encontrados'}`
-              )}
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="catalog-toolbar__row">
             <div className="t-tabs" id="catalog-mode-tabs" role="tablist" aria-label="Filtrar disponibilidade" ref={tabsRef}>
               <span className="t-tabs-pill" aria-hidden="true" />
               <button
@@ -421,6 +434,16 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Button
+                type="button"
+                variant="outline"
+                className="catalog-filters-toggle font-semibold"
+                aria-expanded={filtersOpen}
+                aria-controls="catalog-filters-panel"
+                onPress={() => setFiltersOpen((open) => !open)}
+              >
+                Filtros{activeChips.length ? <span className="catalog-filters-count">{activeChips.length}</span> : null}
+              </Button>
               <Select
                 id="catalog-sort"
                 aria-label="Ordenar produtos"
@@ -447,54 +470,39 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
           </div>
         </div>
 
-        {/* Pílulas rápidas de filtro mobile (inspirado Dafiti Sports) */}
-        <div className="quick-filter-pills" role="group" aria-label="Filtros rápidos">
-          <button
-            type="button"
-            className={`quick-pill-btn ${!filters.modalidade && !filters.tamanho && !filters.max_price && !filters.lancamento ? 'is-active' : ''}`}
-            onClick={() => {
-              setPage(1);
-              setFilters((prev) => ({ ...prev, modalidade: '', tamanho: '', max_price: '', lancamento: '' }));
-            }}
-          >
-            Todos
-          </button>
-          <button
-            type="button"
-            className={`quick-pill-btn ${filters.lancamento === 'true' ? 'is-active' : ''}`}
-            onClick={() => {
-              setPage(1);
-              setFilters((prev) => ({ ...prev, lancamento: prev.lancamento === 'true' ? '' : 'true' }));
-            }}
-          >
-            Lançamentos
-          </button>
-          <button
-            type="button"
-            className={`quick-pill-btn ${filters.max_price === '15000' ? 'is-active' : ''}`}
-            onClick={() => {
-              setPage(1);
-              setFilters((prev) => ({ ...prev, max_price: prev.max_price === '15000' ? '' : '15000' }));
-            }}
-          >
-            Até R$ 150
-          </button>
-          {[
-            { slug: 'emagrecimento', label: 'Metabolismo' },
-            { slug: 'dermocosmeticos', label: 'Skincare' },
-            { slug: 'queda-capilar', label: 'Capilar' },
-            { slug: 'sono-ansiedade', label: 'Sono' },
-          ].map((cat) => (
+        {activeChips.length ? (
+          <div className="catalog-active-filters" aria-label="Filtros ativos">
+            <span className="catalog-active-filters__label">Filtros ativos</span>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                className="catalog-active-chip"
+                onClick={() => applyFilterPatch({ [chip.key]: '' })}
+                aria-label={`Remover filtro ${chip.label}`}
+              >
+                {chip.label} <span aria-hidden="true">×</span>
+              </button>
+            ))}
             <button
-              key={cat.slug}
               type="button"
-              className={`quick-pill-btn ${filters.categoria === cat.slug ? 'is-active' : ''}`}
-              onClick={() => navigate(`/categoria/${cat.slug}`)}
+              className="catalog-active-filters__clear"
+              onClick={() =>
+                applyFilterPatch({
+                  genero: '',
+                  tamanho: '',
+                  cor: '',
+                  modalidade: '',
+                  max_price: '',
+                  lancamento: '',
+                  q: '',
+                })
+              }
             >
-              {cat.label}
+              Limpar tudo
             </button>
-          ))}
-        </div>
+          </div>
+        ) : null}
 
         <div id="catalog-grid-slot">
           {isFetching ? (
@@ -524,7 +532,13 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
               ) : null}
             </div>
           ) : (
-            <Card className="p-10 rounded-none border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-none text-center">
+            <Card className="catalog-empty">
+              <span className="catalog-empty__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.2-3.2" />
+                </svg>
+              </span>
               {['suplementos', 'higiene-bucal', 'infantil'].includes(categorySlug) ? (
                 <>
                   <h2 className="display-heading" style={{ fontSize: '1.4rem' }}>
@@ -590,5 +604,6 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
         </div>
       </div>
     </section>
+    </div>
   );
 }
