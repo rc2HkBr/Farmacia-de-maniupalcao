@@ -2564,7 +2564,7 @@ html[data-client='vivinaturalis'] .vivi-diff__list span {
 
 /* Banner da TV */
 html[data-client='vivinaturalis'] .vivi-tv-banner-wrap {
-  padding-block: clamp(2.5rem, 5vw, 4rem) 0;
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2.2rem, 4vw, 3.5rem);
 }
 
 html[data-client='vivinaturalis'] .vivi-tv-banner {
