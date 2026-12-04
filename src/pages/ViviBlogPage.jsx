@@ -190,7 +190,7 @@ export function ViviBlogPage({ slug = '' }) {
               Acompanhe os bastidores no Instagram
             </strong>
             <p style={{ margin: '0.3rem 0 0', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-              Vídeos, novidades e a rotina da farmácia com a Vivi.
+              Vídeos, novidades e a rotina da farmácia.
             </p>
           </div>
           <a

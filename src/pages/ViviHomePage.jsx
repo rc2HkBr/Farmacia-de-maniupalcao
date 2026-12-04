@@ -80,7 +80,7 @@ const IconLeaf = () => (
 const QUICK_LINKS = [
   { href: '/enviar-receita', label: 'Enviar receita', text: 'Orçamento pelo WhatsApp', icon: <IconDoc />, tone: 'coral' },
   { href: '/catalogo', label: 'Ver catálogo', text: 'Fórmulas e suplementos', icon: <IconBag />, tone: 'green' },
-  { href: '/tv', label: 'Vivi TV', text: 'Bastidores e conteúdos', icon: <IconPlay />, tone: 'dark' },
+  { href: '/tv', label: 'Vídeos', text: 'Bastidores e conteúdos', icon: <IconPlay />, tone: 'dark' },
   { href: '/blog', label: 'Universo', text: 'Informação que cuida', icon: <IconBook />, tone: 'sand' },
 ];
 
@@ -187,8 +187,8 @@ export function ViviHomePage({ onOpenCart }) {
               <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
             <p className="vivi-intro">
-              Fórmulas manipuladas sob prescrição, com o cuidado de perto da Vivi. Envie sua receita
-              e receba o orçamento pelo WhatsApp.
+              Fórmulas manipuladas sob prescrição, com atendimento farmacêutico de perto. Envie
+              sua receita e receba o orçamento pelo WhatsApp.
             </p>
             <div className="vivi-actions">
               <Button
@@ -246,10 +246,10 @@ export function ViviHomePage({ onOpenCart }) {
                 type="button"
                 className="vivi-play"
                 onClick={() => navigate('/tv')}
-                aria-label="Conhecer a Vivi Naturalis TV"
+                aria-label="Conhecer os vídeos da Vivi Naturalis"
               >
                 <span className="vivi-play__icon" aria-hidden="true">▶</span>
-                Assistir à Vivi TV
+                Assistir aos vídeos
               </button>
               <span className="vivi-hero__badge">
                 Manipulação
@@ -282,7 +282,7 @@ export function ViviHomePage({ onOpenCart }) {
           <div className="vivi-trust__item">
             <IconUsers />
             <div>
-              <strong>Atendimento da Vivi</strong>
+              <strong>Atendimento próximo</strong>
               <span>A equipe acompanha o pedido e responde pelo WhatsApp.</span>
             </div>
           </div>
@@ -346,34 +346,38 @@ export function ViviHomePage({ onOpenCart }) {
       {/* DIFERENCIAL */}
       <Reveal className="vivi-diff">
         <div className="container vivi-diff__inner">
-          <div className="vivi-diff__media">
-            <img
-              src="/assets/media/vivi-fundadora.jpg"
-              alt="Vivi, representante da Vivi Naturalis"
-              loading="lazy"
-            />
-            <span className="vivi-diff__badge">A Vivi</span>
+          <div className="vivi-diff__media vivi-diff__media--products">
+            <div className="vivi-diff__product vivi-diff__product--a">
+              <img src="/assets/products/morosil-full.webp" alt="Morosil em cápsulas" loading="lazy" />
+            </div>
+            <div className="vivi-diff__product vivi-diff__product--b">
+              <img src="/assets/products/serum-vitamina-c-full.webp" alt="Sérum de vitamina C" loading="lazy" />
+            </div>
+            <div className="vivi-diff__product vivi-diff__product--c">
+              <img src="/assets/products/floral-rescue-full.webp" alt="Floral Rescue" loading="lazy" />
+            </div>
+            <span className="vivi-diff__badge">Manipulação própria</span>
           </div>
           <div className="vivi-diff__copy">
-            <span className="eyebrow">O jeito Vivi de cuidar</span>
-            <h2>Atendimento que você sente.</h2>
+            <span className="eyebrow">Cuidado farmacêutico</span>
+            <h2>Fórmulas feitas para você.</h2>
             <p>
-              A Vivi acompanha cada etapa, do orçamento à entrega. É esse cuidado que fez a farmácia
-              virar a queridinha de Unaí.
+              Cada receita passa por conferência farmacêutica, escolha de ativos e manipulação
+              própria. O acompanhamento continua no WhatsApp, do orçamento à entrega.
             </p>
             <ul className="vivi-diff__list">
               <li>
                 <IconHeart />
                 <span>
-                  <strong>Atendimento da Vivi</strong>
-                  Representante presente em cada conversa.
+                  <strong>Fórmulas personalizadas</strong>
+                  Dose e forma ajustadas à sua prescrição.
                 </span>
               </li>
               <li>
                 <IconLeaf />
                 <span>
                   <strong>Manipulação própria</strong>
-                  Fórmulas preparadas com lote e validade.
+                  Preparo com lote, validade e controle de qualidade.
                 </span>
               </li>
               <li>
@@ -385,7 +389,7 @@ export function ViviHomePage({ onOpenCart }) {
               </li>
             </ul>
             <Button variant="outline" onPress={() => navigate('/sobre')}>
-              Conhecer a Vivi
+              Conhecer a farmácia
             </Button>
           </div>
         </div>
@@ -444,7 +448,7 @@ export function ViviHomePage({ onOpenCart }) {
       <Reveal className="container vivi-products">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Favoritos da Vivi</span>
+            <span className="eyebrow">Seleção da casa</span>
             <h2 className="section-title" style={{ marginTop: '0.45rem' }}>
               Mais pedidos
             </h2>
@@ -479,14 +483,14 @@ export function ViviHomePage({ onOpenCart }) {
       <Reveal className="container vivi-tv-banner-wrap">
         <Link href="/tv" className="vivi-tv-banner vivi-tv-banner--reels">
           <div className="vivi-tv-banner__reels" aria-hidden="true">
-            <img src="/assets/video/thumbs/oficial-01.jpg" alt="" loading="lazy" />
-            <img src="/assets/video/thumbs/oficial-02.jpg" alt="" loading="lazy" />
-            <img src="/assets/video/thumbs/oficial-03.jpg" alt="" loading="lazy" />
+            <img src="/assets/products/cactinea-full.webp" alt="" loading="lazy" />
+            <img src="/assets/products/creatina-beta-alanina-full.webp" alt="" loading="lazy" />
+            <img src="/assets/products/shampoo-antiqueda-full.webp" alt="" loading="lazy" />
           </div>
           <div className="vivi-tv-banner__body">
             <span className="vivi-tv-badge">Vivi Naturalis TV</span>
-            <h2>Veja a Vivi por dentro.</h2>
-            <p className="vivi-tv-banner__hint">Publicações oficiais, bastidores e respostas da Vivi.</p>
+            <h2>Veja a farmácia por dentro.</h2>
+            <p className="vivi-tv-banner__hint">Bastidores, rotina e respostas sobre fórmulas.</p>
             <span className="vivi-tv-play">
               <i aria-hidden="true">▶</i> Ver vídeos oficiais
             </span>

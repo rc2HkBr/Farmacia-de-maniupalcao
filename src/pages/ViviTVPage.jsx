@@ -295,8 +295,8 @@ export function ViviTVPage() {
           <em>e verdade.</em>
         </h1>
         <p>
-          Uma extensão da farmácia para assistir com calma. O filme institucional apresenta a Vivi,
-          a rotina da farmácia e o cuidado que existe antes da fórmula chegar até você. Os conteúdos
+          Uma extensão da farmácia para assistir com calma. O filme institucional mostra a rotina,
+          a manipulação e o cuidado que existe antes da fórmula chegar até você. Os conteúdos
           oficiais com áudio estão no Instagram.
         </p>
 
@@ -413,7 +413,7 @@ export function ViviTVPage() {
         <section className="vivi-tv-reels" aria-labelledby="vivi-tv-reels-title">
           <div className="section-head">
             <div>
-              <span className="eyebrow" style={{ color: '#f3b3a8' }}>Direto da Vivi</span>
+              <span className="eyebrow" style={{ color: '#f3b3a8' }}>Direto do perfil</span>
               <h2
                 className="section-title"
                 id="vivi-tv-reels-title"
@@ -422,7 +422,7 @@ export function ViviTVPage() {
                 Vídeos oficiais
               </h2>
               <p style={{ color: 'rgba(251,248,242,.6)', maxWidth: '56ch' }}>
-                Publicações do perfil da Vivi reproduzidas diretamente no site, com áudio e tela cheia.
+                Publicações do perfil oficial reproduzidas diretamente no site, com áudio e tela cheia.
               </p>
             </div>
             <a

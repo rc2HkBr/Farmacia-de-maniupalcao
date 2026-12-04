@@ -213,7 +213,7 @@ export const BLOG_POSTS = [
       'Conheça o projeto que a Vivi Naturalis leva para a comunidade de Unaí e o que ele representa no atendimento da farmácia.',
     date: '2026-11-10',
     readingTime: '2 min',
-    image: '/assets/media/vivi-hero.jpg',
+    image: '/assets/video/thumbs/oficial-04.jpg',
     paragraphs: [
       'O Projeto Viver de Melhor Idade faz parte da comunicação da Vivi Naturalis com a comunidade de Unaí. A proposta é aproximar informação, acolhimento e cuidado de quem está na melhor idade.',
       'Na farmácia, esse olhar aparece no atendimento paciente, na explicação sobre o uso correto das fórmulas e no acompanhamento de cada pedido.',
