@@ -2721,3 +2721,17 @@ html[data-client='vivinaturalis'] .vivi-rx .btn-outline:hover {
   background: var(--vivi-cream) !important;
   color: var(--vivi-green) !important;
 }
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick-card--dark {
+  --quick-accent: #f3b3a8;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick-card--dark .vivi-quick-card__icon {
+  background: rgba(243, 179, 168, 0.14);
+  color: #f3b3a8;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick-card--dark:hover .vivi-quick-card__icon {
+  background: #f3b3a8;
+  color: #2a1511;
+}

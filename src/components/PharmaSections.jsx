@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
-import { brandHelpers } from '../config/brand.js';
+import { brand, brandHelpers } from '../config/brand.js';
 
 const PlayIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

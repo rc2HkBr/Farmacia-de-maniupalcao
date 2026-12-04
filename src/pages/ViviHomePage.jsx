@@ -261,6 +261,40 @@ export function ViviHomePage({ onOpenCart }) {
         </div>
       </section>
 
+      {/* CONFIANÇA */}
+      <section className="vivi-trust" aria-label="Benefícios da Vivi Naturalis">
+        <div className="container vivi-trust__grid">
+          <div className="vivi-trust__item">
+            <IconFlask />
+            <div>
+              <strong>Manipulação própria</strong>
+              <span>Fórmulas preparadas na farmácia, com lote e validade.</span>
+            </div>
+          </div>
+          <div className="vivi-trust__item">
+            <IconHeart />
+            <div>
+              <strong>Conferência farmacêutica</strong>
+              <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
+            </div>
+          </div>
+          <div className="vivi-trust__item">
+            <IconUsers />
+            <div>
+              <strong>Atendimento da Vivi</strong>
+              <span>A equipe acompanha o pedido e responde pelo WhatsApp.</span>
+            </div>
+          </div>
+          <div className="vivi-trust__item">
+            <IconCheck />
+            <div>
+              <strong>Unaí-MG</strong>
+              <span>Retirada na farmácia ou entrega na cidade.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FAIXA DE MARCA */}
       <section className="vivi-marquee" aria-hidden="true">
         <div className="vivi-marquee__track">
@@ -433,22 +467,47 @@ export function ViviHomePage({ onOpenCart }) {
 
       {/* RECEITA */}
       <Reveal className="container vivi-rx">
-        <div className="vivi-rx__card vivi-rx__card--compact">
-          <div>
-            <span className="eyebrow" style={{ color: '#f3b3a8' }}>Receita &amp; orçamento</span>
-            <h2>Tem uma receita? A gente cuida.</h2>
-            <p>
-              Fotografe ou envie o PDF. A equipe confere, calcula o valor e responde pelo WhatsApp.
-              Você só decide depois de aprovar.
-            </p>
-          </div>
-          <div className="vivi-rx__actions">
-            <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
-              Enviar receita
-            </Button>
-            <a className="btn btn-outline" href={whatsappHref} target="_blank" rel="noopener noreferrer">
-              Falar no WhatsApp
-            </a>
+        <div className="vivi-rx__card">
+          <div className="vivi-rx__grid">
+            <div>
+              <span className="eyebrow" style={{ color: '#f3b3a8' }}>Receita &amp; orçamento</span>
+              <h2>Tem uma receita? A gente cuida.</h2>
+              <p>
+                Fotografe ou envie o PDF. A equipe confere, calcula o valor e responde pelo WhatsApp.
+                Você só decide depois de aprovar.
+              </p>
+              <div className="vivi-rx__actions">
+                <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
+                  Enviar minha receita
+                </Button>
+                <a className="btn btn-outline" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                  Falar no WhatsApp
+                </a>
+              </div>
+            </div>
+            <div className="vivi-rx__steps">
+              <div className="vivi-rx__step">
+                <b>1</b>
+                <div>
+                  <strong>Envie a receita</strong>
+                  <span>Foto nítida ou PDF, com seu nome e contato.</span>
+                </div>
+              </div>
+              <div className="vivi-rx__step">
+                <b>2</b>
+                <div>
+                  <strong>Receba o orçamento</strong>
+                  <span>Valor, prazo e opções de retirada ou entrega.</span>
+                </div>
+              </div>
+              <div className="vivi-rx__step">
+                <b>3</b>
+                <div>
+                  <strong>Aprove e receba</strong>
+                  <span>Pagamento combinado e acompanhamento pelo WhatsApp.</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </Reveal>
