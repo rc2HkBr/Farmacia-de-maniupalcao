@@ -39,9 +39,20 @@ export function StoreFooter({ settings = {} }) {
           <div className="footer-grid footer-grid--compact">
             <div className="footer-col footer-col--brand">
               <div className="footer-brand">
-                <span className="footer-brand-text t-shimmer" data-text={brand.name}>
-                  {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
-                </span>
+                {brand.shortName === brand.name && brand.name.trim().includes(' ') ? (
+                  <span className="footer-brand-signature" aria-label={brand.name}>
+                    <span className="footer-brand-signature-first">
+                      {brand.name.trim().split(' ')[0]}
+                    </span>{' '}
+                    <span className="footer-brand-signature-last">
+                      {brand.name.trim().split(' ').slice(1).join(' ')}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="footer-brand-text t-shimmer" data-text={brand.name}>
+                    {brand.name.replace(brand.shortName, '').trim()} <span>{brand.shortName}</span>
+                  </span>
+                )}
               </div>
               <p>{brand.copy.footerBlurb || `Fórmulas manipuladas, dermocosméticos e cuidado farmacêutico em ${brandHelpers.cityUfDash}.`}</p>
               {showPharmacist ? (

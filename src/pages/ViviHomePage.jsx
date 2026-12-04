@@ -477,13 +477,18 @@ export function ViviHomePage({ onOpenCart }) {
 
       {/* TV BANNER */}
       <Reveal className="container vivi-tv-banner-wrap">
-        <Link href="/tv" className="vivi-tv-banner">
-          <img src="/assets/media/vivi-tv-banner.jpg" alt="" loading="lazy" />
+        <Link href="/tv" className="vivi-tv-banner vivi-tv-banner--reels">
+          <div className="vivi-tv-banner__reels" aria-hidden="true">
+            <img src="/assets/video/thumbs/oficial-01.jpg" alt="" loading="lazy" />
+            <img src="/assets/video/thumbs/oficial-02.jpg" alt="" loading="lazy" />
+            <img src="/assets/video/thumbs/oficial-03.jpg" alt="" loading="lazy" />
+          </div>
           <div className="vivi-tv-banner__body">
             <span className="vivi-tv-badge">Vivi Naturalis TV</span>
             <h2>Veja a Vivi por dentro.</h2>
+            <p className="vivi-tv-banner__hint">Publicações oficiais, bastidores e respostas da Vivi.</p>
             <span className="vivi-tv-play">
-              <i aria-hidden="true">▶</i> Assistir ao filme
+              <i aria-hidden="true">▶</i> Ver vídeos oficiais
             </span>
           </div>
         </Link>

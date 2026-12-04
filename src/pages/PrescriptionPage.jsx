@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '../api/client.js';
 import { formatBRL, showToast } from '../utils/format.js';
+import { Button } from '@heroui/react';
 import { brand, brandHelpers } from '../config/brand.js';
 
 const MAX_FILES = 3;
@@ -354,20 +355,20 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
       </div>
 
       <div className="colatto-actions" style={{ marginTop: 0, marginBottom: '1.4rem' }}>
-        <button
+        <Button
           type="button"
-          className={`btn ${view === 'submit' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setView('submit')}
+          variant={view === 'submit' ? 'primary' : 'outline'}
+          onPress={() => setView('submit')}
         >
           Enviar receita
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className={`btn ${view === 'track' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setView('track')}
+          variant={view === 'track' ? 'primary' : 'outline'}
+          onPress={() => setView('track')}
         >
           Acompanhar orçamento
-        </button>
+        </Button>
       </div>
 
       {view === 'submit' ? (
@@ -392,16 +393,16 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                   </div>
                 ) : null}
                 <div className="rx-success-actions">
-                  <button
+                  <Button
                     type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
+                    variant="primary"
+                    onPress={() => {
                       setTrackValues({ protocolo: result.protocol, contato: '' });
                       setView('track');
                     }}
                   >
                     Acompanhar protocolo
-                  </button>
+                  </Button>
                   <a
                     className="btn btn-outline"
                     href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(
@@ -512,9 +513,9 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                     </div>
                     <div className="rx-step-actions rx-step-actions--end">
-                      <button type="button" className="btn btn-primary" onClick={goNext}>
+                      <Button type="button" variant="primary" onPress={goNext}>
                         Continuar para entrega →
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -558,12 +559,12 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                       </div>
                     </div>
                     <div className="rx-step-actions">
-                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                      <Button type="button" variant="outline" onPress={goBack}>
                         ← Voltar
-                      </button>
-                      <button type="button" className="btn btn-primary" onClick={goNext}>
+                      </Button>
+                      <Button type="button" variant="primary" onPress={goNext}>
                         Continuar para receita →
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -667,12 +668,12 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
                     {error ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{error}</div> : null}
 
                     <div className="rx-step-actions">
-                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                      <Button type="button" variant="outline" onPress={goBack}>
                         ← Voltar
-                      </button>
-                      <button type="button" className="btn btn-primary" onClick={goNext} disabled={preparingFiles}>
+                      </Button>
+                      <Button type="button" variant="primary" onPress={goNext} isDisabled={preparingFiles}>
                         Revisar e enviar →
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -719,13 +720,19 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
 
                     {error ? <div role="alert" className="rx-warning" style={{ marginTop: '0.8rem' }}>{error}</div> : null}
 
-                    <button type="submit" className="rx-submit" disabled={submitting}>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      className="rx-submit"
+                      fullWidth
+                      isDisabled={submitting}
+                    >
                       {submitting ? 'Enviando receita…' : 'Enviar receita para orçamento'}
-                    </button>
+                    </Button>
                     <div className="rx-step-actions">
-                      <button type="button" className="btn btn-outline" onClick={goBack}>
+                      <Button type="button" variant="outline" onPress={goBack}>
                         ← Voltar
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </form>
