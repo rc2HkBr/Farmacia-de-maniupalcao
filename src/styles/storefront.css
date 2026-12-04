@@ -3100,3 +3100,38 @@ html[data-client='vivinaturalis'] .billing-preview {
     padding: 1rem;
   }
 }
+
+/* Header do catálogo orientado à conversão */
+.catalog-hero__copy p {
+  max-width: 62ch;
+  line-height: 1.55;
+}
+
+.catalog-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.catalog-hero__wa {
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 0.1rem;
+}
+
+.catalog-hero__wa:hover {
+  color: var(--accent-electric-text);
+  border-color: var(--accent-electric);
+}
+
+/* Deixa claro que o trilho de categorias continua para o lado */
+.catalog-cat-rail {
+  padding-right: 2.5rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
+}

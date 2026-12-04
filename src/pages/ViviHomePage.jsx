@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
@@ -6,6 +6,7 @@ import { navigate } from '../router.js';
 import { showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
+import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { Link } from '../components/Link.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 
@@ -118,6 +119,33 @@ function Reveal({ children, className = '' }) {
   );
 }
 
+const VIVI_FAQ = [
+  {
+    id: 'vivi-faq-receita',
+    title: 'Preciso de receita para comprar?',
+    content:
+      'Fórmulas manipuladas exigem prescrição. Suplementos e dermocosméticos de pronta entrega podem ser comprados direto pelo site, sem receita.',
+  },
+  {
+    id: 'vivi-faq-orcamento',
+    title: 'Como funciona o orçamento da receita?',
+    content:
+      'Você envia a receita pelo site ou WhatsApp. A farmacêutica confere a prescrição, calcula o valor e responde em até 1 dia útil. Você só paga depois de aprovar.',
+  },
+  {
+    id: 'vivi-faq-entrega',
+    title: `Vocês entregam em ${brand.address.city}?`,
+    content:
+      `Sim. A retirada é na farmácia e a entrega é feita por motoboy em ${brand.address.city}. Para outras cidades, fale com a equipe pelo WhatsApp.`,
+  },
+  {
+    id: 'vivi-faq-pagamento',
+    title: 'Quais formas de pagamento vocês aceitam?',
+    content:
+      'Pix, cartão de crédito, débito e pagamento combinado no WhatsApp. Nada é cobrado antes da sua aprovação.',
+  },
+];
+
 export function ViviHomePage({ onOpenCart }) {
   const [data, setData] = useState(null);
 
@@ -141,6 +169,24 @@ export function ViviHomePage({ onOpenCart }) {
   const settings = data?.settings || {};
   const categories = (data?.categories || []).filter((category) => category.active !== false);
   const bestsellers = data?.sections?.bestsellers || [];
+  const showcase = useMemo(() => {
+    const lists = [
+      data?.sections?.bestsellers,
+      data?.sections?.featured,
+      data?.sections?.launches,
+      data?.sections?.unaiReady,
+    ];
+    const seen = new Set();
+    const merged = [];
+    lists.forEach((list) => {
+      (list || []).forEach((product) => {
+        if (!product || seen.has(product.id)) return;
+        seen.add(product.id);
+        merged.push(product);
+      });
+    });
+    return merged.slice(0, 8);
+  }, [data]);
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
@@ -213,8 +259,11 @@ export function ViviHomePage({ onOpenCart }) {
             </div>
             <ul className="vivi-proof" aria-label="Diferenciais da Vivi Naturalis">
               <li><IconCheck /> Manipulação própria</li>
-              <li><IconCheck /> Unaí-MG</li>
               <li><IconCheck /> Atendimento farmacêutico</li>
+              <li>
+                <IconCheck />{' '}
+                {pixBps > 0 ? `Pix com ${Math.round(pixBps / 100)}% OFF` : 'Pix e cartão'}
+              </li>
             </ul>
           </div>
 
@@ -457,9 +506,9 @@ export function ViviHomePage({ onOpenCart }) {
             Ver catálogo
           </Link>
         </div>
-        {bestsellers.length ? (
+        {showcase.length ? (
           <div className="product-grid">
-            {bestsellers.slice(0, 8).map((product) => (
+            {showcase.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -543,6 +592,36 @@ export function ViviHomePage({ onOpenCart }) {
             </div>
           </div>
         </div>
+      </Reveal>
+
+      {/* FAQ */}
+      <Reveal className="container vivi-faq">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Dúvidas</span>
+            <h2 className="section-title" style={{ marginTop: '0.45rem' }}>
+              Antes de comprar
+            </h2>
+            <p>Receita, pagamento e entrega em Unaí.</p>
+          </div>
+          <Link href="/termos" className="section-link">
+            Ver termos
+          </Link>
+        </div>
+        <AnimatedAccordion
+          className="vivi-faq__accordion"
+          triggerClassName="vivi-faq__trigger"
+          allowsMultipleExpanded
+          items={VIVI_FAQ.map((item) => ({
+            id: item.id,
+            title: item.title,
+            content: (
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                {item.content}
+              </p>
+            ),
+          }))}
+        />
       </Reveal>
     </div>
   );

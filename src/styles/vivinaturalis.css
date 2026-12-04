@@ -2281,12 +2281,17 @@ html[data-client='vivinaturalis'] .vivi-reveal.is-visible {
   transform: translateY(0);
 }
 
+html[data-client='vivinaturalis'] .vivi-proof {
+  gap: 0.5rem 0.6rem;
+}
+
 html[data-client='vivinaturalis'] .vivi-proof li {
-  padding: 0.36rem 0.68rem;
+  padding: 0.32rem 0.6rem;
   border: 1px solid rgba(251, 248, 242, 0.2);
   border-radius: 999px;
   background: rgba(251, 248, 242, 0.06);
   color: rgba(251, 248, 242, 0.82);
+  font-size: 0.75rem;
 }
 
 html[data-client='vivinaturalis'] .vivi-quick {
@@ -3523,4 +3528,73 @@ html[data-client='vivinaturalis'] .vivi-tv-banner__reels img:nth-child(2) {
   html[data-client='vivinaturalis'] .vivi-diff__product--c {
     width: 42%;
   }
+}
+
+/* FAQ da home — objeções curtas antes da compra */
+html[data-client='vivinaturalis'] .vivi-faq {
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+}
+
+html[data-client='vivinaturalis'] .vivi-faq .section-head p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__accordion {
+  margin-top: 1.2rem;
+  display: grid;
+  gap: 0.55rem;
+  border: 0;
+  background: transparent;
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__accordion [data-slot='item'],
+html[data-client='vivinaturalis'] .vivi-faq__accordion > div {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__accordion [data-slot='trigger'] {
+  padding: 0.95rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__accordion [data-slot='content'] {
+  padding: 0 1.1rem 1rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  html[data-client='vivinaturalis'] .vivi-faq__accordion [data-slot='trigger'] {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.84rem;
+  }
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.95rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+html[data-client='vivinaturalis'] .vivi-faq__trigger:hover {
+  color: var(--accent-electric-text);
 }

@@ -284,7 +284,29 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
             {isFetching
               ? 'Atualizando catálogo…'
               : `${data.total} ${data.total === 1 ? 'produto encontrado' : 'produtos encontrados'}`}
+            {' '}· Fórmulas manipuladas e dermocosméticos com retirada em {brand.address.city}.
           </p>
+          <div className="catalog-hero__actions">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              className="font-semibold"
+              onPress={() => navigate('/enviar-receita')}
+            >
+              Enviar minha receita
+            </Button>
+            <a
+              className="catalog-hero__wa"
+              href={brandHelpers.whatsappLink(
+                'Olá! Estou no catálogo da Vivi Naturalis e queria ajuda para escolher uma fórmula.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Falar com a farmacêutica
+            </a>
+          </div>
         </div>
         <div className="catalog-cat-rail" role="tablist" aria-label="Categorias de produtos">
           <button

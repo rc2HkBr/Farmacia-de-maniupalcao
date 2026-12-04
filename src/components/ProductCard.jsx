@@ -201,23 +201,25 @@ export function ProductCard({
           <a href={`/produto/${encodeURIComponent(product.slug)}`}>{product.name}</a>
         </h3>
 
-        <div className="product-card-swatches t-avatar-group" ref={swatchesRef}>
-          {(product.colors || []).slice(0, 4).map((color) => (
-            <button
-              key={color.name}
-              type="button"
-              className={`swatch-dot-btn t-avatar ${color.name === selectedColor ? 'is-active' : ''}`}
-              style={{ backgroundColor: color.hex }}
-              data-card-color={color.name}
-              title={color.name}
-              aria-label={`Selecionar cor ${color.name}`}
-              onClick={(e) => {
-                e.preventDefault();
-                setSelectedColor(color.name);
-              }}
-            />
-          ))}
-        </div>
+        {(product.colors || []).length > 1 ? (
+          <div className="product-card-swatches t-avatar-group" ref={swatchesRef}>
+            {(product.colors || []).slice(0, 4).map((color) => (
+              <button
+                key={color.name}
+                type="button"
+                className={`swatch-dot-btn t-avatar ${color.name === selectedColor ? 'is-active' : ''}`}
+                style={{ backgroundColor: color.hex }}
+                data-card-color={color.name}
+                title={color.name}
+                aria-label={`Selecionar cor ${color.name}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setSelectedColor(color.name);
+                }}
+              />
+            ))}
+          </div>
+        ) : null}
 
         <div className="product-card-footer">
           <div className="price-anchor-row">
