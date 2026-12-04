@@ -113,14 +113,41 @@ html[data-client='vivinaturalis'] :is(.btn-primary, .button--primary):hover:not(
   transform: translateY(-1px);
 }
 
-html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline, .button--ghost) {
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-primary, .button--primary) {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: linear-gradient(135deg, #ffb5a4 0%, #f28a77 44%, #e87363 100%) !important;
+  color: #2a1511 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 28px -14px rgba(232, 115, 99, 0.55);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-primary, .button--primary):hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffc4b5 0%, #f79a87 40%, #ef8070 100%) !important;
+  filter: brightness(1.03) saturate(1.05);
+}
+
+html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline) {
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--vivi-green) 48%, var(--bg-primary)) !important;
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline):hover:not(:disabled) {
+  border-color: var(--vivi-green) !important;
+  background: var(--accent-soft) !important;
+  color: var(--vivi-green) !important;
+}
+
+html[data-client='vivinaturalis'] .button--ghost {
   border-radius: 999px !important;
   border: 1px solid var(--border-strong) !important;
   background: transparent !important;
   color: var(--text-primary) !important;
 }
 
-html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline, .button--ghost):hover:not(:disabled) {
+html[data-client='vivinaturalis'] .button--ghost:hover:not(:disabled) {
   border-color: var(--vivi-green) !important;
   background: var(--accent-soft) !important;
   color: var(--vivi-green) !important;
@@ -4128,4 +4155,42 @@ html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values {
 html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values article {
   border-color: var(--border-subtle);
   background: var(--bg-elevated);
+}
+
+/* Botões primários no escuro usam coral; o shimmer branco ficaria ilegível. */
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer,
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer-light {
+  --shimmer-base: #2a1511 !important;
+  --shimmer-highlight: #4a2118 !important;
+  color: #2a1511 !important;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer::before {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(74, 33, 24, 0.9) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+}
+
+/* No tema claro o botão primário é verde profundo: shimmer em creme. */
+html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn-primary) .t-shimmer,
+html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn-primary) .t-shimmer-light {
+  --shimmer-base: var(--vivi-cream) !important;
+  --shimmer-highlight: #ffffff !important;
+  color: var(--vivi-cream) !important;
+}
+
+html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn-primary) .t-shimmer::before {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent 60%,
+    transparent 100%
+  );
 }

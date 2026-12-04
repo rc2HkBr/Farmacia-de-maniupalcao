@@ -3006,7 +3006,7 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
 .filters-clear {
   border: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.74rem;
   font-weight: 600;

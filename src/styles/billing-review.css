@@ -16,7 +16,7 @@
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tabs-bar-bg: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --tabs-pill-bg: var(--bg-elevated);
-  --tabs-text-muted: var(--text-muted);
+  --tabs-text-muted: var(--text-secondary);
   --tabs-text-active: var(--text-primary);
 
   --page-dur: 250ms;
