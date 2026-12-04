@@ -412,40 +412,6 @@ export function HomePage({ onOpenCart }) {
 
       {!compactHome && (
         <>
-          {/* Faixa de confiança */}
-          <section className="colatto-trust" aria-label={`Benefícios da ${brand.name}`}>
-            <div className="container colatto-trust-grid">
-              <div className="colatto-trust-item">
-                <IconFlask />
-                <div>
-                  <strong>Manipulação própria</strong>
-                  <span>Fórmulas preparadas na farmácia, com registro de lote.</span>
-                </div>
-              </div>
-              <div className="colatto-trust-item">
-                <IconShield />
-                <div>
-                  <strong>Conferência farmacêutica</strong>
-                  <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
-                </div>
-              </div>
-              <div className="colatto-trust-item">
-                <IconTruck />
-                <div>
-                  <strong>Entrega em {brand.address.city}</strong>
-                  <span>Motoboy após a manipulação ou retirada no {brand.address.district}.</span>
-                </div>
-              </div>
-              <div className="colatto-trust-item">
-                <IconLeaf />
-                <div>
-                  <strong>Ativos selecionados</strong>
-                  <span>Insumos com procedência e rastreabilidade.</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* Atalhos por objetivo */}
           <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>
             <div className="section-head">

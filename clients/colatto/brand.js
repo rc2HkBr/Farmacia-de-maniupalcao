@@ -62,7 +62,7 @@ export default {
     kicker: 'Manipulação, homeopatia e drogaria · Unaí-MG',
     // Parágrafo do hero da home
     heroIntro:
-      'Referência em manipulação, homeopatia e drogaria em Unaí e região, a Farmácia Colatto une tradição, tecnologia e atendimento humanizado para cuidar da sua saúde. Visite-nos no Centro de Unaí, com estacionamento próprio, ou peça pelo nosso delivery.',
+      'Manipulação sob medida em Unaí, com acompanhamento farmacêutico do pedido à entrega. Envie sua receita ou escolha uma fórmula pronta.',
     // Texto curto do rodapé
     footerBlurb:
       'Qualidade, respeito e segurança em manipulação, homeopatia e drogaria em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
