@@ -5,6 +5,7 @@ import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
 import { showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
+import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
 import { Link } from '../components/Link.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 
@@ -387,6 +388,29 @@ export function ViviHomePage({ onOpenCart }) {
               Conhecer a Vivi
             </Button>
           </div>
+        </div>
+      </Reveal>
+
+      {/* FÓRMULA MAGISTRAL INTERATIVA */}
+      <Reveal className="formula-band">
+        <div className="container formula-band__inner">
+          <div className="formula-band__copy">
+            <span className="eyebrow">Fórmula magistral</span>
+            <h2>Do seu jeito, na dose certa.</h2>
+            <p>
+              Escolha a forma farmacêutica e veja a fórmula se adaptar. A dose final é sempre
+              confirmada pela farmacêutica antes da manipulação.
+            </p>
+            <ul className="formula-band__list">
+              <li><IconCheck /> Cápsula, creme ou gel</li>
+              <li><IconCheck /> Dose personalizada</li>
+              <li><IconCheck /> Conferência farmacêutica</li>
+            </ul>
+            <Button variant="outline" onPress={() => navigate('/enviar-receita')}>
+              Enviar minha receita
+            </Button>
+          </div>
+          <FormulaMagistral />
         </div>
       </Reveal>
 

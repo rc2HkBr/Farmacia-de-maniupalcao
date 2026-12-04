@@ -125,6 +125,22 @@ Herdada e adaptada da base white-label:
 - integração com WhatsApp;
 - PWA instalável (manifest, service worker e ícones).
 
+### Fórmula magistral interativa
+
+- Seção na home com o componente **Fórmula Magistral Interativa**:
+  - cápsula que abre no hover/toque;
+  - troca entre cápsula, creme e gel;
+  - dose com number pop-in;
+  - troca de nome/unidade com text swap;
+  - botão com icon swap e label swap.
+- Tokens de movimento do transitions.dev preservados e `prefers-reduced-motion` respeitado.
+
+### Transições
+
+- **Number pop-in** no contador da sacola e no demo de `/design-system`.
+- **Modal open/close**, **Menu dropdown** e **To-do reorder** instalados e demonstráveis em `/design-system`.
+- CSS em `src/styles/number-pop-in.css`, com tokens semânticos.
+
 ### shadcn/ui e Data Table
 
 - **shadcn/ui** inicializado no Vite (Base UI, preset `nova`), com `components.json`.
@@ -225,10 +241,10 @@ docs/
 
 - Perfil: https://www.instagram.com/vivinaturalis_unai/
 - Posts usados como referência/embed: códigos listados em `src/data/viviContent.js`.
-- O embed oficial é carregado diretamente do Instagram; o vídeo não é baixado nem redistribuído.
-- Para publicar um vídeo no player próprio, coloque o arquivo autorizado em
-  `clients/vivinaturalis/public/assets/video/tv/` e preencha `video` + `poster` em
-  `TV_PROGRAMS`.
+- Os vídeos oficiais do perfil foram organizados em `public/assets/video/tv/oficial-*.mp4|webm`, com posters em `video/thumbs/`.
+- A página `/tv` reproduz esses arquivos diretamente no player nativo, sem iframe do Instagram.
+- Cada vídeo mantém o link para a publicação original, preservando a autoria.
+- Para trocar por arquivos brutos autorizados, use `scripts/vivi-media.sh` e atualize `OFFICIAL_VIDEOS` em `src/data/viviContent.js`.
 
 Consulte [docs/VIVI-PESQUISA.md](docs/VIVI-PESQUISA.md) e
 [clients/vivinaturalis/media/README.md](clients/vivinaturalis/media/README.md).

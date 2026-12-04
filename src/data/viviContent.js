@@ -26,6 +26,59 @@ export const INSTAGRAM_POSTS = [
   { code: 'De2JofKROL5', kind: 'video', date: '2026-10-20' },
 ];
 
+export const OFFICIAL_VIDEOS = [
+  {
+    id: 'oficial-01',
+    code: 'Dgc75tYR65j',
+    date: '2026-12-02',
+    title: 'Publicação oficial · 02/12',
+    duration: '1 min 33 s',
+    video: '/assets/video/tv/oficial-01.mp4',
+    webm: '/assets/video/tv/oficial-01.webm',
+    poster: '/assets/video/thumbs/oficial-01.jpg',
+  },
+  {
+    id: 'oficial-02',
+    code: 'DgKzVabhSdb',
+    date: '2026-11-25',
+    title: 'Publicação oficial · 25/11',
+    duration: '33 s',
+    video: '/assets/video/tv/oficial-02.mp4',
+    webm: '/assets/video/tv/oficial-02.webm',
+    poster: '/assets/video/thumbs/oficial-02.jpg',
+  },
+  {
+    id: 'oficial-03',
+    code: 'DfaeQWqxj1U',
+    date: '2026-11-06',
+    title: 'Publicação oficial · 06/11',
+    duration: '40 s',
+    video: '/assets/video/tv/oficial-03.mp4',
+    webm: '/assets/video/tv/oficial-03.webm',
+    poster: '/assets/video/thumbs/oficial-03.jpg',
+  },
+  {
+    id: 'oficial-04',
+    code: 'DfH4AzxFPq7',
+    date: '2026-10-30',
+    title: 'Publicação oficial · 30/10',
+    duration: '8 s',
+    video: '/assets/video/tv/oficial-04.mp4',
+    webm: '/assets/video/tv/oficial-04.webm',
+    poster: '/assets/video/thumbs/oficial-04.jpg',
+  },
+  {
+    id: 'oficial-05',
+    code: 'DfAnT9GkYGv',
+    date: '2026-10-24',
+    title: 'Publicação oficial · 24/10',
+    duration: '43 s',
+    video: '/assets/video/tv/oficial-05.mp4',
+    webm: '/assets/video/tv/oficial-05.webm',
+    poster: '/assets/video/thumbs/oficial-05.jpg',
+  },
+];
+
 export const TV_CATEGORIES = ['Todos', 'Bastidores', 'Vivi responde', 'Rotina', 'Beleza', 'Comunidade'];
 
 export const TV_PROGRAMS = [

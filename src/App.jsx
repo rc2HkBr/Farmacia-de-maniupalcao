@@ -9,6 +9,7 @@ import { StoreFooter } from './components/StoreFooter.jsx';
 import { CartDrawer } from './components/CartDrawer.jsx';
 import { PageTransition } from './components/PageTransition.jsx';
 import { WhatsAppSupportWidget } from './components/WhatsAppSupportWidget.jsx';
+import { NumberPopIn } from './components/NumberPopIn.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { MatrixLoader } from './components/PageLoaders.jsx';
 import { brand } from './config/brand.js';
@@ -280,7 +281,7 @@ export function App() {
         </svg>
         {cartCount > 0 ? (
           <span className="floating-cart-count" aria-hidden="true">
-            {cartCount > 99 ? '99+' : cartCount}
+            <NumberPopIn value={cartCount > 99 ? '99+' : cartCount} />
           </span>
         ) : null}
       </button>

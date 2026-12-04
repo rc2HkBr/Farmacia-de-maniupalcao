@@ -1,0 +1,502 @@
+/* ==========================================================================
+   Fórmula Magistral Interativa — transitions.dev adaptado à Vivi.
+   Tokens de movimento preservados; cores via --stage-*.
+   ========================================================================== */
+.formula-magistral {
+  --stage-bg: var(--bg-primary);
+  --stage-fg: var(--text-primary);
+  --stage-muted: var(--text-muted);
+  --stage-border: var(--border-subtle);
+  --stage-surface: var(--bg-elevated);
+  --stage-accent: var(--vivi-green);
+  --stage-on-accent: var(--vivi-cream);
+
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+  --text-soft-dur: 200ms;
+  --text-soft-blur: 2px;
+  --text-soft-ease: ease-in-out;
+  --text-soft-resize-dur: 240ms;
+  --text-soft-resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  --caps-dur: 450ms;
+  --caps-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --caps-gap: 14px;
+  --press-scale: 0.99;
+  --press-dur: 150ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --chip: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --chip-hover: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --gray: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  --c1: #1ebb26;
+  --c2: #ffffff;
+
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.formula-magistral[data-form='1'] {
+  --c1: #ef8121;
+  --c2: #fdefe2;
+}
+
+.formula-magistral[data-form='2'] {
+  --c1: #1c5ffb;
+  --c2: #ecfafe;
+}
+
+html[data-theme='dark'] .formula-magistral {
+  --chip: rgba(255, 255, 255, 0.07);
+  --chip-hover: rgba(255, 255, 255, 0.1);
+  --gray: rgba(255, 255, 255, 0.03);
+}
+
+.formula-magistral .fm-card {
+  width: 320px;
+  max-width: 100%;
+  padding: 24px;
+  border: 1px solid var(--stage-border);
+  border-radius: 24px;
+  background: var(--stage-surface);
+  color: var(--stage-fg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--stage-fg) 4%, transparent),
+    0 8px 32px -4px rgba(0, 0, 0, 0.08),
+    0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formula-magistral .fm-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--stage-fg);
+}
+
+.formula-magistral .fm-meta {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--stage-muted);
+}
+
+.formula-magistral .fm-tabs.t-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 48px;
+  background: var(--chip);
+  margin: 0;
+  border: 0;
+}
+
+.formula-magistral .fm-tabs .t-tab {
+  position: relative;
+  flex: 1;
+  height: 30px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 48px;
+  background: transparent;
+  color: var(--stage-muted);
+  z-index: 1;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+
+.formula-magistral .fm-tabs .t-tab[aria-selected='true'] {
+  color: var(--stage-fg);
+}
+
+.formula-magistral .fm-tabs .t-tab:not([aria-selected='true']):hover {
+  color: var(--stage-fg);
+}
+
+.formula-magistral .fm-tabs .t-tabs-pill {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  z-index: 0;
+  height: 30px;
+  width: 0;
+  border-radius: 48px;
+  background: var(--stage-surface);
+  transform: translateX(0);
+  box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--stage-fg) 12%, transparent);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  pointer-events: none;
+}
+
+.formula-magistral .fm-visual {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--gray);
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  transition: background-color var(--tabs-dur) var(--tabs-ease);
+}
+
+.formula-magistral .fm-visual:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--stage-surface),
+    0 0 0 4px var(--stage-accent);
+}
+
+.formula-magistral .fm-caps {
+  position: relative;
+  width: 100px;
+  height: 38px;
+  transform: rotate(-18deg);
+}
+
+.formula-magistral .fm-half {
+  position: absolute;
+  top: 0;
+  width: 52px;
+  height: 38px;
+  background: var(--c1);
+  transition:
+    transform var(--caps-dur) var(--caps-ease),
+    background-color var(--tabs-dur) var(--tabs-ease),
+    border-radius var(--tabs-dur) var(--tabs-ease);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.formula-magistral .fm-h1 {
+  left: 0;
+  border-radius: 19px 4px 4px 19px;
+}
+
+.formula-magistral .fm-h2 {
+  right: 0;
+  background: var(--c2);
+  border-radius: 4px 19px 19px 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.formula-magistral .fm-powder {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: var(--c1);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--caps-dur) var(--caps-ease),
+    transform var(--caps-dur) var(--caps-ease),
+    background-color var(--tabs-dur) var(--tabs-ease);
+}
+
+.formula-magistral .fm-visual.is-open .fm-h1 {
+  transform: translateX(calc(var(--caps-gap) * -1));
+}
+
+.formula-magistral .fm-visual.is-open .fm-h2 {
+  transform: translateX(var(--caps-gap));
+}
+
+.formula-magistral .fm-visual.is-open .fm-powder {
+  opacity: 0.5;
+  transform: scale(1);
+}
+
+.formula-magistral .fm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.formula-magistral .fm-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.formula-magistral .fm-name {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--stage-muted);
+}
+
+.formula-magistral .fm-dose {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.formula-magistral .fm-num {
+  display: inline-flex;
+}
+
+.formula-magistral .fm-unit {
+  font-size: 16px;
+  line-height: 22px;
+  opacity: 0.45;
+}
+
+.formula-magistral .fm-stepper {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.formula-magistral .fm-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--stage-fg);
+  cursor: pointer;
+  transition:
+    transform var(--press-dur) var(--ease-smooth-out),
+    background-color var(--press-dur) var(--ease-smooth-out),
+    opacity var(--press-dur) var(--ease-smooth-out);
+}
+
+.formula-magistral .fm-icon-btn:hover {
+  background: var(--chip-hover);
+}
+
+.formula-magistral .fm-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.formula-magistral .fm-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.formula-magistral .fm-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--stage-accent);
+  color: var(--stage-on-accent);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  transition: transform var(--press-dur) var(--ease-smooth-out);
+}
+
+.formula-magistral .fm-cta:active {
+  transform: scale(0.99);
+}
+
+.formula-magistral .fm-cta:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--stage-surface),
+    0 0 0 4px var(--stage-accent);
+}
+
+/* Text swap */
+.formula-magistral .t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter var(--text-swap-dur) var(--text-swap-ease),
+    opacity var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+
+.formula-magistral .t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+
+.formula-magistral .t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+/* Soft text swap */
+.formula-magistral .t-text-soft {
+  display: inline-grid;
+  justify-items: start;
+  transition: width var(--text-soft-resize-dur) var(--text-soft-resize-ease);
+}
+
+.formula-magistral .t-text-soft > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+  transition:
+    filter var(--text-soft-dur) var(--text-soft-ease),
+    opacity var(--text-soft-dur) var(--text-soft-ease);
+}
+
+.formula-magistral .t-text-soft-new {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+
+.formula-magistral .t-text-soft.is-swapping .t-text-soft-old {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+
+.formula-magistral .t-text-soft.is-swapping .t-text-soft-new {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Icon swap */
+.formula-magistral .t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+
+.formula-magistral .t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--icon-swap-dur) var(--icon-swap-ease),
+    filter var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+}
+
+.formula-magistral .t-icon-swap[data-state='a'] .t-icon[data-icon='a'],
+.formula-magistral .t-icon-swap[data-state='b'] .t-icon[data-icon='b'] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.formula-magistral .t-icon-swap[data-state='a'] .t-icon[data-icon='b'],
+.formula-magistral .t-icon-swap[data-state='b'] .t-icon[data-icon='a'] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+/* Digits inside the dose */
+.formula-magistral .t-digit-group {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.formula-magistral .t-digit-slot {
+  position: relative;
+  display: inline-block;
+}
+
+.formula-magistral .t-digit-old {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.formula-magistral .t-digit {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.formula-magistral .t-digit-group.is-animating .t-digit {
+  animation: t-digit-in var(--digit-dur) linear both;
+  animation-delay: calc(var(--digit-stagger) * var(--digit-i, 0) + var(--digit-enter-delay));
+}
+
+.formula-magistral .t-digit-group.is-animating .t-digit-old {
+  animation: t-digit-out var(--digit-exit-dur) linear both;
+  animation-delay: calc(var(--digit-stagger) * var(--digit-i, 0));
+}
+
+.formula-magistral .t-digit-group.is-animating [data-stagger='1'] {
+  --digit-i: 1;
+}
+
+.formula-magistral .t-digit-group.is-animating [data-stagger='2'] {
+  --digit-i: 2;
+}
+
+.formula-magistral .t-digit-group.is-animating .t-digit[data-same] {
+  animation: none;
+}
+
+@media (max-width: 767px) {
+  .formula-magistral .fm-card {
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-magistral .fm-tabs .t-tab,
+  .formula-magistral .fm-tabs .t-tabs-pill,
+  .formula-magistral .fm-half,
+  .formula-magistral .fm-powder,
+  .formula-magistral .fm-icon-btn,
+  .formula-magistral .fm-cta,
+  .formula-magistral .t-text-soft,
+  .formula-magistral .t-text-soft > span,
+  .formula-magistral .t-text-swap,
+  .formula-magistral .t-icon-swap .t-icon {
+    transition: none !important;
+  }
+
+  .formula-magistral .t-digit-group .t-digit {
+    animation: none !important;
+  }
+
+  .formula-magistral .t-digit-group .t-digit-old {
+    display: none;
+  }
+}

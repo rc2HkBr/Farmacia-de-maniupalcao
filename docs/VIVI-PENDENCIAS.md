@@ -32,10 +32,10 @@ Arquivos: `clients/vivinaturalis/seed.js`, `clients/vivinaturalis/public/assets/
 ## 3. Mídia e Vivi TV (P0/P1)
 
 - Receber autorização escrita para uso de fotos e vídeos do Instagram.
-- Receber os arquivos brutos dos vídeos institucionais e de manipulação.
+- Os 5 vídeos oficiais disponíveis já estão hospedados e rodando no site; receber os brutos autorizados para substituir/expandir.
 - Tratar com `scripts/vivi-media.sh` (áudio, cor, enquadramento, legendas, MP4/WebM).
-- Publicar em `clients/vivinaturalis/public/assets/video/tv/`.
-- Preencher `video` e `poster` em `src/data/viviContent.js`.
+- Os vídeos oficiais estão em `public/assets/video/tv/oficial-*.mp4|webm`; novos arquivos entram pelo pipeline.
+- Atualizar `OFFICIAL_VIDEOS` em `src/data/viviContent.js` ao adicionar novos vídeos.
 - Revisar títulos, descrições e durações dos programas.
 - Definir se haverá canal no YouTube e incorporar na TV.
 - Criar capas oficiais para os programas hoje marcados como “Em produção”.

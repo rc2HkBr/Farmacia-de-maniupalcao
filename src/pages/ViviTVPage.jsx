@@ -4,11 +4,10 @@ import { navigate } from '../router.js';
 import { showToast } from '../utils/format.js';
 import { brand } from '../config/brand.js';
 import {
-  INSTAGRAM_POSTS,
   INSTAGRAM_PROFILE,
+  OFFICIAL_VIDEOS,
   TV_CATEGORIES,
   TV_PROGRAMS,
-  instagramEmbedUrl,
   instagramPostUrl,
 } from '../data/viviContent.js';
 
@@ -228,6 +227,7 @@ export function ViviTVPage() {
   const [category, setCategory] = useState('Todos');
   const [query, setQuery] = useState('');
   const [featuredId, setFeaturedId] = useState(TV_PROGRAMS[0].id);
+  const [activeVideo, setActiveVideo] = useState(OFFICIAL_VIDEOS[0]);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
   );
@@ -410,17 +410,20 @@ export function ViviTVPage() {
           </p>
         ) : null}
 
-        <section className="vivi-tv-instagram" aria-labelledby="vivi-tv-insta-title">
+        <section className="vivi-tv-reels" aria-labelledby="vivi-tv-reels-title">
           <div className="section-head">
             <div>
-              <span className="eyebrow" style={{ color: '#f3b3a8' }}>Direto do Instagram</span>
+              <span className="eyebrow" style={{ color: '#f3b3a8' }}>Direto da Vivi</span>
               <h2
                 className="section-title"
-                id="vivi-tv-insta-title"
+                id="vivi-tv-reels-title"
                 style={{ color: 'var(--vivi-cream)', marginTop: '0.45rem' }}
               >
-                O feed oficial da Vivi
+                Vídeos oficiais
               </h2>
+              <p style={{ color: 'rgba(251,248,242,.6)', maxWidth: '56ch' }}>
+                Publicações do perfil da Vivi reproduzidas diretamente no site, com áudio e tela cheia.
+              </p>
             </div>
             <a
               className="vivi-tv-share"
@@ -432,28 +435,48 @@ export function ViviTVPage() {
               Abrir o perfil
             </a>
           </div>
-          <div className="vivi-tv-instagram__grid">
-            <div className="vivi-tv-embed">
-              <iframe
-                src={instagramEmbedUrl(INSTAGRAM_POSTS[0].code)}
-                title="Publicação oficial da Vivi Naturalis no Instagram"
-                loading="lazy"
-                allowTransparency="true"
-                allowFullScreen
-              />
-            </div>
-            <div className="vivi-tv-post-list">
-              {INSTAGRAM_POSTS.slice(0, 8).map((post) => (
+
+          <div className="vivi-tv-reels__grid">
+            <div className="vivi-tv-reel-player">
+              <video
+                key={activeVideo.id}
+                controls
+                playsInline
+                preload="metadata"
+                poster={activeVideo.poster}
+                aria-label={activeVideo.title}
+              >
+                <source src={activeVideo.webm} type="video/webm" />
+                <source src={activeVideo.video} type="video/mp4" />
+              </video>
+              <div className="vivi-tv-reel-meta">
+                <span>
+                  {formatDate(activeVideo.date)} · {activeVideo.duration}
+                </span>
                 <a
-                  key={post.code}
-                  className="vivi-tv-post"
-                  href={instagramPostUrl(post.code)}
+                  href={instagramPostUrl(activeVideo.code)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <strong>{post.kind === 'video' ? 'Vídeo no Instagram' : 'Publicação no Instagram'}</strong>
-                  <span>{formatDate(post.date)}</span>
+                  Ver no Instagram
                 </a>
+              </div>
+            </div>
+
+            <div className="vivi-tv-reel-list">
+              {OFFICIAL_VIDEOS.map((video) => (
+                <button
+                  key={video.id}
+                  type="button"
+                  className={`vivi-tv-reel-card${activeVideo.id === video.id ? ' is-active' : ''}`}
+                  onClick={() => setActiveVideo(video)}
+                >
+                  <img src={video.poster} alt="" loading="lazy" />
+                  <span>
+                    <strong>{video.title}</strong>
+                    <span>{video.duration} · vídeo oficial</span>
+                  </span>
+                </button>
               ))}
             </div>
           </div>

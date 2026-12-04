@@ -1,4 +1,5 @@
 import React from 'react';
+import { TransitionsShowcase } from '@/components/TransitionsShowcase';
 import {
   Card,
   CardContent,
@@ -32,6 +33,8 @@ export function DesignSystemPage() {
           </CardContent>
         </Card>
       </div>
+
+      <TransitionsShowcase />
     </div>
   );
 }
