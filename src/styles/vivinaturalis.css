@@ -3598,3 +3598,534 @@ html[data-client='vivinaturalis'] .vivi-faq__trigger {
 html[data-client='vivinaturalis'] .vivi-faq__trigger:hover {
   color: var(--accent-electric-text);
 }
+
+/* ==========================================================================
+   Sobre a Vivi — página própria, editorial e orientada à confiança
+   ========================================================================== */
+html[data-client='vivinaturalis'] .vivi-about {
+  background: var(--bg-primary);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(58% 70% at 90% 4%, rgba(232, 115, 99, 0.22), transparent 62%),
+    radial-gradient(50% 60% at 0% 100%, rgba(47, 107, 82, 0.55), transparent 68%),
+    linear-gradient(135deg, #10291f 0%, #173f2f 52%, #1b4d3a 100%);
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero .eyebrow {
+  color: #f3c0b5;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero h1 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5.4vw, 4.8rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  color: var(--vivi-cream);
+  text-wrap: balance;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero h1 em {
+  display: block;
+  font-style: italic;
+  color: #f0998a;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero p {
+  max-width: 52ch;
+  margin: 1.2rem 0 0;
+  color: rgba(251, 248, 242, 0.78);
+  line-height: 1.65;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero .button--primary {
+  border-color: rgba(42, 21, 17, 0.16) !important;
+  background: linear-gradient(135deg, #f0907f 0%, #e87363 100%) !important;
+  color: #2a1511 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 16px 30px -18px rgba(0, 0, 0, 0.65);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero .button--outline {
+  border-color: rgba(251, 248, 242, 0.42) !important;
+  background: rgba(251, 248, 242, 0.04) !important;
+  color: var(--vivi-cream) !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero .button--outline:hover {
+  background: var(--vivi-cream) !important;
+  color: var(--vivi-green) !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin: 2rem 0 0;
+  padding: 1.2rem 0 0;
+  border-top: 1px solid rgba(251, 248, 242, 0.16);
+  list-style: none;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-stats li {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 120px;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-stats strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-stats span {
+  color: rgba(251, 248, 242, 0.6);
+  font-size: 0.72rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__visual {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 430px);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__photo {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(251, 248, 242, 0.24);
+  border-radius: 30px;
+  background: #0c1c14;
+  box-shadow:
+    0 50px 90px -46px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__product {
+  position: absolute;
+  left: -8%;
+  bottom: 8%;
+  width: 38%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(251, 248, 242, 0.4);
+  border-radius: 20px;
+  background: #fffdf8;
+  box-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.7);
+  transform: rotate(-4deg);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__product img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 8%;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__seal {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(251, 248, 242, 0.94);
+  color: var(--vivi-green);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-hero__seal svg {
+  color: var(--vivi-coral);
+}
+
+/* Essência */
+html[data-client='vivinaturalis'] .vivi-about-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__copy h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__copy p {
+  max-width: 56ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__list svg {
+  flex: none;
+  color: var(--vivi-coral);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__visual {
+  position: relative;
+  min-height: 420px;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__card {
+  width: min(100%, 370px);
+  aspect-ratio: 4 / 5;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid rgba(27, 77, 58, 0.12);
+  border-radius: 26px;
+  background: linear-gradient(160deg, #eef3e9, #d9e6d7);
+  box-shadow: 0 34px 70px -44px rgba(27, 77, 58, 0.45);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 8%;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__quote {
+  position: absolute;
+  left: 0;
+  bottom: 1.5rem;
+  width: min(300px, 80%);
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  box-shadow: 0 24px 44px -28px rgba(20, 58, 44, 0.35);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__quote svg {
+  color: var(--vivi-coral);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__quote p {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-story__badge {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: var(--vivi-coral);
+  color: #2a1511;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Compromissos */
+html[data-client='vivinaturalis'] .vivi-about-values {
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  background:
+    radial-gradient(50% 70% at 100% 0%, rgba(232, 115, 99, 0.12), transparent 62%),
+    var(--vivi-sand);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values .section-head {
+  margin-bottom: 1.6rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values article {
+  padding: 1.4rem;
+  border: 1px solid rgba(27, 77, 58, 0.12);
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  box-shadow: 0 24px 48px -38px rgba(20, 58, 44, 0.4);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--vivi-green);
+}
+
+html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values__icon {
+  color: var(--vivi-coral);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values article h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-values article p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+/* Comunidade */
+html[data-client='vivinaturalis'] .vivi-about-community {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__media {
+  position: relative;
+  width: min(100%, 380px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--vivi-green);
+  box-shadow: 0 34px 70px -44px rgba(27, 77, 58, 0.55);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__tag {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vivi-coral);
+  color: #2a1511;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__copy h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__copy p {
+  max-width: 54ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-community__copy .button {
+  margin-top: 1rem;
+}
+
+/* CTA final */
+html[data-client='vivinaturalis'] .vivi-about-cta {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgba(232, 115, 99, 0.24), transparent 62%),
+    linear-gradient(135deg, #143a2c 0%, #1b4d3a 58%, #173f2f 100%);
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .eyebrow {
+  color: #f3c0b5;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta p {
+  max-width: 56ch;
+  color: rgba(251, 248, 242, 0.72);
+  line-height: 1.6;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .button--primary {
+  border-color: rgba(42, 21, 17, 0.16) !important;
+  background: linear-gradient(135deg, #f0907f 0%, #e87363 100%) !important;
+  color: #2a1511 !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .button--outline {
+  border-color: rgba(251, 248, 242, 0.4) !important;
+  color: var(--vivi-cream) !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .button--outline:hover {
+  background: var(--vivi-cream) !important;
+  color: var(--vivi-green) !important;
+}
+
+@media (max-width: 1023px) {
+  html[data-client='vivinaturalis'] .vivi-about-hero__inner,
+  html[data-client='vivinaturalis'] .vivi-about-story,
+  html[data-client='vivinaturalis'] .vivi-about-community {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-hero__visual,
+  html[data-client='vivinaturalis'] .vivi-about-community__media {
+    justify-self: center;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-story__visual {
+    width: min(100%, 430px);
+    margin-inline: auto;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-values__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='vivinaturalis'] .vivi-about-hero__product {
+    left: -4%;
+    bottom: 6%;
+    width: 34%;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-stats {
+    gap: 0.9rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-stats li {
+    min-width: 96px;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-story__visual {
+    min-height: 380px;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-about-story__quote {
+    bottom: 0.8rem;
+    width: min(280px, 88%);
+  }
+}
+
+/* CTA final da página Sobre — o link em âncora usa .btn-outline */
+html[data-client='vivinaturalis'] .vivi-about-cta {
+  border-bottom: 1px solid rgba(251, 248, 242, 0.12);
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .btn-outline {
+  border-color: rgba(251, 248, 242, 0.4) !important;
+  background: transparent !important;
+  color: var(--vivi-cream) !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-about-cta .btn-outline:hover {
+  border-color: var(--vivi-cream) !important;
+  background: var(--vivi-cream) !important;
+  color: var(--vivi-green) !important;
+}
+
+/* Sobre — seção de compromissos no tema escuro */
+html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values {
+  background:
+    radial-gradient(50% 70% at 100% 0%, rgba(232, 115, 99, 0.12), transparent 62%),
+    var(--bg-surface);
+}
+
+html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values article {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+}

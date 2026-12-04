@@ -27,6 +27,7 @@ const LegalPage = lazyPage(() => import('./pages/LegalPage.jsx'), 'LegalPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage');
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
+const ViviAboutPage = lazyPage(() => import('./pages/ViviAboutPage.jsx'), 'ViviAboutPage');
 const ViviHomePage = lazyPage(() => import('./pages/ViviHomePage.jsx'), 'ViviHomePage');
 const ViviTVPage = lazyPage(() => import('./pages/ViviTVPage.jsx'), 'ViviTVPage');
 const ViviBlogPage = lazyPage(() => import('./pages/ViviBlogPage.jsx'), 'ViviBlogPage');
@@ -196,7 +197,7 @@ export function App() {
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
   } else if (pathname === '/sobre') {
-    pageNode = <AboutPage />;
+    pageNode = brand.slug === 'vivinaturalis' ? <ViviAboutPage /> : <AboutPage />;
   } else if (pathname === '/enviar-receita' || pathname === '/receita') {
     pageNode = <PrescriptionPage defaultView={pathname === '/receita' ? 'track' : 'submit'} />;
   } else if (pathname.startsWith('/categoria/')) {
