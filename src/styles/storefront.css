@@ -3058,3 +3058,45 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
     justify-content: center !important;
   }
 }
+
+/* Painel do cliente — wrapper da revisão de cobrança */
+.billing-preview {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 22px);
+  background: var(--bg-surface);
+}
+
+.billing-preview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.billing-preview__head h2 {
+  margin: 0;
+}
+
+.billing-preview__head p {
+  max-width: 58ch;
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+html[data-client='vivinaturalis'] .billing-preview {
+  background:
+    radial-gradient(45% 70% at 100% 0%, rgba(232, 115, 99, 0.1), transparent 62%),
+    var(--bg-surface);
+}
+
+@media (max-width: 640px) {
+  .billing-preview {
+    padding: 1rem;
+  }
+}

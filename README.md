@@ -135,11 +135,22 @@ Herdada e adaptada da base white-label:
   - botão com icon swap e label swap.
 - Tokens de movimento do transitions.dev preservados e `prefers-reduced-motion` respeitado.
 
+### Painel do cliente e Revisão de cobrança
+
+- Componente **BillingReviewPanel** na página `/perfil`:
+  - abas Remédios, Avisos e Perfil com pill deslizante e page slide;
+  - lista de manipulados com **To-do reorder** (arraste para ordenar a rotina);
+  - modal de revisão de cobrança que abre automaticamente quando há uma cobrança;
+  - text swap no botão de pagamento e press feedback nos controles;
+  - dados reais do cliente/pedidos quando há sessão; modo prévia ilustrativo caso contrário.
+- CSS em `src/styles/billing-review.css`, com tokens mapeados para a Vivi e `prefers-reduced-motion`.
+
 ### Transições
 
 - **Number pop-in** no contador da sacola e no demo de `/design-system`.
 - **Modal open/close**, **Menu dropdown** e **To-do reorder** instalados e demonstráveis em `/design-system`.
-- CSS em `src/styles/number-pop-in.css`, com tokens semânticos.
+- **To-do reorder** também aplicado à lista de manipulados do painel do cliente em `/perfil`.
+- CSS em `src/styles/number-pop-in.css` e `src/styles/billing-review.css`, com tokens semânticos.
 
 ### shadcn/ui e Data Table
 

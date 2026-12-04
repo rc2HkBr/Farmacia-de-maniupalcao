@@ -1,0 +1,634 @@
+/* ==========================================================================
+   Billing Review / painel do cliente
+   Transições do transitions.dev: modal, tabs, page slide, text swap,
+   button press e to-do reorder. Tokens mapeados para a identidade Vivi.
+   ========================================================================== */
+.billing-review {
+  --stage-bg: var(--bg-primary);
+  --stage-fg: var(--text-primary);
+  --stage-muted: var(--text-muted);
+  --stage-border: var(--border-subtle);
+  --stage-surface: var(--bg-elevated);
+  --stage-accent: var(--accent-primary);
+  --stage-on-accent: var(--text-on-accent);
+
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-bar-bg: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --tabs-pill-bg: var(--bg-elevated);
+  --tabs-text-muted: var(--text-muted);
+  --tabs-text-active: var(--text-primary);
+
+  --page-dur: 250ms;
+  --page-dist: 24px;
+  --page-blur: 3px;
+  --press-scale: 0.99;
+  --press-dur: 150ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --chip: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --row-hover: color-mix(in srgb, var(--text-primary) 5%, transparent);
+
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+html[data-client='vivinaturalis'] .billing-review {
+  --stage-accent: var(--vivi-green);
+  --stage-on-accent: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .billing-review {
+  --stage-accent: var(--vivi-coral);
+  --stage-on-accent: #2a1511;
+}
+
+html[data-theme='dark'] .billing-review {
+  --tabs-bar-bg: rgba(255, 255, 255, 0.07);
+  --tabs-pill-bg: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --row-hover: rgba(255, 255, 255, 0.065);
+}
+
+.billing-review .br-app {
+  width: 340px;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--stage-border);
+  border-radius: 24px;
+  background: var(--stage-surface);
+  color: var(--stage-fg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--stage-fg) 4%, transparent),
+    0 8px 32px -4px rgba(0, 0, 0, 0.08),
+    0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-review .br-app :is(button) {
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  color: inherit;
+}
+
+.billing-review .br-app :where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.billing-review .br-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.billing-review .br-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.billing-review .br-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.billing-review .br-cap {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--stage-muted);
+}
+
+.billing-review .br-demo {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-electric-text);
+  font-size: 10px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Avatar */
+.billing-review .t-av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--av-size, 32px);
+  height: var(--av-size, 32px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--av-bg) 70%, transparent);
+  color: var(--av-fg);
+  font-size: max(10px, calc(var(--av-size, 32px) * 0.4));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  user-select: none;
+}
+
+html[data-theme='dark'] .billing-review .t-av {
+  background: color-mix(in srgb, var(--av-fg) 28%, #202020);
+  color: var(--av-bg);
+}
+
+/* Tabs */
+.billing-review .br-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 3px;
+  border-radius: 48px;
+  background: var(--tabs-bar-bg);
+}
+
+.billing-review .br-tabs .t-tab {
+  position: relative;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 4px 10px;
+  border-radius: 48px;
+  color: var(--tabs-text-muted);
+  z-index: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+
+.billing-review .br-tabs .t-tab[aria-selected='true'] {
+  color: var(--tabs-text-active);
+}
+
+.billing-review .br-tabs .t-tabs-pill {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  z-index: 0;
+  height: 30px;
+  width: 0;
+  border-radius: 48px;
+  background: var(--tabs-pill-bg);
+  transform: translateX(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  pointer-events: none;
+}
+
+.billing-review .br-count {
+  display: inline-grid;
+  place-items: center;
+  height: 18px;
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: var(--accent-soft);
+  color: var(--accent-electric-text);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-electric-text) 14%, transparent);
+}
+
+/* Pages */
+.billing-review .br-pages {
+  display: grid;
+}
+
+.billing-review .br-page {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(var(--page-blur));
+  transform: translateX(var(--page-dist));
+  transition:
+    transform var(--page-dur) var(--ease-smooth-out),
+    opacity var(--page-dur) var(--ease-smooth-out),
+    filter var(--page-dur) var(--ease-smooth-out);
+}
+
+.billing-review .br-page.is-left {
+  transform: translateX(calc(var(--page-dist) * -1));
+}
+
+.billing-review .br-page.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  filter: blur(0);
+  transform: translateX(0);
+}
+
+/* Rows */
+.billing-review .br-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  transition:
+    background-color var(--press-dur) var(--ease-smooth-out),
+    transform var(--press-dur) var(--ease-smooth-out);
+}
+
+.billing-review .br-row > .br-icon,
+.billing-review .br-row > .br-chev {
+  color: var(--stage-muted);
+  flex: none;
+}
+
+.billing-review .br-row:hover {
+  background: var(--row-hover);
+}
+
+.billing-review .br-row--btn:is(:active, .is-pressed) {
+  transform: scale(var(--press-scale));
+}
+
+.billing-review .br-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.billing-review .br-txt > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.billing-review .br-nm {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-review .br-nm--big {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.billing-review .br-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--stage-muted);
+  font-size: 9px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.billing-review .br-chev {
+  width: 16px;
+  height: 16px;
+}
+
+/* Remedies / to-do reorder */
+.billing-review .br-hint {
+  margin: 2px 12px 6px;
+  color: var(--stage-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.billing-review .br-meds {
+  gap: var(--reorder-gap, 6px);
+}
+
+.billing-review .br-med {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--stage-border);
+  border-radius: 12px;
+  background: var(--stage-bg);
+  color: var(--stage-fg);
+}
+
+.billing-review .br-med > .br-icon {
+  color: var(--stage-muted);
+  flex: none;
+}
+
+.billing-review .br-badge {
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.04),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    inset 0 -1px 0 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.billing-review .br-badge--green {
+  --fill: #e7f9f3;
+  --ink: #216e55;
+}
+
+.billing-review .br-badge--orange {
+  --fill: #fdefe2;
+  --ink: #c56511;
+}
+
+.billing-review .br-badge--purple {
+  --fill: #eeedfd;
+  --ink: #4409b9;
+}
+
+html[data-theme='dark'] .billing-review .br-badge--green {
+  --fill: #16312a;
+  --ink: #7fe0bd;
+}
+
+html[data-theme='dark'] .billing-review .br-badge--orange {
+  --fill: #38271a;
+  --ink: #f5b57a;
+}
+
+html[data-theme='dark'] .billing-review .br-badge--purple {
+  --fill: #27223f;
+  --ink: #b9a8ff;
+}
+
+.billing-review .br-prof {
+  padding: 8px 12px 10px;
+}
+
+/* Modal */
+.billing-review .br-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--modal-open-dur) var(--modal-ease);
+}
+
+.billing-review .br-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.billing-review .br-scrim.is-closing {
+  opacity: 0;
+  transition-duration: var(--modal-close-dur);
+}
+
+.billing-review .br-dialog {
+  width: 300px;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--stage-border);
+  border-radius: 20px;
+  background: var(--stage-surface);
+  color: var(--stage-fg);
+  box-shadow:
+    0 4px 42px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 0 0 1px color-mix(in srgb, var(--stage-fg) 6%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html[data-theme='dark'] .billing-review .br-dialog {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 60px -24px rgba(0, 0, 0, 0.8);
+}
+
+.billing-review .br-dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.billing-review .br-x {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--stage-muted);
+  transition:
+    transform var(--press-dur) var(--ease-smooth-out),
+    background-color var(--press-dur) var(--ease-smooth-out);
+}
+
+.billing-review .br-x:is(:active, .is-pressed) {
+  transform: scale(0.95);
+}
+
+.billing-review .br-x:hover {
+  background: var(--chip);
+}
+
+.billing-review .br-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--stage-fg) 3%, transparent);
+}
+
+.billing-review .br-it {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-review .br-it span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.billing-review .br-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.billing-review .br-total-value {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.billing-review .br-unit {
+  opacity: 0.4;
+}
+
+.billing-review .br-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.billing-review .br-btn {
+  flex: 1;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 40px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform var(--press-dur) var(--ease-smooth-out),
+    background-color var(--press-dur) var(--ease-smooth-out),
+    opacity var(--press-dur) var(--ease-smooth-out);
+}
+
+.billing-review .br-btn:is(:active, .is-pressed) {
+  transform: scale(0.97);
+}
+
+.billing-review .br-btn--sec {
+  flex: none;
+  background: var(--chip);
+  color: var(--stage-fg);
+}
+
+.billing-review .br-btn--sec:hover {
+  background: color-mix(in srgb, var(--stage-fg) 10%, transparent);
+}
+
+.billing-review .br-btn--pri {
+  background: var(--stage-accent);
+  color: var(--stage-on-accent);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.billing-review .br-btn--pri:hover {
+  opacity: 0.92;
+}
+
+html[data-theme='dark'] .billing-review .br-btn--pri {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #ffb5a4 0%, #f28a77 44%, #e87363 100%);
+  color: #2a1511;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 12px 28px -14px rgba(232, 115, 99, 0.6);
+}
+
+.billing-review .br-btn--pri:hover {
+  opacity: 1;
+  filter: brightness(1.03) saturate(1.04);
+}
+
+.billing-review :focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--stage-surface),
+    0 0 0 4px var(--stage-accent);
+}
+
+/* Text swap */
+.billing-review .t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter var(--text-swap-dur) var(--text-swap-ease),
+    opacity var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+
+.billing-review .t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+
+.billing-review .t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billing-review .t-modal,
+  .billing-review .t-text-swap,
+  .billing-review .br-tabs .t-tabs-pill,
+  .billing-review .br-tabs .t-tab,
+  .billing-review .br-page,
+  .billing-review .br-scrim,
+  .billing-review .br-btn,
+  .billing-review .br-row,
+  .billing-review .br-x {
+    transition: none !important;
+  }
+
+  .billing-review .br-page {
+    filter: none;
+  }
+}
+
+/* O modal vive em portal no body para ficar acima dos FABs fixos. */
+.billing-review--portal {
+  display: contents;
+}

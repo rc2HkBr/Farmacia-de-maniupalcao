@@ -31,6 +31,7 @@ import {
 import { showToast } from '../utils/format.js';
 import { MatrixLoader } from '../components/PageLoaders.jsx';
 import { CustomerOrders } from '../components/CustomerOrders.jsx';
+import { BillingReviewPanel } from '../components/BillingReviewPanel.jsx';
 
 export function ProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -195,6 +196,30 @@ export function ProfilePage() {
               </Alert.Content>
             </Alert>
           ) : null}
+
+          {/* Painel do cliente — revisão de cobrança com transições */}
+          <section className="billing-preview" aria-labelledby="billing-preview-title">
+            <div className="billing-preview__head">
+              <div>
+                <span className="eyebrow">Painel do cliente</span>
+                <h2
+                  id="billing-preview-title"
+                  className="display-heading"
+                  style={{ fontSize: '1.45rem', margin: '0.15rem 0 0' }}
+                >
+                  Sua rotina, avisos e cobranças em um só lugar.
+                </h2>
+                <p>
+                  Arraste os manipulados para organizar a rotina. Quando uma cobrança chega, a
+                  revisão abre automaticamente.
+                </p>
+              </div>
+              <Chip color="accent" variant="soft" size="sm" className="font-semibold">
+                Prévia
+              </Chip>
+            </div>
+            <BillingReviewPanel profile={profile} />
+          </section>
 
           {profile ? <CustomerOrders profile={profile} /> : null}
 
