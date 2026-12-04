@@ -4263,3 +4263,206 @@ html[data-client='vivinaturalis'][data-theme='light'] :is(.button--primary, .btn
     line-height: 1.25;
   }
 }
+
+/* ==========================================================================
+   Home de venda — produto em destaque no hero
+   ========================================================================== */
+html[data-client='vivinaturalis'] .vivi-hero__frame--product {
+  background: #fffdf8;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__frame--product img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  animation: none;
+  transform: none;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 3;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vivi-coral);
+  color: #2a1511;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 22px -12px rgba(42, 21, 17, 0.6);
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-card {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(27, 77, 58, 0.12);
+  border-radius: 16px;
+  background: rgba(251, 248, 242, 0.94);
+  color: var(--vivi-green);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.55);
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-card strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-card > span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__product-card em {
+  margin-top: 0.15rem;
+  color: var(--accent-electric-text);
+  font-size: 0.64rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Atendimento da Vivi — vídeo em seção estratégica
+   ========================================================================== */
+html[data-client='vivinaturalis'] .vivi-owner {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__media {
+  position: relative;
+  width: min(100%, 390px);
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__video {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--border-subtle);
+  border-radius: 26px;
+  background: #0c1c14;
+  box-shadow: 0 34px 70px -44px rgba(20, 58, 44, 0.55);
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 4;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vivi-coral);
+  color: #2a1511;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 22px -12px rgba(42, 21, 17, 0.6);
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__copy h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__copy p {
+  max-width: 52ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__list svg {
+  flex: none;
+  color: var(--vivi-coral);
+}
+
+html[data-client='vivinaturalis'] .vivi-owner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+}
+
+@media (max-width: 1023px) {
+  html[data-client='vivinaturalis'] .vivi-owner__inner {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-owner__media {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='vivinaturalis'] .vivi-owner__media {
+    width: 100%;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__product-card {
+    right: 0.7rem;
+    bottom: 0.7rem;
+    left: 0.7rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__product-card strong {
+    font-size: 1.15rem;
+  }
+}

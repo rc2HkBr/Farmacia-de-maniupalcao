@@ -3,10 +3,11 @@ import { Button } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { cartStore } from '../store/cart.js';
 import { navigate } from '../router.js';
-import { showToast } from '../utils/format.js';
+import { formatBRL, showToast } from '../utils/format.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { FormulaMagistral } from '../components/FormulaMagistral.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
+import { MutedVideo } from '../components/MutedVideo.jsx';
 import { Link } from '../components/Link.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 
@@ -190,6 +191,16 @@ export function ViviHomePage({ onOpenCart }) {
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
+  const heroProduct = showcase[0] || null;
+  const heroProductLink = heroProduct
+    ? `/produto/${encodeURIComponent(heroProduct.slug)}`
+    : '/produto/morosil';
+  const heroProductImage =
+    heroProduct?.images?.[0]?.url_full ||
+    heroProduct?.images?.[0]?.url_card ||
+    '/assets/products/morosil-full.webp';
+  const heroProductName = heroProduct?.name || 'Morosil';
+  const heroProductPrice = heroProduct ? formatBRL(heroProduct.min_price_cents) : 'R$ 119,90';
   const whatsappHref = brandHelpers.whatsappLink(
     'Olá! Vim pelo site da Vivi Naturalis e gostaria de falar com a equipe.'
   );
@@ -233,25 +244,25 @@ export function ViviHomePage({ onOpenCart }) {
               <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
             <p className="vivi-intro">
-              Fórmulas manipuladas sob prescrição, com atendimento farmacêutico de perto. Envie
-              sua receita e receba o orçamento pelo WhatsApp.
+              Compre produtos de pronta entrega ou envie sua receita. Manipulação própria,
+              conferência farmacêutica e entrega em Unaí-MG.
             </p>
             <div className="vivi-actions">
               <Button
                 variant="primary"
                 size="lg"
                 className="font-semibold"
-                onPress={() => navigate('/enviar-receita')}
+                onPress={() => navigate('/catalogo')}
               >
-                Enviar minha receita
+                Comprar agora
               </Button>
               <Button
                 variant="outline"
                 size="lg"
                 className="font-semibold"
-                onPress={() => navigate('/catalogo')}
+                onPress={() => navigate('/enviar-receita')}
               >
-                Ver catálogo
+                Enviar receita
               </Button>
               <a className="vivi-wa" href={whatsappHref} target="_blank" rel="noopener noreferrer">
                 Falar no WhatsApp
@@ -268,45 +279,24 @@ export function ViviHomePage({ onOpenCart }) {
           </div>
 
           <div className="vivi-hero__media">
-            <div className="vivi-hero__frame">
-              {heroMedia.video ? (
-                <video
-                  poster={heroMedia.poster || heroMedia.image}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  aria-label={heroMedia.caption}
-                >
-                  {heroMedia.webm ? <source src={heroMedia.webm} type="video/webm" /> : null}
-                  <source src={heroMedia.video} type="video/mp4" />
-                </video>
-              ) : (
+            <div className="vivi-hero__frame vivi-hero__frame--product">
+              <Link href={heroProductLink} className="vivi-hero__product-link">
                 <img
-                  src={heroMedia.image || '/assets/media/vivi-hero.jpg'}
-                  alt={heroMedia.caption || 'Vivi, representante da Vivi Naturalis'}
+                  src={heroProductImage}
+                  alt={heroProductName}
                   width="720"
                   height="900"
                   fetchPriority="high"
                 />
-              )}
-              <button
-                type="button"
-                className="vivi-play"
-                onClick={() => navigate('/tv')}
-                aria-label="Conhecer os vídeos da Vivi Naturalis"
-              >
-                <span className="vivi-play__icon" aria-hidden="true">▶</span>
-                Assistir aos vídeos
-              </button>
-              <span className="vivi-hero__badge">
-                Manipulação
-                <br />
-                com cuidado
-              </span>
+                <span className="vivi-hero__product-badge">Mais vendido</span>
+                <span className="vivi-hero__product-card">
+                  <strong>{heroProductName}</strong>
+                  <span>{heroProductPrice}</span>
+                  <em>Ver produto</em>
+                </span>
+              </Link>
             </div>
-            <p className="vivi-hero__caption">{heroMedia.caption}</p>
+            <p className="vivi-hero__caption">Manipulação própria em Unaí-MG</p>
           </div>
         </div>
       </section>
@@ -528,23 +518,43 @@ export function ViviHomePage({ onOpenCart }) {
         </div>
       </Reveal>
 
-      {/* TV BANNER */}
-      <Reveal className="container vivi-tv-banner-wrap">
-        <Link href="/tv" className="vivi-tv-banner vivi-tv-banner--reels">
-          <div className="vivi-tv-banner__reels" aria-hidden="true">
-            <img src="/assets/products/cactinea-full.webp" alt="" loading="lazy" />
-            <img src="/assets/products/creatina-beta-alanina-full.webp" alt="" loading="lazy" />
-            <img src="/assets/products/shampoo-antiqueda-full.webp" alt="" loading="lazy" />
+      {/* ATENDIMENTO DA VIVI — vídeo em ponto estratégico de confiança */}
+      <Reveal className="container vivi-owner">
+        <div className="vivi-owner__inner">
+          <div className="vivi-owner__media">
+            <MutedVideo
+              src={heroMedia.video}
+              poster={heroMedia.poster || heroMedia.image}
+              frameClassName="vivi-owner__video"
+              preload="none"
+              controls
+              soundToggle={false}
+              ariaLabel="Vivi, representante da Vivi Naturalis"
+            />
+            <span className="vivi-owner__badge">Atendimento da Vivi</span>
           </div>
-          <div className="vivi-tv-banner__body">
-            <span className="vivi-tv-badge">Vivi Naturalis TV</span>
-            <h2>Veja a farmácia por dentro.</h2>
-            <p className="vivi-tv-banner__hint">Bastidores, rotina e respostas sobre fórmulas.</p>
-            <span className="vivi-tv-play">
-              <i aria-hidden="true">▶</i> Ver vídeos oficiais
-            </span>
+          <div className="vivi-owner__copy">
+            <span className="eyebrow">Quem cuida da sua fórmula</span>
+            <h2>Atendimento de verdade, do orçamento à entrega.</h2>
+            <p>
+              A Vivi acompanha cada etapa, do primeiro contato à entrega. É esse cuidado que faz a
+              diferença na sua fórmula — e o motivo para comprar com a gente.
+            </p>
+            <ul className="vivi-owner__list">
+              <li><IconCheck /> Conversa direta pelo WhatsApp</li>
+              <li><IconCheck /> Conferência farmacêutica antes de manipular</li>
+              <li><IconCheck /> Retirada na farmácia ou entrega em Unaí</li>
+            </ul>
+            <div className="vivi-owner__actions">
+              <Button variant="primary" onPress={() => navigate('/enviar-receita')}>
+                Enviar minha receita
+              </Button>
+              <Button variant="outline" onPress={() => navigate('/tv')}>
+                Conhecer a Vivi TV
+              </Button>
+            </div>
           </div>
-        </Link>
+        </div>
       </Reveal>
 
       {/* RECEITA */}
