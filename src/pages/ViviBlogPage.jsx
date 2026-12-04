@@ -34,7 +34,12 @@ function ArticleCard({ post, featured = false }) {
       className={`vivi-blog-card${featured ? ' vivi-blog-card--featured' : ''}`}
     >
       <div className="vivi-blog-card__media">
-        <img src={post.image} alt="" loading="lazy" />
+        <img
+          src={post.image}
+          alt={post.imageAlt || ''}
+          loading="lazy"
+          style={{ objectPosition: post.imagePosition || 'center' }}
+        />
       </div>
       <div className="vivi-blog-card__body">
         <span className="vivi-blog-card__cat">{post.category}</span>
@@ -62,7 +67,12 @@ function ArticleView({ post }) {
         <span>{post.readingTime} de leitura</span>
         <span>Equipe Vivi Naturalis</span>
       </div>
-      <img className="vivi-article__cover" src={post.image} alt="" />
+      <img
+        className="vivi-article__cover"
+        src={post.image}
+        alt={post.imageAlt || ''}
+        style={{ objectPosition: post.imagePosition || 'center' }}
+      />
       <div className="vivi-article__body">
         {post.paragraphs.map((paragraph) => (
           <p key={paragraph.slice(0, 40)}>{paragraph}</p>

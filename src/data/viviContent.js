@@ -165,7 +165,9 @@ export const BLOG_POSTS = [
       'Da conferência farmacêutica ao envase: entenda as etapas que garantem segurança e qualidade em uma fórmula manipulada.',
     date: '2026-12-01',
     readingTime: '4 min',
-    image: '/assets/products/metabolismo-ativo-card.webp',
+    image: '/assets/media/vivi-fundadora.jpg',
+    imageAlt: 'Vivi, representante da Vivi Naturalis, em frente à farmácia',
+    imagePosition: 'center 58%',
     paragraphs: [
       'Uma fórmula manipulada começa muito antes da pesagem. A receita chega, é lida com atenção e passa pela conferência da equipe farmacêutica. Nessa etapa, são verificados dados do paciente, ativos, doses, forma farmacêutica e possíveis incompatibilidades.',
       'Depois da conferência, a fórmula é organizada para manipulação. Cada ativo é identificado e pesado em ambiente controlado, com registro do lote. O processo é acompanhado por procedimentos internos de qualidade.',
@@ -182,6 +184,8 @@ export const BLOG_POSTS = [
     date: '2026-11-24',
     readingTime: '3 min',
     image: '/assets/products/cactinea-card.webp',
+    imageAlt: 'Cactinea manipulada pela Vivi Naturalis',
+    imagePosition: 'center 34%',
     paragraphs: [
       'O orçamento de uma fórmula não é apenas multiplicar quantidade por preço. Antes de responder, a farmacêutica precisa entender o que foi prescrito, em qual forma farmacêutica e por quanto tempo.',
       'A avaliação também considera a disponibilidade dos ativos, o prazo de manipulação e a forma de apresentação. Isso evita surpresas e garante que o valor enviado corresponda exatamente ao que será produzido.',
@@ -198,6 +202,8 @@ export const BLOG_POSTS = [
     date: '2026-11-18',
     readingTime: '3 min',
     image: '/assets/products/serum-vitamina-c-card.webp',
+    imageAlt: 'Sérum de vitamina C da Vivi Naturalis',
+    imagePosition: 'center 34%',
     paragraphs: [
       'Antes de fotografar a receita, apoie o papel em uma superfície plana e procure uma luz uniforme. Verifique se o nome, a data, a assinatura e todas as informações da fórmula estão legíveis.',
       'Envie apenas o que for necessário para o orçamento. Não compartilhe a receita em grupos ou redes sociais. O canal oficial da farmácia é o WhatsApp divulgado no perfil e no site.',
@@ -213,7 +219,9 @@ export const BLOG_POSTS = [
       'Conheça o projeto que a Vivi Naturalis leva para a comunidade de Unaí e o que ele representa no atendimento da farmácia.',
     date: '2026-11-10',
     readingTime: '2 min',
-    image: '/assets/video/thumbs/oficial-04.jpg',
+    image: '/assets/media/vivi-hero.jpg',
+    imageAlt: 'Vivi em frente ao projeto Viver de Melhor Idade',
+    imagePosition: 'center 60%',
     paragraphs: [
       'O Projeto Viver de Melhor Idade faz parte da comunicação da Vivi Naturalis com a comunidade de Unaí. A proposta é aproximar informação, acolhimento e cuidado de quem está na melhor idade.',
       'Na farmácia, esse olhar aparece no atendimento paciente, na explicação sobre o uso correto das fórmulas e no acompanhamento de cada pedido.',

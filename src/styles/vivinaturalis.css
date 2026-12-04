@@ -4485,3 +4485,26 @@ html[data-client='vivinaturalis'] .vivi-owner__social strong {
     gap: 0.8rem 0.65rem;
   }
 }
+
+/* Blog — card em destaque com recorte fechado na Vivi */
+@media (min-width: 768px) {
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured {
+    height: 460px;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
+    height: 100%;
+    min-height: 0;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media img {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
+    min-height: 240px;
+  }
+}
