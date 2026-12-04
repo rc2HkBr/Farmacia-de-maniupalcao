@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Accordion, Alert, Breadcrumbs, Button, Card, Chip, Modal } from '@heroui/react';
 import { AnimatedAccordionPanel } from '../components/AnimatedAccordion.jsx';
 import { PageTransitionShared } from '../components/PageTransition.jsx';
@@ -698,38 +699,41 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
         </div>
       </section>
 
-      <div className="mobile-sticky-cta">
-        <div>
-          <div className="tabular-nums" style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-            {formatBRL(priceCents)}
+      {createPortal(
+        <div className="mobile-sticky-cta">
+          <div>
+            <div className="tabular-nums" style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+              {formatBRL(priceCents)}
+            </div>
+            <div style={{ fontSize: '0.74rem', color: 'var(--color-success)' }}>
+              {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : `Manipulado em ${brand.address.city}`}
+            </div>
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--color-success)' }}>
-            {pixBps > 0 ? `${formatBRL(pixCents)} no Pix` : `Manipulado em ${brand.address.city}`}
-          </div>
-        </div>
-        {prescriptionRequired ? (
-          <Button
-            type="button"
-            variant="primary"
-            id="mobile-rx-btn"
-            className="rounded-sm font-semibold"
-            onPress={() => navigate('/enviar-receita')}
-          >
-            Enviar receita
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="primary"
-            id="mobile-add-btn"
-            isDisabled={!isAvailable}
-            className="rounded-sm font-semibold"
-            onPress={handleAdd}
-          >
-            {isAvailable ? 'Adicionar à sacola' : 'Esgotado'}
-          </Button>
-        )}
-      </div>
+          {prescriptionRequired ? (
+            <Button
+              type="button"
+              variant="primary"
+              id="mobile-rx-btn"
+              className="rounded-sm font-semibold"
+              onPress={() => navigate('/enviar-receita')}
+            >
+              Enviar receita
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              id="mobile-add-btn"
+              isDisabled={!isAvailable}
+              className="rounded-sm font-semibold"
+              onPress={handleAdd}
+            >
+              {isAvailable ? 'Adicionar à sacola' : 'Esgotado'}
+            </Button>
+          )}
+        </div>,
+        document.body
+      )}
 
       {/* Modal HeroUI v3 com informações da fórmula */}
       <Modal isOpen={infoModalOpen} onOpenChange={setInfoModalOpen}>

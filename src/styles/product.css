@@ -380,3 +380,29 @@
   background: var(--color-success);
   transition: width 250ms ease;
 }
+
+/* No produto, a barra fixa de compra tem prioridade sobre navegação e FABs. */
+@media (max-width: 1023px) {
+  .is-product-page .whatsapp-triage-root,
+  .is-product-page #floating-cart-fab {
+    display: none !important;
+  }
+
+  .is-product-page .mobile-sticky-cta {
+    z-index: 70;
+  }
+
+  .is-product-page #footer-slot {
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .is-product-page .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  .is-product-page .mobile-sticky-cta {
+    padding-bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  }
+}

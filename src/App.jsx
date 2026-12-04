@@ -111,6 +111,11 @@ export function App() {
   const { pathname, fullPath } = loc;
 
   useEffect(() => {
+    document.body.classList.toggle('is-product-page', pathname.startsWith('/produto/'));
+    return () => document.body.classList.remove('is-product-page');
+  }, [pathname]);
+
+  useEffect(() => {
     if (pathname === '/' || pathname === '') {
       applySeo({ settings });
     } else if (pathname === '/catalogo') {
@@ -253,7 +258,16 @@ export function App() {
   }
 
   return (
-    <div id="app-shell" className={pathname === '/checkout' ? 'is-checkout-page' : undefined}>
+    <div
+      id="app-shell"
+      className={
+        pathname === '/checkout'
+          ? 'is-checkout-page'
+          : pathname.startsWith('/produto/')
+            ? 'is-product-page'
+            : undefined
+      }
+    >
       <StoreHeader
         currentPath={fullPath}
         cartCount={cartCount}
