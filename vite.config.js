@@ -102,6 +102,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [brandPlugin(), react(), tailwindcss(), localApiPlugin()],
+    resolve: {
+      alias: {
+        '@': path.resolve(process.cwd(), 'src'),
+      },
+    },
     // Porta fixa para não colidir com outros projetos locais (ex.: 5173 costuma estar ocupada).
     server: {
       port: 5230,

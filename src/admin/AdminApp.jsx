@@ -18,6 +18,7 @@ import {
 } from '../utils/format.js';
 import { ThemeToggleButton } from '../components/ThemeToggleButton.jsx';
 import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoaders.jsx';
+import { ProductDataTable } from './ProductDataTable.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 import { BLOG_POSTS, INSTAGRAM_POSTS, TV_PROGRAMS } from '../data/viviContent.js';
 
@@ -1710,57 +1711,7 @@ export function AdminApp() {
               </form>
             </Card>
 
-            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Produto</th>
-                    <th>Modalidade</th>
-                    <th>Variações &amp; Estoque</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tabData.products.length ? (
-                    tabData.products.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <strong>{p.name}</strong>
-                        <br />
-                        <small>{p.slug}</small>
-                      </td>
-                      <td>{p.default_stock_mode}</td>
-                      <td>
-                        {(p.variants || []).map((v) => (
-                          <div key={v.id} style={{ fontSize: '0.78rem', marginBottom: '0.2rem' }}>
-                            <code>{v.sku}</code> ({v.color_name}/{v.size}) — Qtd: <strong>{v.stock_qty}</strong> • Venda:{' '}
-                            {formatBRL(v.price_cents)} • Custo: {formatBRL(v.cost_cents)}
-                          </div>
-                        ))}
-                      </td>
-                      <td>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="rounded-sm"
-                          onPress={() => handleToggleProduct(p)}
-                        >
-                          {p.active ? 'Ativo (Desativar)' : 'Inativo (Ativar)'}
-                        </Button>
-                      </td>
-                    </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} style={{ color: 'var(--text-secondary)' }}>
-                        Nenhum produto cadastrado.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </Card>
+            <ProductDataTable products={tabData.products} onToggle={handleToggleProduct} />
             <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
               <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
                 Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})

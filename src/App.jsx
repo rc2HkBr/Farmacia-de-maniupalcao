@@ -29,6 +29,7 @@ const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
 const ViviHomePage = lazyPage(() => import('./pages/ViviHomePage.jsx'), 'ViviHomePage');
 const ViviTVPage = lazyPage(() => import('./pages/ViviTVPage.jsx'), 'ViviTVPage');
 const ViviBlogPage = lazyPage(() => import('./pages/ViviBlogPage.jsx'), 'ViviBlogPage');
+const DesignSystemPage = lazyPage(() => import('./pages/DesignSystemPage.jsx'), 'DesignSystemPage');
 
 function PageFallback() {
   return (
@@ -189,6 +190,8 @@ export function App() {
     pageNode = (
       <CategoryPage currentUrl={fullPath} settings={settings} onOpenCart={() => setCartOpen(true)} />
     );
+  } else if (pathname === '/design-system') {
+    pageNode = <DesignSystemPage />;
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
   } else if (pathname === '/sobre') {

@@ -1531,3 +1531,163 @@
 .admin-shell--vivinaturalis .admin-order-card {
   border-radius: 18px;
 }
+
+/* Data Table shadcn/TanStack — produtos */
+.admin-shell--vivinaturalis {
+  --background: var(--ad-bg);
+  --foreground: var(--ad-ink);
+  --card: var(--ad-surface);
+  --card-foreground: var(--ad-ink);
+  --muted: var(--ad-surface-2);
+  --muted-foreground: var(--ad-muted);
+  --border: var(--ad-line);
+  --input: var(--ad-line);
+  --primary: var(--ad-accent);
+  --primary-foreground: #ffffff;
+  --ring: var(--ad-electric);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+.admin-data-table {
+  overflow: hidden;
+  border: 1px solid var(--ad-line);
+  border-radius: 18px;
+  background: var(--ad-surface);
+  box-shadow: var(--ad-shadow);
+}
+
+.admin-data-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--ad-line);
+}
+
+.admin-data-table__search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.admin-data-table__search > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  color: var(--ad-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.admin-data-table__search input {
+  padding-left: 2.3rem;
+}
+
+.admin-data-table__count {
+  color: var(--ad-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.admin-data-table__wrap {
+  overflow-x: auto;
+}
+
+.admin-data-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-data-table thead th {
+  height: auto;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+  color: var(--ad-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.admin-data-table tbody td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--ad-line);
+  color: var(--ad-ink);
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+.admin-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ad-electric) 6%, var(--ad-surface));
+}
+
+.admin-data-table tbody td .text-muted-foreground {
+  color: var(--ad-muted);
+}
+
+.admin-data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--ad-line);
+  color: var(--ad-muted);
+  font-size: 0.74rem;
+}
+
+.admin-data-table__pagination {
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .admin-data-table__search {
+    max-width: none;
+  }
+
+  .admin-data-table__pagination {
+    width: 100%;
+  }
+
+  .admin-data-table__pagination > * {
+    flex: 1;
+  }
+}
+
+/* Tokens shadcn para todos os temas do admin */
+.admin-shell {
+  --background: var(--ad-bg);
+  --foreground: var(--ad-ink);
+  --card: var(--ad-surface);
+  --card-foreground: var(--ad-ink);
+  --popover: var(--ad-surface);
+  --popover-foreground: var(--ad-ink);
+  --primary: var(--ad-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--ad-surface-2);
+  --secondary-foreground: var(--ad-ink);
+  --muted: var(--ad-surface-2);
+  --muted-foreground: var(--ad-muted);
+  --accent: var(--ad-accent-soft);
+  --accent-foreground: var(--ad-ink);
+  --destructive: var(--ad-danger);
+  --border: var(--ad-line);
+  --input: var(--ad-line);
+  --ring: var(--ad-electric);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
