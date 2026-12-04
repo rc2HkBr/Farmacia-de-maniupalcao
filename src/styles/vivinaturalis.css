@@ -2771,3 +2771,92 @@ html[data-client='vivinaturalis'] {
   --typeset-leading: 1.75;
   --typeset-flow: 1.25em;
 }
+
+/* Ajustes responsivos de mídia e conteúdo */
+@media (max-width: 1023px) {
+  html[data-client='vivinaturalis'] .vivi-hero__media {
+    justify-self: center;
+    width: min(100%, 460px);
+  }
+
+  html[data-client='vivinaturalis'] .vivi-diff__media,
+  html[data-client='vivinaturalis'] .pharma-story-media {
+    margin-inline: auto;
+  }
+
+  html[data-client='vivinaturalis'] .colatto-product-detail .colatto-gallery {
+    width: min(100%, 430px);
+    margin-inline: auto;
+  }
+
+  html[data-client='vivinaturalis'] .colatto-gallery-main {
+    max-height: 540px;
+  }
+
+  html[data-client='vivinaturalis'] .colatto-gallery-main img {
+    width: 100%;
+    height: 100%;
+    max-height: 540px;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .vivi-hero__media {
+    width: 100%;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__frame {
+    width: 100%;
+  }
+
+  html[data-client='vivinaturalis'] .pharma-story-media {
+    max-width: 100%;
+  }
+}
+
+/* Blog editorial — destaque */
+html[data-client='vivinaturalis'] .vivi-blog-card--featured {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 300px;
+}
+
+html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media img {
+  height: 100%;
+  object-fit: cover;
+}
+
+html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__body {
+  justify-content: center;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+}
+
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured {
+    grid-column: span 1;
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-blog-card--featured .vivi-blog-card__media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Breadcrumb legível */
+html[data-client='vivinaturalis'] .breadcrumb,
+html[data-client='vivinaturalis'] .breadcrumb a {
+  color: var(--text-secondary);
+}
+
+html[data-client='vivinaturalis'] .breadcrumb [aria-current='page'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}

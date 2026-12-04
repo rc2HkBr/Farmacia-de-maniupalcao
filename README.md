@@ -125,6 +125,17 @@ Herdada e adaptada da base white-label:
 - integração com WhatsApp;
 - PWA instalável (manifest, service worker e ícones).
 
+### shadcn/ui e Data Table
+
+- **shadcn/ui** inicializado no Vite (Base UI, preset `nova`), com `components.json`.
+- Página **`/design-system`** para preview do Card.
+- **Produtos & Estoque** usa uma Data Table com TanStack Table v9:
+  - busca por produto/SKU/apresentação;
+  - ordenação por produto, estoque e preço;
+  - paginação;
+  - status e ação de ativar/desativar.
+- Tokens shadcn mapeados para a identidade Vivi no admin.
+
 ### Painel administrativo
 
 - Dashboard, receitas/orçamentos, pedidos, produtos e estoque, importação CSV, NF-e, integrações, PDV, curva ABC, bairros/frete, plantão, cupons/Q&A, auditoria e ajuda.

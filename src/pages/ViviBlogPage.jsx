@@ -29,7 +29,10 @@ function InstagramIcon() {
 
 function ArticleCard({ post, featured = false }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="vivi-blog-card">
+    <Link
+      href={`/blog/${post.slug}`}
+      className={`vivi-blog-card${featured ? ' vivi-blog-card--featured' : ''}`}
+    >
       <div className="vivi-blog-card__media">
         <img src={post.image} alt="" loading="lazy" />
       </div>
