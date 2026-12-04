@@ -73,7 +73,7 @@ export default {
     kicker: 'Pharma Flora · 25 anos em Unaí',
     // Parágrafo do hero da home
     heroIntro:
-      'Envie uma foto ou PDF da sua receita. Nossa equipe farmacêutica confere a prescrição e envia o orçamento pelo WhatsApp, com prazo e opções de retirada ou entrega.',
+      'Envie uma foto ou PDF da sua receita e receba o orçamento pelo WhatsApp.',
     // Texto curto do rodapé
     footerBlurb:
       'Há 25 anos em Unaí, unindo manipulação, drogaria e cuidado farmacêutico.',
@@ -142,6 +142,7 @@ export default {
       items: [
         {
           title: 'Seu pedido chega até nós',
+          shortTitle: 'Receita',
           tag: 'Etapa 01',
           text: 'A receita é conferida pela farmacêutica e vira um orçamento com prazo e valor.',
           video: '/assets/video/preparo-01-receita.mp4',
@@ -150,6 +151,7 @@ export default {
         },
         {
           title: 'Pesagem e manipulação',
+          shortTitle: 'Manipulação',
           tag: 'Etapa 02',
           text: 'Cada ativo é pesado e conferido em ambiente controlado, com registro de lote.',
           video: '/assets/video/preparo-02-pesagem.mp4',
@@ -158,6 +160,7 @@ export default {
         },
         {
           title: 'Controle de qualidade',
+          shortTitle: 'Qualidade',
           tag: 'Etapa 03',
           text: 'Dose, encapsulamento e identificação passam por conferência antes de sair.',
           video: '/assets/video/preparo-03-qualidade.mp4',
@@ -166,6 +169,7 @@ export default {
         },
         {
           title: 'Pronto para você',
+          shortTitle: 'Entrega',
           tag: 'Etapa 04',
           text: 'O pedido é embalado e segue por motoboy em Unaí ou para retirada na farmácia.',
           video: '/assets/video/preparo-04-entrega.mp4',

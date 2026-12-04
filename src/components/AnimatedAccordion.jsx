@@ -1,23 +1,6 @@
 import React from 'react';
 import { Accordion } from '@heroui/react';
-import { DisclosurePanel } from '@animate-ui/react/primitives/react-aria/disclosure';
 
-/**
- * Painel de acordeão animado com @animate-ui/react (Motion + React Aria DisclosureStateContext),
- * compatível com o Accordion do HeroUI v3 e com prefers-reduced-motion.
- */
-export function AnimatedAccordionPanel({ children, className = '', ...props }) {
-  return (
-    <DisclosurePanel className={className} {...props}>
-      {children}
-    </DisclosurePanel>
-  );
-}
-
-/**
- * Acordeão editorial clothStore combinando HeroUI v3 (<Accordion>)
- * com animação de abertura/fechamento de @animate-ui/react + motion.
- */
 export function AnimatedAccordion({
   items = [],
   defaultExpandedKeys,
@@ -41,9 +24,9 @@ export function AnimatedAccordion({
               <Accordion.Indicator />
             </Accordion.Trigger>
           </Accordion.Heading>
-          <AnimatedAccordionPanel>
+          <Accordion.Panel>
             <Accordion.Body>{item.content}</Accordion.Body>
-          </AnimatedAccordionPanel>
+          </Accordion.Panel>
         </Accordion.Item>
       ))}
     </Accordion>

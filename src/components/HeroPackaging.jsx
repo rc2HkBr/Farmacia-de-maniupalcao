@@ -1,87 +1,86 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-function FlowerMark({ className = '' }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 48 48"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g fill="currentColor">
-        <ellipse cx="24" cy="11" rx="5.4" ry="8.4" />
-        <ellipse cx="24" cy="37" rx="5.4" ry="8.4" />
-        <ellipse cx="11" cy="24" rx="8.4" ry="5.4" />
-        <ellipse cx="37" cy="24" rx="8.4" ry="5.4" />
-      </g>
-      <circle cx="24" cy="24" r="4.6" fill="#ee8a6a" />
-    </svg>
-  );
-}
+const posterUrl = '/assets/banners/embalagens-pharmaflora.webp';
 
-/**
- * Embalagens da Pharma Flora em composição 3D feita em CSS.
- * Substitui o vídeo do hero por um visual de produto com a marca em destaque.
- */
 export function HeroPackaging() {
+  const canvasRef = useRef(null);
+  const sceneRef = useRef(null);
+  const [rendered, setRendered] = useState(false);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || navigator.connection?.saveData) return;
+    const canvas = canvasRef.current;
+    let active = true;
+
+    const hideCanvas = () => setRendered(false);
+    canvas.addEventListener('webglcontextlost', hideCanvas);
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const load = async () => {
+        const logo = new Image();
+        logo.src = '/brand/logo-mark.png';
+        try {
+          const [{ mountHeroPackaging }] = await Promise.all([
+            import('./heroPackagingScene.js'),
+            logo.decode(),
+          ]);
+          if (!active) return;
+          sceneRef.current = mountHeroPackaging(canvas, logo);
+          setRendered(Boolean(sceneRef.current));
+        } catch {
+          // A imagem renderizada da mesma cena permanece disponível.
+        }
+      };
+      void load();
+    });
+    observer.observe(canvas);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+      canvas.removeEventListener('webglcontextlost', hideCanvas);
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
+    };
+  }, []);
+
   return (
     <div
       className="hero-pack"
-      role="img"
-      aria-label="Embalagens da linha Pharma Flora: pote de suplemento, caixa e frasco conta-gotas com a marca Pharma Flora"
+      data-rendered={rendered}
     >
-      <span className="hero-pack__halo" aria-hidden="true" />
-      <span className="hero-pack__ring hero-pack__ring--one" aria-hidden="true" />
-      <span className="hero-pack__ring hero-pack__ring--two" aria-hidden="true" />
-
-      <div className="hero-pack__stage" aria-hidden="true">
-        <div className="pack pack--box">
-          <span className="pack-box__side" />
-          <span className="pack-box__front">
-            <FlowerMark className="pack-box__flower" />
-            <span className="pack-box__name">
-              PHARMA
-              <br />
-              FLORA
-            </span>
-            <span className="pack-box__line">Suplementos</span>
-            <span className="pack-box__seal">manipulado</span>
-          </span>
-        </div>
-
-        <div className="pack pack--jar">
-          <span className="pack-jar__lid">
-            <span className="pack-jar__ridges" />
-          </span>
-          <span className="pack-jar__body">
-            <span className="pack-jar__shine" />
-            <span className="pack-label">
-              <FlowerMark className="pack-label__flower" />
-              <span className="pack-label__name">
-                PHARMA
-                <br />
-                FLORA
-              </span>
-              <span className="pack-label__line">Fórmulas manipuladas</span>
-            </span>
-            <span className="pack-jar__shade" />
-          </span>
-        </div>
-
-        <div className="pack pack--dropper">
-          <span className="pack-dropper__cap">
-            <span className="pack-dropper__ridges" />
-          </span>
-          <span className="pack-dropper__neck" />
-          <span className="pack-dropper__body">
-            <span className="pack-dropper__shine" />
-            <span className="pack-dropper__label">PF</span>
-          </span>
+      <div className="hero-pack__stage">
+        <img
+          src={posterUrl}
+          alt="Pote de fórmulas, caixa e conta-gotas da Pharma Flora"
+          width="1080"
+          height="900"
+          fetchPriority="high"
+        />
+        <canvas ref={canvasRef} aria-hidden={!rendered} aria-label="Embalagens da Pharma Flora em 3D" />
+      </div>
+      <div className="hero-pack__toolbar" aria-hidden={!rendered}>
+        <span className="hero-pack__instruction">Arraste para girar em 360°</span>
+        <div className="hero-pack__controls" role="group" aria-label="Girar embalagens 3D">
+          <button type="button" aria-label="Girar para a esquerda" onClick={() => sceneRef.current?.rotate(Math.PI / 4)}>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" aria-label="Ver de cima" onClick={() => sceneRef.current?.tilt(Math.PI / 8)}>
+            <span aria-hidden="true">↑</span>
+          </button>
+          <button type="button" onClick={() => sceneRef.current?.reset()}>
+            Vista inicial
+          </button>
+          <button type="button" aria-label="Baixar ângulo da câmera" onClick={() => sceneRef.current?.tilt(-Math.PI / 8)}>
+            <span aria-hidden="true">↓</span>
+          </button>
+          <button type="button" aria-label="Girar para a direita" onClick={() => sceneRef.current?.rotate(-Math.PI / 4)}>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
-
-      <span className="hero-pack__floor" aria-hidden="true" />
     </div>
   );
 }

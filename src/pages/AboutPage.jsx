@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { brand } from '../config/brand.js';
-import { PharmaStory, BehindTheScenes } from '../components/PharmaSections.jsx';
+import { PharmaStory, BehindTheScenes, QualityDelivery } from '../components/PharmaSections.jsx';
 
 export function AboutPage() {
   const story = brand.copy.story;
@@ -36,6 +36,7 @@ export function AboutPage() {
 
       {storyContent ? <PharmaStory content={storyContent} /> : null}
       {owners ? <BehindTheScenes content={owners} /> : null}
+      {brand.copy.qualityDelivery ? <QualityDelivery content={brand.copy.qualityDelivery} /> : null}
     </div>
   );
 }

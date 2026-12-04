@@ -3,7 +3,7 @@ import { Button } from '@heroui/react';
 import { navigate } from '../router.js';
 import { MutedVideo } from './MutedVideo.jsx';
 
-export function PreparationFlow({ preparation }) {
+export function PreparationFlow({ preparation, compact = false }) {
   const [active, setActive] = useState(0);
   const steps = preparation?.steps || [];
   const current = steps[active];
@@ -11,14 +11,14 @@ export function PreparationFlow({ preparation }) {
   if (!current) return null;
 
   return (
-    <section className="prep-section" aria-labelledby="prep-title">
+    <section className={compact ? 'prep-section prep-section--compact' : 'prep-section'} aria-labelledby="prep-title">
       <div className="container prep-inner">
         <div className="prep-copy">
-          <span className="eyebrow">{preparation.eyebrow}</span>
+          {!compact && <span className="eyebrow">{preparation.eyebrow}</span>}
           <h2 id="prep-title" className="prep-title">
             {preparation.title}
           </h2>
-          <p className="prep-intro">{preparation.intro}</p>
+          {!compact && <p className="prep-intro">{preparation.intro}</p>}
 
           <ol className="prep-steps">
             {steps.map((step, index) => (
@@ -31,13 +31,15 @@ export function PreparationFlow({ preparation }) {
                 >
                   <span className="prep-step__number">{step.number}</span>
                   <span className="prep-step__body">
-                    <strong>{step.title}</strong>
-                    <span className="prep-step__text">{step.text}</span>
+                    <strong>{compact ? step.shortTitle || step.title : step.title}</strong>
+                    {!compact && <span className="prep-step__text">{step.text}</span>}
                   </span>
                 </button>
               </li>
             ))}
           </ol>
+
+          {compact && <p className="prep-intro" aria-live="polite">{current.text}</p>}
 
           {preparation.cta ? (
             <div className="prep-actions">

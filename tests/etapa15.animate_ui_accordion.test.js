@@ -9,7 +9,7 @@ test('Animate UI — dependências @animate-ui/react e motion instaladas', () =>
   assert.ok(pkg.dependencies.motion, 'motion ausente');
 });
 
-test('Animate UI — AnimatedAccordion integra DisclosurePanel do @animate-ui/react com HeroUI Accordion', () => {
+test('Home e produto usam o painel do mesmo Accordion do HeroUI', () => {
   const accordionComp = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/AnimatedAccordion.jsx'),
     'utf8'
@@ -23,9 +23,8 @@ test('Animate UI — AnimatedAccordion integra DisclosurePanel do @animate-ui/re
     'utf8'
   );
 
-  assert.match(accordionComp, /@animate-ui\/react\/primitives\/react-aria\/disclosure/);
-  assert.match(accordionComp, /DisclosurePanel/);
+  assert.match(accordionComp, /<Accordion\.Panel>/);
   assert.match(accordionComp, /from '@heroui\/react'/);
-  assert.match(productJsx, /AnimatedAccordionPanel/);
+  assert.match(productJsx, /<Accordion\.Panel>/);
   assert.match(homeJsx, /<AnimatedAccordion/);
 });

@@ -117,6 +117,26 @@ const FAQ_ITEMS = [
   },
 ];
 
+const pharmaPreparation = brand.copy.behindTheScenes
+  ? {
+      eyebrow: brand.copy.behindTheScenes.eyebrow,
+      title: brand.copy.behindTheScenes.title,
+      intro: brand.copy.behindTheScenes.text,
+      steps: (brand.copy.behindTheScenes.items || []).map((item, index) => ({
+        id: `preparo-${index + 1}`,
+        number: String(index + 1).padStart(2, '0'),
+        title: item.title,
+        shortTitle: item.shortTitle,
+        text: item.text,
+        video: item.video,
+        poster: item.poster,
+      })),
+      cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
+      sound: true,
+      note: 'Vídeos gravados na Pharma Flora, em Unaí-MG.',
+    }
+  : null;
+
 function pickAvailableVariant(product) {
   return (
     (product?.variants || []).find((v) => v.status === 'disponivel' && Number(v.stock_qty) > 0) ||
@@ -126,6 +146,8 @@ function pickAvailableVariant(product) {
 }
 
 export function HomePage({ onOpenCart }) {
+  const compactHome = brand.slug === 'pharmaflora';
+  const ProtocolPanel = compactHome ? 'details' : 'div';
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [protocolSlots, setProtocolSlots] = useState([null, null, null]);
@@ -163,25 +185,6 @@ export function HomePage({ onOpenCart }) {
   const protocolFormulas = data?.sections?.protocolFormulas || [];
   const careTrio = data?.sections?.careTrio || [];
   const testimonials = brand.copy.testimonials || [];
-  const pharmaPreparation = brand.copy.behindTheScenes
-    ? {
-        eyebrow: brand.copy.behindTheScenes.eyebrow,
-        title: brand.copy.behindTheScenes.title,
-        intro: brand.copy.behindTheScenes.text,
-        steps: (brand.copy.behindTheScenes.items || []).map((item, index) => ({
-          id: `preparo-${index + 1}`,
-          number: String(index + 1).padStart(2, '0'),
-          title: item.title,
-          text: item.text,
-          video: item.video,
-          poster: item.poster,
-        })),
-        cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
-        sound: true,
-        note: 'Vídeos gravados na Pharma Flora, em Unaí-MG.',
-      }
-    : null;
-
   const protocolSelection = useMemo(() => {
     return protocolSlots.map((id) => protocolFormulas.find((p) => Number(p.id) === Number(id)) || null);
   }, [protocolSlots, protocolFormulas]);
@@ -287,7 +290,7 @@ export function HomePage({ onOpenCart }) {
   return (
     <div className="page-reveal">
       {/* Hero editorial */}
-      <section className="colatto-hero" aria-label={`${brand.name} — manipulação em ${brand.address.city}`}>
+      <section className={compactHome ? 'colatto-hero pharma-home-hero' : 'colatto-hero'} aria-label={`${brand.name} — manipulação em ${brand.address.city}`}>
         <div className="container colatto-hero-inner">
           <div>
             {dutyPillVisible && (
@@ -297,7 +300,7 @@ export function HomePage({ onOpenCart }) {
               </p>
             )}
             <p className="colatto-kicker">{brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}</p>
-            {brand.copy.story?.badge && (
+            {!compactHome && brand.copy.story?.badge && (
               <Link href="/sobre" className="pharma-hero-award">
                 {brand.copy.story.badge}
               </Link>
@@ -324,7 +327,7 @@ export function HomePage({ onOpenCart }) {
                     navigate('/enviar-receita', { transitionTypes: ['push', 'nav-forward'] })
                   }
                 >
-                  <span>Enviar receita para orçamento</span>
+                  <span>{compactHome ? 'Enviar receita' : 'Enviar receita para orçamento'}</span>
                 </Button>
               </Shine>
               <Button
@@ -334,24 +337,30 @@ export function HomePage({ onOpenCart }) {
                 className="font-semibold"
                 onPress={() => navigate('/catalogo', { transitionTypes: ['push', 'nav-forward'] })}
               >
-                Ver fórmulas prontas
+                {compactHome ? 'Ver catálogo' : 'Ver fórmulas prontas'}
               </Button>
             </div>
-            <ul className="colatto-proof" aria-label="Compromissos da farmácia">
-              <li>
-                <IconCheck /> Responsável técnico(a) farmacêutico(a)
-              </li>
-              <li>
-                <IconCheck /> Orçamento sem compromisso
-              </li>
-              <li>
-                <IconCheck /> Retirada ou entrega em {brand.address.city}
-              </li>
-            </ul>
+            {compactHome ? (
+              <p className="colatto-proof pharma-home-note">
+                Orçamento sem compromisso · Retirada ou entrega em {brand.address.city}
+              </p>
+            ) : (
+              <ul className="colatto-proof" aria-label="Compromissos da farmácia">
+                <li>
+                  <IconCheck /> Responsável técnico(a) farmacêutico(a)
+                </li>
+                <li>
+                  <IconCheck /> Orçamento sem compromisso
+                </li>
+                <li>
+                  <IconCheck /> Retirada ou entrega em {brand.address.city}
+                </li>
+              </ul>
+            )}
           </div>
 
           {heroMedia ? (
-            <figure className="colatto-hero-media pharma-hero-feature">
+            <figure className={heroMedia.package ? 'colatto-hero-media pharma-hero-feature pharma-hero-feature--pack' : 'colatto-hero-media pharma-hero-feature'}>
               {heroMedia.package ? (
                 <HeroPackaging />
               ) : (
@@ -364,7 +373,7 @@ export function HomePage({ onOpenCart }) {
                   ariaLabel={heroMedia.caption}
                 />
               )}
-              <figcaption>{heroMedia.caption}</figcaption>
+              {!heroMedia.package && <figcaption>{heroMedia.caption}</figcaption>}
             </figure>
           ) : (
             <div className="colatto-hero-media">
@@ -401,144 +410,148 @@ export function HomePage({ onOpenCart }) {
         </div>
       </section>
 
-      {/* Faixa de confiança */}
-      <section className="colatto-trust" aria-label={`Benefícios da ${brand.name}`}>
-        <div className="container colatto-trust-grid">
-          <div className="colatto-trust-item">
-            <IconFlask />
-            <div>
-              <strong>Manipulação própria</strong>
-              <span>Fórmulas preparadas na farmácia, com registro de lote.</span>
+      {!compactHome && (
+        <>
+          {/* Faixa de confiança */}
+          <section className="colatto-trust" aria-label={`Benefícios da ${brand.name}`}>
+            <div className="container colatto-trust-grid">
+              <div className="colatto-trust-item">
+                <IconFlask />
+                <div>
+                  <strong>Manipulação própria</strong>
+                  <span>Fórmulas preparadas na farmácia, com registro de lote.</span>
+                </div>
+              </div>
+              <div className="colatto-trust-item">
+                <IconShield />
+                <div>
+                  <strong>Conferência farmacêutica</strong>
+                  <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
+                </div>
+              </div>
+              <div className="colatto-trust-item">
+                <IconTruck />
+                <div>
+                  <strong>Entrega em {brand.address.city}</strong>
+                  <span>Motoboy após a manipulação ou retirada no {brand.address.district}.</span>
+                </div>
+              </div>
+              <div className="colatto-trust-item">
+                <IconLeaf />
+                <div>
+                  <strong>Ativos selecionados</strong>
+                  <span>Insumos com procedência e rastreabilidade.</span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="colatto-trust-item">
-            <IconShield />
-            <div>
-              <strong>Conferência farmacêutica</strong>
-              <span>Receita, dose e compatibilidade revisadas antes de manipular.</span>
-            </div>
-          </div>
-          <div className="colatto-trust-item">
-            <IconTruck />
-            <div>
-              <strong>Entrega em {brand.address.city}</strong>
-              <span>Motoboy após a manipulação ou retirada no {brand.address.district}.</span>
-            </div>
-          </div>
-          <div className="colatto-trust-item">
-            <IconLeaf />
-            <div>
-              <strong>Ativos selecionados</strong>
-              <span>Insumos com procedência e rastreabilidade.</span>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* Atalhos por objetivo */}
-      <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">Comece por aqui</span>
-            <h2 className="section-title" style={{ marginTop: '0.5rem' }}>
-              Qual é o seu objetivo?
-            </h2>
-            <p className="colatto-goals-sub">
-              Escolha o que você quer cuidar agora e veja as fórmulas certas para cada fase.
-            </p>
-          </div>
-          <Link href="/catalogo" className="section-link">
-            Ver catálogo completo
-          </Link>
-        </div>
-        <div className="colatto-goals">
-          {GOALS.map((goal, index) => (
-            <Link key={goal.href} href={goal.href} className="colatto-goal">
-              <span className="colatto-goal-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="colatto-goal-icon">{goal.icon}</span>
-              <span className="colatto-goal-copy">
-                <strong>{goal.label}</strong>
-                <span>{goal.hint}</span>
-              </span>
-              <span className="colatto-goal-arrow" aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Envie sua receita */}
-      <section className="container" aria-label="Envie sua receita">
-        <div className="colatto-rx-band">
-          <div>
-            <p className="colatto-kicker">Receita & orçamento</p>
-            <h2>
-              Tem uma receita?
-              <br />
-              A gente cuida do resto.
-            </h2>
-            <p>
-              Fotografe a receita ou envie o PDF. A farmacêutica confere a prescrição, calcula o valor
-              e responde pelo WhatsApp. Você só paga se aprovar.
-            </p>
-            <div className="colatto-actions">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                className="font-semibold"
-                onPress={() =>
-                  navigate('/enviar-receita', { transitionTypes: ['push', 'nav-forward'] })
-                }
-              >
-                Enviar minha receita
-              </Button>
-              <a
-                className="btn btn-outline"
-                href={`https://wa.me/${String(data?.settings?.whatsapp || brand.whatsapp).replace(/\D+/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Falar no WhatsApp
-              </a>
+          {/* Atalhos por objetivo */}
+          <section className="container" aria-label="Encontre por objetivo" style={{ paddingTop: '1.6rem' }}>
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Comece por aqui</span>
+                <h2 className="section-title" style={{ marginTop: '0.5rem' }}>
+                  Qual é o seu objetivo?
+                </h2>
+                <p className="colatto-goals-sub">
+                  Escolha o que você quer cuidar agora e veja as fórmulas certas para cada fase.
+                </p>
+              </div>
+              <Link href="/catalogo" className="section-link">
+                Ver catálogo completo
+              </Link>
             </div>
-          </div>
-          <ol className="colatto-steps" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            <li className="colatto-step">
-              <span className="colatto-step-number">1</span>
+            <div className="colatto-goals">
+              {GOALS.map((goal, index) => (
+                <Link key={goal.href} href={goal.href} className="colatto-goal">
+                  <span className="colatto-goal-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="colatto-goal-icon">{goal.icon}</span>
+                  <span className="colatto-goal-copy">
+                    <strong>{goal.label}</strong>
+                    <span>{goal.hint}</span>
+                  </span>
+                  <span className="colatto-goal-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                      <path
+                        d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Envie sua receita */}
+          <section className="container" aria-label="Envie sua receita">
+            <div className="colatto-rx-band">
               <div>
-                <strong>Envie a receita</strong>
-                <span>Foto nítida ou PDF, com seu nome e contato.</span>
+                <p className="colatto-kicker">Receita & orçamento</p>
+                <h2>
+                  Tem uma receita?
+                  <br />
+                  A gente cuida do resto.
+                </h2>
+                <p>
+                  Fotografe a receita ou envie o PDF. A farmacêutica confere a prescrição, calcula o valor
+                  e responde pelo WhatsApp. Você só paga se aprovar.
+                </p>
+                <div className="colatto-actions">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    className="font-semibold"
+                    onPress={() =>
+                      navigate('/enviar-receita', { transitionTypes: ['push', 'nav-forward'] })
+                    }
+                  >
+                    Enviar minha receita
+                  </Button>
+                  <a
+                    className="btn btn-outline"
+                    href={`https://wa.me/${String(data?.settings?.whatsapp || brand.whatsapp).replace(/\D+/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Falar no WhatsApp
+                  </a>
+                </div>
               </div>
-            </li>
-            <li className="colatto-step">
-              <span className="colatto-step-number">2</span>
-              <div>
-                <strong>Receba o orçamento</strong>
-                <span>Valor, prazo de manipulação e opções de entrega.</span>
-              </div>
-            </li>
-            <li className="colatto-step">
-              <span className="colatto-step-number">3</span>
-              <div>
-                <strong>Aprove e retire</strong>
-                <span>Pagamento no Pix, cartão ou na retirada.</span>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
+              <ol className="colatto-steps" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                <li className="colatto-step">
+                  <span className="colatto-step-number">1</span>
+                  <div>
+                    <strong>Envie a receita</strong>
+                    <span>Foto nítida ou PDF, com seu nome e contato.</span>
+                  </div>
+                </li>
+                <li className="colatto-step">
+                  <span className="colatto-step-number">2</span>
+                  <div>
+                    <strong>Receba o orçamento</strong>
+                    <span>Valor, prazo de manipulação e opções de entrega.</span>
+                  </div>
+                </li>
+                <li className="colatto-step">
+                  <span className="colatto-step-number">3</span>
+                  <div>
+                    <strong>Aprove e retire</strong>
+                    <span>Pagamento no Pix, cartão ou na retirada.</span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </section>
+        </>
+      )}
 
       {error ? (
         <section className="section-block container" aria-label="Vitrine">
@@ -564,16 +577,21 @@ export function HomePage({ onOpenCart }) {
         <section className="section-block section-block--tight container">
           <div className="section-head">
             <div>
-              <span className="eyebrow">Favoritos da farmácia</span>
+              {!compactHome && <span className="eyebrow">Favoritos da farmácia</span>}
               <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
                 Mais vendidos
               </h2>
-              <p>Fórmulas prontas que mais saem em {brand.address.city}, com retirada ou entrega após a manipulação.</p>
+              {!compactHome && <p>Fórmulas prontas que mais saem em {brand.address.city}, com retirada ou entrega após a manipulação.</p>}
             </div>
-            <a href="/catalogo?ordenar=mais_vendidos" className="section-link">
-              Ver ranking
-            </a>
+            <Link href={compactHome ? '/catalogo' : '/catalogo?ordenar=mais_vendidos'} className="section-link">
+              {compactHome ? 'Ver todos' : 'Ver ranking'}
+            </Link>
           </div>
+          {compactHome && (
+            <nav className="pharma-home-categories" aria-label="Categorias do catálogo">
+              {GOALS.map(({ href, hint }) => <Link href={href} key={href}>{hint}</Link>)}
+            </nav>
+          )}
           <div className="product-grid" id="grid-bestsellers">
             {bestsellers.map((p) => (
               <ProductCard
@@ -592,11 +610,15 @@ export function HomePage({ onOpenCart }) {
       {/* Protocolo 3 fórmulas */}
       {protocolFormulas.length >= 3 ? (
         <section id="monte-seu-protocolo" className="section-block container" aria-label="Monte seu protocolo">
-          <div className="colatto-protocol">
-            <span className="eyebrow">Compre junto</span>
-            <h2 className="display-heading" style={{ margin: '0.5rem 0 0' }}>
-              Monte seu protocolo
-            </h2>
+          <ProtocolPanel className={compactHome ? 'colatto-protocol pharma-home-protocol' : 'colatto-protocol'}>
+            {compactHome ? (
+              <summary>Monte seu protocolo com 3 fórmulas</summary>
+            ) : (
+              <>
+                <span className="eyebrow">Compre junto</span>
+                <h2 className="display-heading" style={{ margin: '0.5rem 0 0' }}>Monte seu protocolo</h2>
+              </>
+            )}
             <p style={{ color: 'var(--text-secondary)', maxWidth: '56ch', marginTop: '0.6rem' }}>
               Escolha 3 fórmulas diferentes e receba 10% de desconto automático na sacola. Ideal para
               rotinas de pele, sono, imunidade ou performance.
@@ -645,14 +667,16 @@ export function HomePage({ onOpenCart }) {
                 Adicionar protocolo
               </Button>
             </div>
-          </div>
+          </ProtocolPanel>
         </section>
       ) : null}
+
+      {pharmaPreparation ? <PreparationFlow preparation={pharmaPreparation} /> : null}
 
       {brand.copy.editorial ? <EditorialFeature content={brand.copy.editorial} /> : null}
 
       {/* Rotina de cuidado */}
-      {!brand.copy.editorial && careTrio.length > 0 ? (
+      {!compactHome && !brand.copy.editorial && careTrio.length > 0 ? (
         <section className="section-block container" aria-label={`Rotina de cuidado ${brand.shortName}`}>
           <div className="section-head">
             <div>
@@ -704,12 +728,11 @@ export function HomePage({ onOpenCart }) {
         </section>
       ) : null}
 
-      {brand.copy.featured ? <FeaturedProducts content={brand.copy.featured} /> : null}
-      {pharmaPreparation ? <PreparationFlow preparation={pharmaPreparation} /> : null}
-      {brand.copy.qualityDelivery ? <QualityDelivery content={brand.copy.qualityDelivery} /> : null}
+      {!compactHome && brand.copy.featured ? <FeaturedProducts content={brand.copy.featured} /> : null}
+      {!compactHome && brand.copy.qualityDelivery ? <QualityDelivery content={brand.copy.qualityDelivery} /> : null}
 
       {/* Lançamentos */}
-      {launches.length > 0 ? (
+      {!compactHome && launches.length > 0 ? (
         <section className="section-block section-block--tight container">
           <div className="section-head">
             <div>
@@ -738,7 +761,7 @@ export function HomePage({ onOpenCart }) {
       ) : null}
 
       {/* Serviço */}
-      <section className="service-band" aria-label="Como funciona a manipulação">
+      {!compactHome && <section className="service-band" aria-label="Como funciona a manipulação">
         <div className="container service-grid">
           {SERVICE_NOTES.map((note) => (
             <div key={note.title} className="service-item">
@@ -747,7 +770,7 @@ export function HomePage({ onOpenCart }) {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
 
       {/* Sobre a farmácia */}
@@ -841,35 +864,88 @@ export function HomePage({ onOpenCart }) {
         </section>
       ) : null}
 
-      {/* FAQ */}
-      <section className="section-block section-block--tight container" aria-label="Perguntas frequentes">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">Dúvidas</span>
-            <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
-              Perguntas frequentes
-            </h2>
-            <p>Receita, manipulação, pagamento e entrega em {brand.address.city}.</p>
+      {/* Categorias & produtos (substitui o FAQ na home Pharma) */}
+      {compactHome ? (
+        <section className="section-block section-block--tight container pharma-catalog-showcase" aria-label="Categorias e produtos">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Categorias &amp; produtos</span>
+              <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
+                Encontre o seu cuidado
+              </h2>
+              <p>Navegue por categoria ou veja os produtos que mais saem na farmácia.</p>
+            </div>
+            <a href="/catalogo" className="section-link">
+              Ver catálogo completo
+            </a>
           </div>
-          <a href="/termos" className="section-link">
-            Ver termos completos
-          </a>
-        </div>
 
-        <AnimatedAccordion
-          defaultExpandedKeys={['faq-receita']}
-          allowsMultipleExpanded
-          items={FAQ_ITEMS.map((item) => ({
-            id: item.id,
-            title: item.title,
-            content: (
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                {item.content}
-              </p>
-            ),
-          }))}
-        />
-      </section>
+          <div className="catalog-cat-rail pharma-cat-rail">
+            {(data?.categories || []).slice(0, 8).map((category) => (
+              <a key={category.slug} href={`/categoria/${category.slug}`} className="catalog-cat-chip">
+                {category.name}
+              </a>
+            ))}
+          </div>
+
+          <div className="product-grid" style={{ marginTop: '1.2rem' }}>
+            {[...bestsellers, ...launches]
+              .filter((product, index, list) => list.findIndex((item) => item.id === product.id) === index)
+              .slice(0, 8)
+              .map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  pixDiscountBps={pixBps}
+                  maxNoInterest={maxNoInterest}
+                  onQuickAdd={quickAddToCart}
+                  sharedTransitionName={claimSharedName(p.slug)}
+                />
+              ))}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              className="font-semibold"
+              onPress={() => navigate('/catalogo')}
+            >
+              Ver todos os produtos
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <section className="section-block section-block--tight container" aria-label="Perguntas frequentes">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Dúvidas</span>
+              <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
+                Perguntas frequentes
+              </h2>
+              <p>Receita, manipulação, pagamento e entrega em {brand.address.city}.</p>
+            </div>
+            <a href="/termos" className="section-link">
+              Ver termos completos
+            </a>
+          </div>
+
+          <AnimatedAccordion
+            defaultExpandedKeys={['faq-receita']}
+            allowsMultipleExpanded
+            items={FAQ_ITEMS.map((item) => ({
+              id: item.id,
+              title: item.title,
+              content: (
+                <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                  {item.content}
+                </p>
+              ),
+            }))}
+          />
+        </section>
+      )}
     </div>
   );
 }

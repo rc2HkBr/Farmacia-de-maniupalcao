@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Accordion, Alert, Breadcrumbs, Button, Card, Chip, Modal } from '@heroui/react';
-import { AnimatedAccordionPanel } from '../components/AnimatedAccordion.jsx';
 import { PageTransitionShared } from '../components/PageTransition.jsx';
 import { ProductPageSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
@@ -517,13 +516,13 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
-                <AnimatedAccordionPanel>
+                <Accordion.Panel>
                   <Accordion.Body>
                     <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                       {product.description}
                     </p>
                   </Accordion.Body>
-                </AnimatedAccordionPanel>
+                </Accordion.Panel>
               </Accordion.Item>
 
               <Accordion.Item id="ativos">
@@ -533,7 +532,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
-                <AnimatedAccordionPanel>
+                <Accordion.Panel>
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
                       <strong>Ativos:</strong> {product.active_ingredients || product.fabric_composition}
@@ -545,7 +544,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                       <strong>Posologia:</strong> {product.posology || product.care_instructions}
                     </p>
                   </Accordion.Body>
-                </AnimatedAccordionPanel>
+                </Accordion.Panel>
               </Accordion.Item>
 
               <Accordion.Item id="cuidados">
@@ -555,7 +554,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
-                <AnimatedAccordionPanel>
+                <Accordion.Panel>
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
                       <strong>Conservação:</strong> {product.care_instructions}
@@ -564,7 +563,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                       <strong>Contraindicações:</strong> {product.contraindications}
                     </p>
                   </Accordion.Body>
-                </AnimatedAccordionPanel>
+                </Accordion.Panel>
               </Accordion.Item>
 
               <Accordion.Item id="entrega">
@@ -574,7 +573,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                     <Accordion.Indicator />
                   </Accordion.Trigger>
                 </Accordion.Heading>
-                <AnimatedAccordionPanel>
+                <Accordion.Panel>
                   <Accordion.Body>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.88rem' }}>
                       <strong>{brandHelpers.cityUfDash}:</strong> retirada na {brandHelpers.streetLine}, {brand.address.district}, ou entrega por
@@ -585,7 +584,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                       Envie pelo site e receba o orçamento pelo WhatsApp.
                     </p>
                   </Accordion.Body>
-                </AnimatedAccordionPanel>
+                </Accordion.Panel>
               </Accordion.Item>
             </Accordion>
 

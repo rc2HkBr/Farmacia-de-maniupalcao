@@ -8,9 +8,17 @@ migrateLegacyKeys();
 initTheme();
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
+  if (import.meta.env.DEV) {
+    navigator.serviceWorker.getRegistration('/').then((registration) => {
+      if (registration?.active?.scriptURL === new URL('/sw.js', window.location.origin).href) {
+        return registration.unregister();
+      }
+    }).catch(() => {});
+  } else {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
 }
 
 createRoot(document.getElementById('root')).render(<App />);
