@@ -4907,3 +4907,153 @@ html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__sec
     white-space: nowrap;
   }
 }
+
+/* ==========================================================================
+   Página de produto: visualizador 3D na galeria
+   ========================================================================== */
+html[data-client='vivinaturalis'] .product-3d {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  max-height: 640px;
+  border-radius: 24px;
+  cursor: default;
+}
+
+html[data-client='vivinaturalis'] .product-3d__viewer {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-client='vivinaturalis'] .product-3d .pkg3d__hint {
+  right: 14px;
+  bottom: 14px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+html[data-client='vivinaturalis'] .product-3d__close,
+html[data-client='vivinaturalis'] .product-3d__open {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid rgba(31, 58, 46, 0.14);
+  border-radius: 999px;
+  background: rgba(251, 248, 242, 0.92);
+  color: #1f3a2e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[data-client='vivinaturalis'] .product-3d__close {
+  top: 14px;
+  left: 14px;
+}
+
+html[data-client='vivinaturalis'] .colatto-gallery-main {
+  position: relative;
+}
+
+html[data-client='vivinaturalis'] .product-3d__open {
+  top: 0.9rem;
+  right: 0.9rem;
+  background: #1f3a2e;
+  color: #fbf8f2;
+  border-color: transparent;
+}
+
+html[data-client='vivinaturalis'] .product-3d__open span {
+  display: inline-block;
+  animation: product3dSpin 2.4s ease-in-out infinite;
+}
+
+@keyframes product3dSpin {
+  0%, 60% { transform: rotate(0); }
+  100% { transform: rotate(-360deg); }
+}
+
+html[data-client='vivinaturalis'] .product-3d__close:hover,
+html[data-client='vivinaturalis'] .product-3d__open:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.5);
+}
+
+html[data-client='vivinaturalis'] .product-3d__thumb {
+  display: grid;
+  place-content: center;
+  gap: 0.15rem;
+  background: radial-gradient(circle at 50% 40%, #fffaf4, var(--thumb-bg, #efe4d4)) !important;
+  color: #1f3a2e;
+  text-align: center;
+}
+
+html[data-client='vivinaturalis'] .product-3d__thumb-icon {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html[data-client='vivinaturalis'] .product-3d__thumb-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='vivinaturalis'] .product-3d__open span {
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* a galeria cresce com as miniaturas (antes tinha altura fixa e sobrepunha o texto) */
+  html[data-client='vivinaturalis'] .colatto-product-detail .colatto-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    height: auto;
+    max-height: none;
+    min-height: max-content;
+  }
+
+  html[data-client='vivinaturalis'] .colatto-product-detail .colatto-gallery > * {
+    flex: none;
+  }
+
+  html[data-client='vivinaturalis'] .product-3d {
+    aspect-ratio: 1 / 1.05;
+    max-height: 62svh;
+  }
+}
+
+/* miniaturas da galeria: todas do mesmo tamanho (inclusive a do 3D) */
+html[data-client='vivinaturalis'] .colatto-gallery-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+html[data-client='vivinaturalis'] .colatto-gallery-thumbs > button {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 82px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+html[data-client='vivinaturalis'] .colatto-gallery-thumbs > button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

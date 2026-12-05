@@ -1109,6 +1109,19 @@ export function createCatalog() {
       alt_text: `${p.name} — ${brand.name}`,
       sort_order: 1,
     });
+    // segunda foto: render 3D de estúdio em alta, por outro ângulo (verso do rótulo)
+    const render = IMG(`${p.slug}-render`);
+    product_images.push({
+      id: imgId++,
+      product_id: p.id,
+      color_name: p.variants[0]?.color_name || '',
+      view_type: 'render 3D',
+      url_thumb: render.thumb,
+      url_card: render.card,
+      url_full: render.full,
+      alt_text: `${p.name} — render 3D da embalagem`,
+      sort_order: 2,
+    });
   }
 
   const product_reviews = [];

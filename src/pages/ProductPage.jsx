@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Accordion, Alert, Breadcrumbs, Button, Card, Chip, Modal } from '@heroui/react';
 import { AnimatedAccordionPanel } from '../components/AnimatedAccordion.jsx';
 import { PageTransitionShared } from '../components/PageTransition.jsx';
+import { PackageViewer3D } from '../components/vivi3d/PackageViewer3D.jsx';
+import { packagingForProduct, tintFor } from '../components/vivi3d/catalogPackaging.js';
 import { ProductPageSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
@@ -32,6 +34,8 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const [selectedVariantId, setSelectedVariantId] = useState(0);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [show3d, setShow3d] = useState(false);
+  const pack3dCache = useRef(new Map());
   const [infoModalOpen, setInfoModalOpen] = useState(false);
 
   const [cepInputVal, setCepInputVal] = useState(() => cartStore.getSavedCep() || '');
@@ -52,6 +56,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
     setLastQuote(null);
     setActiveImageIdx(0);
     setIsZoomed(false);
+    setShow3d(false);
 
     apiClient
       .getProduct(slug)
@@ -125,6 +130,18 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const pixCents = calcPixCents(priceCents, pixBps);
   const installmentCents = Math.round(priceCents / Math.min(3, maxInstallments));
   const activeImg = product.images[activeImageIdx] || product.images[0] || {};
+  // embalagem 3D do produto (mesma config do mostruário do hero, se houver)
+  // (guardada por produto: o mesmo objeto evita reconstruir o 3D a cada render)
+  let pack3d = null;
+  if (brand.copy?.productViewer3d !== false) {
+    pack3d = pack3dCache.current.get(product.slug);
+    if (!pack3d) {
+      const base = brand.copy?.showcase3d?.find((it) => it.slug === product.slug) || packagingForProduct(product);
+      const accent = base.label?.accent || brand.colors?.electric || '#E87363';
+      pack3d = { ...base, rim: accent, backdrop: base.backdrop || tintFor(accent), glow: base.glow || '#fffaf4' };
+      pack3dCache.current.set(product.slug, pack3d);
+    }
+  }
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
   const prescriptionRequired = Boolean(product.prescription_required);
 
@@ -224,46 +241,83 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
           </Breadcrumbs>
 
           <PageTransitionShared name={`cover-${product.slug}`}>
-            <div
-              className={`colatto-gallery-main ${isZoomed ? 'is-zoomed' : ''}`}
-              title="Clique para ampliar"
-              onClick={() => setIsZoomed((z) => !z)}
-              onTouchStart={(e) => {
-                touchStartX.current = e.changedTouches[0]?.clientX || 0;
-              }}
-              onTouchEnd={(e) => {
-                const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX.current;
-                if (Math.abs(dx) > 40 && product.images.length > 1) {
-                  setActiveImageIdx((prev) =>
-                    dx < 0
-                      ? (prev + 1) % product.images.length
-                      : (prev - 1 + product.images.length) % product.images.length
-                  );
-                }
-              }}
-            >
-              <img
-                src={activeImg.url_full || activeImg.url_card || ''}
-                alt={activeImg.alt_text || product.name}
-                width="1000"
-                height="1333"
-              />
-            </div>
+            {show3d && pack3d ? (
+              <div className="colatto-gallery-main product-3d" key={`3d-${product.slug}`}>
+                <PackageViewer3D config={pack3d} className="product-3d__viewer" />
+                <button type="button" className="product-3d__close" onClick={() => setShow3d(false)}>
+                  Ver fotos
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`colatto-gallery-main ${isZoomed ? 'is-zoomed' : ''}`}
+                title="Clique para ampliar"
+                onClick={() => setIsZoomed((z) => !z)}
+                onTouchStart={(e) => {
+                  touchStartX.current = e.changedTouches[0]?.clientX || 0;
+                }}
+                onTouchEnd={(e) => {
+                  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX.current;
+                  if (Math.abs(dx) > 40 && product.images.length > 1) {
+                    setActiveImageIdx((prev) =>
+                      dx < 0
+                        ? (prev + 1) % product.images.length
+                        : (prev - 1 + product.images.length) % product.images.length
+                    );
+                  }
+                }}
+              >
+                <img
+                  src={activeImg.url_full || activeImg.url_card || ''}
+                  alt={activeImg.alt_text || product.name}
+                  width="1000"
+                  height="1333"
+                />
+                {pack3d ? (
+                  <button
+                    type="button"
+                    className="product-3d__open"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShow3d(true);
+                    }}
+                  >
+                    <span aria-hidden="true">⟲</span> Ver em 3D
+                  </button>
+                ) : null}
+              </div>
+            )}
           </PageTransitionShared>
 
-          {product.images.length > 1 ? (
+
+          {product.images.length > 1 || pack3d ? (
             <div className="colatto-gallery-thumbs">
               {product.images.map((img, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  className={idx === activeImageIdx ? 'is-active' : ''}
+                  className={!show3d && idx === activeImageIdx ? 'is-active' : ''}
                   aria-label={`Ver ${img.view_type}`}
-                  onClick={() => setActiveImageIdx(idx)}
+                  onClick={() => {
+                    setShow3d(false);
+                    setActiveImageIdx(idx);
+                  }}
                 >
                   <img src={img.url_thumb} alt={img.alt_text} width="180" height="240" loading="lazy" />
                 </button>
               ))}
+              {pack3d ? (
+                <button
+                  type="button"
+                  className={`product-3d__thumb${show3d ? ' is-active' : ''}`}
+                  aria-label="Ver o produto em 3D"
+                  onClick={() => setShow3d(true)}
+                  style={{ '--thumb-bg': pack3d.backdrop }}
+                >
+                  <span className="product-3d__thumb-icon" aria-hidden="true">3D</span>
+                  <span className="product-3d__thumb-label">Girar</span>
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>

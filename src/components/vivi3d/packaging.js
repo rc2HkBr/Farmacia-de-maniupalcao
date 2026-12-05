@@ -441,20 +441,48 @@ function buildDropper(cfg) {
   glass.castShadow = true;
   g.add(glass);
 
-  // líquido
+  // líquido: a superfície balança (onda + inclinação) conforme o frasco gira
   if (cfg.liquid) {
     const level = cfg.liquidLevel ?? 4.35;
+    const liqMat = new THREE.MeshPhysicalMaterial({
+      color: cfg.liquid,
+      roughness: 0.12,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
+      emissive: new THREE.Color(cfg.liquid).multiplyScalar(0.12),
+    });
+    const slosh = { uTime: { value: 0 }, uAmp: { value: 0.05 }, uLevel: { value: level }, uDir: { value: 0 } };
+    liqMat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, slosh);
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform float uTime; uniform float uAmp; uniform float uLevel; uniform float uDir;',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float topBand = smoothstep(uLevel - 0.9, uLevel, position.y);
+          float ang = uDir + sin(uTime * 1.7) * 0.6;
+          float tilt = uAmp * (position.x * cos(ang) + position.z * sin(ang));
+          float wave = 0.025 * sin(position.x * 3.0 + uTime * 2.6) * cos(position.z * 3.2 + uTime * 2.1);
+          transformed.y += topBand * (tilt + wave);`,
+        );
+    };
     const liq = new THREE.Mesh(
-      lathe(smoothProfile([[0, 0.14], [1.45, 0.14], [1.62, 0.3], [1.64, 0.6], [1.64, level], [0, level]])),
-      new THREE.MeshPhysicalMaterial({
-        color: cfg.liquid,
-        roughness: 0.12,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
-        emissive: new THREE.Color(cfg.liquid).multiplyScalar(0.12),
-      }),
+      lathe(smoothProfile([[0, 0.14], [1.45, 0.14], [1.62, 0.3], [1.64, 0.6], [1.64, level], [1.3, level], [0.9, level], [0.45, level], [0, level]]), 120),
+      liqMat,
     );
     g.add(liq);
+    let amp = 0.05;
+    g.userData.tick = (t, angVel = 0) => {
+      // mais movimento quando gira rápido (arrastar), voltando devagar ao repouso
+      const target = 0.05 + Math.min(0.32, Math.abs(angVel) * 0.12);
+      amp += (target - amp) * 0.08;
+      slosh.uTime.value = t;
+      slosh.uAmp.value = amp;
+      slosh.uDir.value = angVel >= 0 ? 0 : Math.PI;
+    };
   }
 
   // pipeta de vidro

@@ -64,3 +64,15 @@ export function packagingForProduct(product, overrides = {}) {
   };
   return { ...base, ...byKind[kind], ...overrides };
 }
+
+/** Tom claro da cor da categoria, para o fundo do visualizador 3D. */
+export function tintFor(hex, amount = 0.72, base = '#f7f1e8') {
+  const parse = (h) => {
+    const v = h.replace('#', '');
+    return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16));
+  };
+  const a = parse(hex);
+  const b = parse(base);
+  const mix = a.map((c, i) => Math.round(c * (1 - amount) + b[i] * amount));
+  return `#${mix.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}

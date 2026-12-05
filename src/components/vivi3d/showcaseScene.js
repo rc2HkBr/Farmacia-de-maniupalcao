@@ -313,6 +313,9 @@ export async function createShowcase(host, opts = {}) {
     contact.scale.setScalar((current.userData.radius * current.scale.x) / 4.2 * (1.2 - 0.3 * k));
 
     capsules.userData.tick(reducedMotion ? 0 : t, reducedMotion ? 0 : dt);
+    // líquido dos frascos balança conforme o giro
+    current.userData.tick?.(t, reducedMotion ? 0 : 0.38 + velocity);
+    outgoing?.userData.tick?.(t, 2);
 
     // câmera: aproxima suave quando o produto muda, leve paralaxe do mouse
     const ease = reducedMotion ? 1 : 1 - Math.pow(0.015, dt);
@@ -534,10 +537,12 @@ export async function createViewer(host, cfg, { reducedMotion = false, pitch, ri
     const tanV = Math.tan(vFov / 2);
     // altura aparente (inclinação da câmera mostra o topo) e largura do giro
     const apparentH = h * Math.cos(camPitch) + 2 * rH * Math.sin(camPitch);
-    const dH = (apparentH * 0.98) / 2 / tanV;
+    // potes baixos (creme) ficam bem com o alvo mais baixo; frascos altos, centralizados
+    const low = h < 2.4 * rH;
+    const dH = (apparentH * (low ? 0.98 : 1.1)) / 2 / tanV;
     const dW = (2 * rH * 0.94) / 2 / (tanV * camera.aspect);
     // a borda mais próxima da câmera fica rH à frente do centro: pequena folga
-    fit = { dist: Math.max(dH, dW) + rH * 0.2, y: h * 0.38 };
+    fit = { dist: Math.max(dH, dW) + rH * 0.2, y: h * (low ? 0.38 : 0.5) };
     target.set(0, fit.y, 0);
   }
 
@@ -616,6 +621,7 @@ export async function createViewer(host, cfg, { reducedMotion = false, pitch, ri
       spin -= step;
       rotY += (reducedMotion ? 0 : 0.45) * dt + vel * dt + step;
     }
+    pack?.userData.tick?.(clock.elapsedTime, reducedMotion ? 0 : 0.45 + vel + (spin > 0 ? 6 : 0));
     if (pack?.userData.setOpen && Math.abs(openTarget - openT) > 0.001) {
       openT += (openTarget - openT) * (reducedMotion ? 1 : Math.min(1, dt * 7));
       pack.userData.setOpen(openT);
