@@ -598,6 +598,187 @@ export async function listAdminProducts() {
   };
 }
 
+export async function saveAdminCategory(payload, admin) {
+  const name = String(payload.name || '').trim();
+  if (name.length < 2) throw new Error('Informe o nome da categoria.');
+  const slug = slugify(payload.slug || name);
+  if (!slug) throw new Error('Slug da categoria inválido.');
+  const description = String(payload.description || '').trim();
+  const imageUrl = String(payload.image_url || '').trim();
+  const sortOrder = Math.max(0, Number(payload.sort_order || 0));
+  const active = payload.active !== undefined ? Boolean(payload.active) : true;
+  const id = payload.id ? Number(payload.id) : null;
+
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    if (!store.categories) store.categories = [];
+    const existing = id
+      ? store.categories.find((category) => Number(category.id) === id)
+      : store.categories.find((category) => category.slug === slug);
+    const before = existing ? { ...existing } : null;
+    const saved = existing || {
+      id: Math.max(0, ...store.categories.map((category) => Number(category.id))) + 1,
+    };
+    Object.assign(saved, {
+      name,
+      slug,
+      description,
+      image_url: imageUrl,
+      sort_order: sortOrder,
+      active,
+    });
+    if (!existing) store.categories.push(saved);
+    await logAudit({
+      admin,
+      action: existing ? 'update_category' : 'create_category',
+      entityType: 'category',
+      entityId: saved.id,
+      beforeData: before,
+      afterData: saved,
+    });
+    return saved;
+  }
+
+  if (id) {
+    const [saved] = await query(
+      `UPDATE categories SET
+         name = $1, slug = $2, description = $3, image_url = $4, sort_order = $5, active = $6
+       WHERE id = $7 RETURNING *`,
+      [name, slug, description, imageUrl, sortOrder, active, id]
+    );
+    if (!saved) throw new Error('Categoria não encontrada.');
+    await logAudit({ admin, action: 'update_category', entityType: 'category', entityId: saved.id, afterData: saved });
+    return saved;
+  }
+
+  const [saved] = await query(
+    `INSERT INTO categories (name, slug, description, image_url, sort_order, active)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (slug) DO UPDATE SET
+       name = EXCLUDED.name,
+       description = EXCLUDED.description,
+       image_url = EXCLUDED.image_url,
+       sort_order = EXCLUDED.sort_order,
+       active = EXCLUDED.active
+     RETURNING *`,
+    [name, slug, description, imageUrl, sortOrder, active]
+  );
+  await logAudit({ admin, action: 'create_category', entityType: 'category', entityId: saved.id, afterData: saved });
+  return saved;
+}
+
+export async function deleteAdminCategory(payload, admin) {
+  const id = Number(payload.id);
+  if (!id) throw new Error('Categoria inválida.');
+
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    const inUse = (store.products || []).some((product) => Number(product.category_id) === id);
+    if (inUse) throw new Error('Esta categoria tem produtos vinculados. Desative-a em vez de excluir.');
+    const index = (store.categories || []).findIndex((category) => Number(category.id) === id);
+    if (index < 0) throw new Error('Categoria não encontrada.');
+    const [removed] = store.categories.splice(index, 1);
+    await logAudit({ admin, action: 'delete_category', entityType: 'category', entityId: removed.id, beforeData: removed });
+    return removed;
+  }
+
+  const [used] = await query('SELECT COUNT(*)::int AS total FROM products WHERE category_id = $1', [id]);
+  if (Number(used?.total || 0) > 0) {
+    throw new Error('Esta categoria tem produtos vinculados. Desative-a em vez de excluir.');
+  }
+  const [removed] = await query('DELETE FROM categories WHERE id = $1 RETURNING *', [id]);
+  if (!removed) throw new Error('Categoria não encontrada.');
+  await logAudit({ admin, action: 'delete_category', entityType: 'category', entityId: removed.id, beforeData: removed });
+  return removed;
+}
+
+export async function createAdminProductVariant(payload, admin) {
+  const productId = Number(payload.product_id);
+  const sku = String(payload.sku || '').trim().toUpperCase();
+  if (!productId) throw new Error('Produto inválido.');
+  if (sku.length < 2) throw new Error('Informe o SKU da variação.');
+
+  const colorName = String(payload.color_name || 'Frasco').trim() || 'Frasco';
+  const size = String(payload.size || '60 cápsulas').trim() || '60 cápsulas';
+  const stockMode = payload.stock_mode === 'dropshipping' ? 'dropshipping' : 'pronta_entrega_unai';
+  const stockQty = Math.max(0, Math.round(Number(payload.stock_qty || 0)));
+  const costCents = Math.max(0, Math.round(Number(payload.cost_cents || 0)));
+  const priceCents = Math.max(100, Math.round(Number(payload.price_cents || 0)));
+  const status = stockQty > 0 ? 'disponivel' : 'esgotado';
+  const leadMin = stockMode === 'dropshipping' ? 2 : 1;
+  const leadMax = stockMode === 'dropshipping' ? 5 : 2;
+
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    const product = store.products.find((item) => Number(item.id) === productId);
+    if (!product) throw new Error('Produto não encontrado.');
+    if ((product.variants || []).some((variant) => String(variant.sku).toUpperCase() === sku)) {
+      throw new Error('Já existe uma variação com este SKU.');
+    }
+    const nextId =
+      Math.max(0, ...store.products.flatMap((item) => (item.variants || []).map((variant) => Number(variant.id)))) + 1;
+    const created = {
+      id: nextId,
+      product_id: productId,
+      sku,
+      supplier_sku: '',
+      color_name: colorName,
+      color_hex: '#2F5D46',
+      size,
+      stock_mode: stockMode,
+      stock_qty: stockQty,
+      status,
+      cost_cents: costCents,
+      price_cents: priceCents,
+      lead_time_min_days: leadMin,
+      lead_time_max_days: leadMax,
+      ean: '',
+      active: true,
+    };
+    product.variants = [...(product.variants || []), created];
+    await logAudit({ admin, action: 'create_variant', entityType: 'product_variant', entityId: created.id, afterData: created });
+    return created;
+  }
+
+  const [created] = await query(
+    `INSERT INTO product_variants (
+       product_id, sku, supplier_sku, color_name, color_hex, size,
+       stock_mode, stock_qty, status, cost_cents, price_cents,
+       lead_time_min_days, lead_time_max_days, ean, active
+     ) VALUES ($1, $2, '', $3, '#2F5D46', $4, $5, $6, $7, $8, $9, $10, $11, '', TRUE)
+     RETURNING *`,
+    [productId, sku, colorName, size, stockMode, stockQty, status, costCents, priceCents, leadMin, leadMax]
+  );
+  await logAudit({ admin, action: 'create_variant', entityType: 'product_variant', entityId: created.id, afterData: created });
+  return created;
+}
+
+export async function toggleAdminProductVariant(payload, admin) {
+  const id = Number(payload.id);
+  if (!id) throw new Error('Variação inválida.');
+
+  if (!hasDatabaseUrl()) {
+    const store = getLocalStore();
+    for (const product of store.products || []) {
+      const variant = (product.variants || []).find((item) => Number(item.id) === id);
+      if (variant) {
+        variant.active = !variant.active;
+        await logAudit({ admin, action: 'toggle_variant', entityType: 'product_variant', entityId: variant.id, afterData: variant });
+        return variant;
+      }
+    }
+    throw new Error('Variação não encontrada.');
+  }
+
+  const [saved] = await query(
+    'UPDATE product_variants SET active = NOT active, updated_at = NOW() WHERE id = $1 RETURNING *',
+    [id]
+  );
+  if (!saved) throw new Error('Variação não encontrada.');
+  await logAudit({ admin, action: 'toggle_variant', entityType: 'product_variant', entityId: saved.id, afterData: saved });
+  return saved;
+}
+
 export async function saveRawMaterial(payload, admin) {
   const name = String(payload.name || '').trim();
   const code = String(payload.code || '').trim().toUpperCase();

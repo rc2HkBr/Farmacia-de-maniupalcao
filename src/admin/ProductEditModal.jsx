@@ -11,12 +11,24 @@ function toCents(value) {
   return Math.max(0, Math.round(Number(normalized) * 100) || 0);
 }
 
-export function ProductEditModal({ product, onClose, onSave }) {
+const EMPTY_NEW_VARIANT = {
+  sku: '',
+  color_name: 'Frasco',
+  size: '60 cápsulas',
+  stock_qty: '5',
+  cost: '0.00',
+  price: '0.00',
+};
+
+export function ProductEditModal({ product, onClose, onSave, onAddVariant, onToggleVariant }) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState('pronta_entrega_unai');
   const [variants, setVariants] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showAddVariant, setShowAddVariant] = useState(false);
+  const [newVariant, setNewVariant] = useState(EMPTY_NEW_VARIANT);
+  const [variantBusyId, setVariantBusyId] = useState(null);
 
   useEffect(() => {
     if (!product) return;
@@ -28,18 +40,58 @@ export function ProductEditModal({ product, onClose, onSave }) {
         sku: variant.sku,
         size: variant.size,
         color_name: variant.color_name,
+        active: variant.active !== false,
         stock_qty: String(variant.stock_qty ?? 0),
         cost: toReais(variant.cost_cents),
         price: toReais(variant.price_cents),
       }))
     );
     setError('');
+    setShowAddVariant(false);
+    setNewVariant(EMPTY_NEW_VARIANT);
   }, [product]);
 
   const updateVariant = (id, field, value) => {
     setVariants((current) =>
       current.map((variant) => (variant.id === id ? { ...variant, [field]: value } : variant))
     );
+  };
+
+  const handleAddVariant = async () => {
+    if (!product) return;
+    setVariantBusyId('new');
+    setError('');
+    try {
+      await onAddVariant({
+        product_id: Number(product.id),
+        sku: newVariant.sku.trim().toUpperCase(),
+        color_name: newVariant.color_name,
+        size: newVariant.size,
+        stock_qty: Math.max(0, Math.round(Number(newVariant.stock_qty) || 0)),
+        cost_cents: toCents(newVariant.cost),
+        price_cents: Math.max(100, toCents(newVariant.price)),
+        stock_mode: mode,
+      });
+      setNewVariant(EMPTY_NEW_VARIANT);
+      setShowAddVariant(false);
+    } catch (err) {
+      setError(err.message || 'Não foi possível adicionar a variação.');
+    } finally {
+      setVariantBusyId(null);
+    }
+  };
+
+  const handleToggleVariant = async (variant) => {
+    if (!product) return;
+    setVariantBusyId(variant.id);
+    setError('');
+    try {
+      await onToggleVariant(variant, product.id);
+    } catch (err) {
+      setError(err.message || 'Não foi possível alterar a variação.');
+    } finally {
+      setVariantBusyId(null);
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -133,12 +185,24 @@ export function ProductEditModal({ product, onClose, onSave }) {
                     <tbody>
                       {variants.length ? (
                         variants.map((variant) => (
-                          <tr key={variant.id}>
+                          <tr key={variant.id} className={variant.active ? '' : 'is-inactive'}>
                             <td data-label="Variação">
                               <strong>{variant.sku}</strong>
                               <span>
                                 {variant.color_name} · {variant.size}
                               </span>
+                              <button
+                                type="button"
+                                className={`admin-variant-toggle ${variant.active ? '' : 'is-inactive'}`}
+                                onClick={() => handleToggleVariant(variant)}
+                                disabled={variantBusyId === variant.id}
+                              >
+                                {variantBusyId === variant.id
+                                  ? 'Salvando…'
+                                  : variant.active
+                                    ? 'Desativar'
+                                    : 'Reativar'}
+                              </button>
                             </td>
                             <td data-label="Estoque">
                               <input
@@ -188,6 +252,85 @@ export function ProductEditModal({ product, onClose, onSave }) {
                       )}
                     </tbody>
                   </table>
+                </div>
+
+                <div className="admin-add-variant">
+                  <button
+                    type="button"
+                    className="admin-add-variant__toggle"
+                    onClick={() => setShowAddVariant((open) => !open)}
+                  >
+                    {showAddVariant ? '− Fechar nova variação' : '+ Adicionar variação'}
+                  </button>
+
+                  {showAddVariant ? (
+                    <div className="admin-add-variant__form">
+                      <input
+                        className="admin-input"
+                        placeholder="SKU (ex.: VN-NOVO-60)"
+                        value={newVariant.sku}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, sku: event.target.value }))
+                        }
+                      />
+                      <input
+                        className="admin-input"
+                        placeholder="Embalagem (ex.: Frasco)"
+                        value={newVariant.color_name}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, color_name: event.target.value }))
+                        }
+                      />
+                      <input
+                        className="admin-input"
+                        placeholder="Apresentação (ex.: 60 cápsulas)"
+                        value={newVariant.size}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, size: event.target.value }))
+                        }
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        className="admin-input"
+                        placeholder="Estoque"
+                        value={newVariant.stock_qty}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, stock_qty: event.target.value }))
+                        }
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        className="admin-input"
+                        placeholder="Custo (R$)"
+                        value={newVariant.cost}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, cost: event.target.value }))
+                        }
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        className="admin-input"
+                        placeholder="Preço (R$)"
+                        value={newVariant.price}
+                        onChange={(event) =>
+                          setNewVariant((current) => ({ ...current, price: event.target.value }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="admin-modal-btn admin-modal-btn--primary"
+                        onClick={handleAddVariant}
+                        disabled={variantBusyId === 'new' || !newVariant.sku.trim()}
+                      >
+                        {variantBusyId === 'new' ? 'Adicionando…' : 'Adicionar variação'}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
 
                 <p className="admin-product-modal__hint">

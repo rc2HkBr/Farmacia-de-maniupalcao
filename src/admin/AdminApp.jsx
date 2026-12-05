@@ -1,5 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import {
+  BarChart3,
+  Boxes,
+  CalendarClock,
+  ChevronDown,
+  ClipboardList,
+  HelpCircle,
+  LayoutDashboard,
+  Plug,
+  Receipt,
+  ShieldCheck,
+  ShoppingCart,
+  Store,
+  Ticket,
+  Truck,
+  Upload,
+  Wallet,
+} from 'lucide-react';
 import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
 import { FiscalPanel } from './FiscalPanel.jsx';
 import { IntegrationsPanel } from './IntegrationsPanel.jsx';
@@ -87,23 +105,23 @@ function AdminSelect({ name, label, defaultSelectedKey, children }) {
 }
 
 const ADMIN_TABS = [
-  { id: 'dashboard', label: 'Dashboard', group: 'Operação' },
-  { id: 'prescriptions', label: 'Receitas & Orçamentos', group: 'Operação' },
-  { id: 'orders', label: 'Pedidos & Logística', group: 'Operação' },
-  { id: 'pdv', label: 'PDV (Caixa)', group: 'Operação' },
-  { id: 'products', label: 'Produtos & Estoque', group: 'Catálogo' },
-  { id: 'import', label: 'Importação CSV / Sync', group: 'Catálogo' },
-  { id: 'abc', label: 'Curva ABC & Margem', group: 'Catálogo' },
+  { id: 'dashboard', label: 'Dashboard', group: 'Operação', icon: LayoutDashboard },
+  { id: 'prescriptions', label: 'Receitas & Orçamentos', group: 'Operação', icon: ClipboardList },
+  { id: 'orders', label: 'Pedidos & Logística', group: 'Operação', icon: ShoppingCart },
+  { id: 'pdv', label: 'PDV (Caixa)', group: 'Operação', icon: Wallet },
+  { id: 'products', label: 'Produtos & Estoque', group: 'Catálogo', icon: Boxes },
+  { id: 'import', label: 'Importação CSV / Sync', group: 'Catálogo', icon: Upload },
+  { id: 'abc', label: 'Curva ABC & Margem', group: 'Catálogo', icon: BarChart3 },
   ...(brand.slug === 'vivinaturalis'
-    ? [{ id: 'content', label: 'Conteúdo & Mídia', group: 'Loja' }]
+    ? [{ id: 'content', label: 'Conteúdo & Mídia', group: 'Loja', icon: Store }]
     : []),
-  { id: 'shipping', label: `Bairros ${brand.address.city} & Frete`, group: 'Loja' },
-  { id: 'duty', label: 'Plantão', group: 'Loja' },
-  { id: 'marketing', label: 'Cupons, Q&A & Trocas', group: 'Loja' },
-  { id: 'fiscal', label: 'Nota Fiscal (NF-e)', group: 'Sistema' },
-  { id: 'integrations', label: 'Integrações', group: 'Sistema' },
-  { id: 'audit', label: 'Auditoria & Webhooks', group: 'Sistema' },
-  { id: 'ajuda', label: 'Ajuda & Glossário', group: 'Sistema' },
+  { id: 'shipping', label: `Bairros ${brand.address.city} & Frete`, group: 'Loja', icon: Truck },
+  { id: 'duty', label: 'Plantão', group: 'Loja', icon: CalendarClock },
+  { id: 'marketing', label: 'Cupons, Q&A & Trocas', group: 'Loja', icon: Ticket },
+  { id: 'fiscal', label: 'Nota Fiscal (NF-e)', group: 'Sistema', icon: Receipt },
+  { id: 'integrations', label: 'Integrações', group: 'Sistema', icon: Plug },
+  { id: 'audit', label: 'Auditoria & Webhooks', group: 'Sistema', icon: ShieldCheck },
+  { id: 'ajuda', label: 'Ajuda & Glossário', group: 'Sistema', icon: HelpCircle },
 ];
 
 const ADMIN_TAB_GROUPS = ADMIN_TABS.reduce((groups, tab) => {
@@ -118,9 +136,19 @@ const ADMIN_TAB_GROUPS = ADMIN_TABS.reduce((groups, tab) => {
 
 const PRODUCT_VIEWS = [
   { id: 'produtos', label: 'Produtos' },
+  { id: 'categorias', label: 'Categorias' },
   { id: 'cadastro', label: 'Cadastro & Fotos' },
   { id: 'insumos', label: 'Insumos & Embalagens' },
 ];
+
+const EMPTY_CATEGORY_FORM = {
+  id: null,
+  name: '',
+  slug: '',
+  description: '',
+  sort_order: 0,
+  active: true,
+};
 
 function summarizeProducts(products = []) {
   return products.reduce(
@@ -427,6 +455,8 @@ export function AdminApp() {
   const [productsView, setProductsView] = useState('produtos');
   const [editingProduct, setEditingProduct] = useState(null);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const [openNavGroups, setOpenNavGroups] = useState({ Operação: true });
+  const [categoryForm, setCategoryForm] = useState(EMPTY_CATEGORY_FORM);
 
   // Import CSV state
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
@@ -447,6 +477,12 @@ export function AdminApp() {
       .catch(() => {})
       .finally(() => setBootstrapped(true));
   }, []);
+
+  useEffect(() => {
+    const group = ADMIN_TABS.find((tab) => tab.id === currentTab)?.group;
+    if (!group) return;
+    setOpenNavGroups((current) => (current[group] ? current : { ...current, [group]: true }));
+  }, [currentTab]);
 
   useEffect(() => {
     if (totpWrapRef.current) {
@@ -788,6 +824,104 @@ export function AdminApp() {
     await loadTabData('products');
   };
 
+  const handleSaveCategory = async (event) => {
+    event.preventDefault();
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'save_category',
+          ...categoryForm,
+          sort_order: Number(categoryForm.sort_order || 0),
+        }),
+      });
+      showToast(categoryForm.id ? 'Categoria atualizada!' : 'Categoria criada!', { variant: 'success' });
+      setCategoryForm(EMPTY_CATEGORY_FORM);
+      await loadTabData('products');
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    }
+  };
+
+  const handleEditCategory = (category) => {
+    setCategoryForm({
+      id: category.id,
+      name: category.name || '',
+      slug: category.slug || '',
+      description: category.description || '',
+      sort_order: Number(category.sort_order || 0),
+      active: category.active !== false,
+    });
+  };
+
+  const handleDeleteCategory = async (category) => {
+    if (!window.confirm(`Excluir a categoria "${category.name}"?`)) return;
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete_category', id: category.id }),
+      });
+      showToast('Categoria excluída.', { variant: 'success' });
+      if (Number(categoryForm.id) === Number(category.id)) setCategoryForm(EMPTY_CATEGORY_FORM);
+      await loadTabData('products');
+    } catch (err) {
+      showToast(err.message, { variant: 'danger' });
+    }
+  };
+
+  const handleAddVariant = async (payload) => {
+    const res = await adminFetch('/api/admin/products', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'add_variant', ...payload }),
+    });
+    setEditingProduct((current) =>
+      current && Number(current.id) === Number(payload.product_id)
+        ? { ...current, variants: [...(current.variants || []), res.variant] }
+        : current
+    );
+    setTabData((current) =>
+      current
+        ? {
+            ...current,
+            products: current.products.map((product) =>
+              Number(product.id) === Number(payload.product_id)
+                ? { ...product, variants: [...(product.variants || []), res.variant] }
+                : product
+            ),
+          }
+        : current
+    );
+    showToast('Variação adicionada!', { variant: 'success' });
+    return res.variant;
+  };
+
+  const handleToggleVariant = async (variant, productId) => {
+    const res = await adminFetch('/api/admin/products', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'toggle_variant', id: variant.id }),
+    });
+    const replace = (variants) =>
+      (variants || []).map((item) => (Number(item.id) === Number(variant.id) ? res.variant : item));
+    setEditingProduct((current) =>
+      current ? { ...current, variants: replace(current.variants) } : current
+    );
+    setTabData((current) =>
+      current
+        ? {
+            ...current,
+            products: current.products.map((product) =>
+              Number(product.id) === Number(productId)
+                ? { ...product, variants: replace(product.variants) }
+                : product
+            ),
+          }
+        : current
+    );
+    showToast(res.variant.active ? 'Variação reativada.' : 'Variação desativada.', {
+      variant: 'success',
+    });
+  };
+
   const handleCsvPreview = async () => {
     const res = await adminFetch('/api/admin/import', {
       method: 'POST',
@@ -980,29 +1114,56 @@ export function AdminApp() {
           {admin.email}
         </div>
         <div id="admin-nav-scroll" className={`admin-nav-scroll ${adminMenuOpen ? 'is-open' : ''}`}>
-          {ADMIN_TAB_GROUPS.map((group) => (
-            <div key={group.name} className="admin-nav-group">
-              <p className="admin-nav-group__title">{group.name}</p>
-              {group.tabs.map((t) => (
+          {ADMIN_TAB_GROUPS.map((group) => {
+            const isOpen = Boolean(openNavGroups[group.name]);
+            return (
+              <div
+                key={group.name}
+                className={`admin-nav-group ${isOpen ? 'is-open' : ''}`}
+              >
                 <button
-                  key={t.id}
                   type="button"
-                  className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
-                  data-tab={t.id}
-                  onClick={() => {
-                    // Limpa os dados da aba anterior na mesma ação, senão a nova aba
-                    // renderiza com dados de outra aba e a tela quebra.
-                    setTabData(null);
-                    setTabError('');
-                    setCurrentTab(t.id);
-                    setAdminMenuOpen(false);
-                  }}
+                  className="admin-nav-group__title"
+                  aria-expanded={isOpen}
+                  onClick={() =>
+                    setOpenNavGroups((current) => {
+                      const next = {};
+                      for (const item of ADMIN_TAB_GROUPS) next[item.name] = false;
+                      next[group.name] = !current[group.name];
+                      return next;
+                    })
+                  }
                 >
-                  {t.label}
+                  <span>{group.name}</span>
+                  <ChevronDown size={13} aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-          ))}
+                {isOpen
+                  ? group.tabs.map((t) => {
+                      const Icon = t.icon;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
+                          data-tab={t.id}
+                          onClick={() => {
+                            // Limpa os dados da aba anterior na mesma ação, senão a nova aba
+                            // renderiza com dados de outra aba e a tela quebra.
+                            setTabData(null);
+                            setTabError('');
+                            setCurrentTab(t.id);
+                            setAdminMenuOpen(false);
+                          }}
+                        >
+                          {Icon ? <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> : null}
+                          <span>{t.label}</span>
+                        </button>
+                      );
+                    })
+                  : null}
+              </div>
+            );
+          })}
         </div>
 
         <div
@@ -1018,9 +1179,7 @@ export function AdminApp() {
           <a href="/" className="admin-nav-btn" style={{ textAlign: 'center', border: '1px solid rgba(255,255,255,0.2)' }}>
             Ver Loja
           </a>
-          {admin.open_access ? (
-            <div className="admin-test-badge">Modo teste · sem senha</div>
-          ) : (
+          {admin.open_access ? null : (
             <>
               <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
                 Encerrar todas sessões
@@ -1034,9 +1193,11 @@ export function AdminApp() {
       </aside>
 
       <main className="admin-main" id="admin-content">
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
-          <span className="admin-env-label">{admin.open_access ? 'Modo teste · sem senha' : 'Painel operacional'}</span>
-        </div>
+        {!admin.open_access ? (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
+            <span className="admin-env-label">Painel operacional</span>
+          </div>
+        ) : null}
         {admin.open_access ? (
           <div className="admin-open-banner" role="status">
             <strong>Modo teste</strong>
@@ -1762,6 +1923,164 @@ export function AdminApp() {
               </>
             ) : null}
 
+            {productsView === 'categorias' ? (
+              <>
+                <Card className="admin-panel rounded-none shadow-none">
+                  <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
+                    Categorias ({tabData.categories.length})
+                  </h2>
+                  <p style={{ margin: '0 0 0.9rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Organize a vitrine por objetivo. Categorias com produtos vinculados não podem ser
+                    excluídas — desative-as para tirar da loja sem perder o histórico.
+                  </p>
+                  <form className="admin-category-form" onSubmit={handleSaveCategory}>
+                    <label className="admin-field">
+                      <span>Nome</span>
+                      <input
+                        className="admin-input"
+                        value={categoryForm.name}
+                        onChange={(event) =>
+                          setCategoryForm((current) => ({ ...current, name: event.target.value }))
+                        }
+                        placeholder="Ex.: Emagrecimento & Metabolismo"
+                        required
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Slug (opcional)</span>
+                      <input
+                        className="admin-input"
+                        value={categoryForm.slug}
+                        onChange={(event) =>
+                          setCategoryForm((current) => ({ ...current, slug: event.target.value }))
+                        }
+                        placeholder="gerado a partir do nome"
+                      />
+                    </label>
+                    <label className="admin-field admin-field--wide">
+                      <span>Descrição</span>
+                      <input
+                        className="admin-input"
+                        value={categoryForm.description}
+                        onChange={(event) =>
+                          setCategoryForm((current) => ({ ...current, description: event.target.value }))
+                        }
+                        placeholder="Resumo curto para a vitrine"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Ordem</span>
+                      <input
+                        type="number"
+                        min="0"
+                        className="admin-input"
+                        value={categoryForm.sort_order}
+                        onChange={(event) =>
+                          setCategoryForm((current) => ({ ...current, sort_order: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="admin-field admin-field--check">
+                      <input
+                        type="checkbox"
+                        checked={categoryForm.active}
+                        onChange={(event) =>
+                          setCategoryForm((current) => ({ ...current, active: event.target.checked }))
+                        }
+                      />
+                      <span>Categoria ativa</span>
+                    </label>
+                    <div className="admin-category-actions">
+                      {categoryForm.id ? (
+                        <button
+                          type="button"
+                          className="admin-modal-btn"
+                          onClick={() => setCategoryForm(EMPTY_CATEGORY_FORM)}
+                        >
+                          Cancelar edição
+                        </button>
+                      ) : null}
+                      <button type="submit" className="admin-modal-btn admin-modal-btn--primary">
+                        {categoryForm.id ? 'Salvar alterações' : 'Criar categoria'}
+                      </button>
+                    </div>
+                  </form>
+                </Card>
+
+                <Card className="admin-panel rounded-none shadow-none">
+                  <div className="admin-table-wrap" style={{ border: 0 }}>
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Categoria</th>
+                          <th>Slug</th>
+                          <th>Produtos</th>
+                          <th>Ordem</th>
+                          <th>Status</th>
+                          <th>Ações</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tabData.categories.length ? (
+                          tabData.categories.map((category) => {
+                            const productCount = tabData.products.filter(
+                              (product) => Number(product.category_id) === Number(category.id)
+                            ).length;
+                            return (
+                              <tr key={category.id}>
+                                <td>
+                                  <strong>{category.name}</strong>
+                                  <span className="admin-category-desc">
+                                    {category.description || 'Sem descrição'}
+                                  </span>
+                                </td>
+                                <td><code>{category.slug}</code></td>
+                                <td>{productCount}</td>
+                                <td>{category.sort_order || 0}</td>
+                                <td>
+                                  <span
+                                    className={`admin-stock-pill ${
+                                      category.active !== false
+                                        ? 'admin-stock-pill--ok'
+                                        : 'admin-stock-pill--out'
+                                    }`}
+                                  >
+                                    {category.active !== false ? 'Ativa' : 'Inativa'}
+                                  </span>
+                                </td>
+                                <td>
+                                  <div className="admin-row-actions">
+                                    <button
+                                      type="button"
+                                      className="admin-table-action"
+                                      onClick={() => handleEditCategory(category)}
+                                    >
+                                      Editar
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="admin-table-action admin-table-action--danger"
+                                      onClick={() => handleDeleteCategory(category)}
+                                    >
+                                      Excluir
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr>
+                            <td colSpan={6}>Nenhuma categoria cadastrada.</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
+              </>
+            ) : null}
+
             {productsView === 'cadastro' ? (
               <>
                 <Card className="admin-panel rounded-none shadow-none">
@@ -1919,6 +2238,8 @@ export function AdminApp() {
                 product={editingProduct}
                 onClose={() => setEditingProduct(null)}
                 onSave={handleSaveProduct}
+                onAddVariant={handleAddVariant}
+                onToggleVariant={handleToggleVariant}
               />
             ) : null}
           </>

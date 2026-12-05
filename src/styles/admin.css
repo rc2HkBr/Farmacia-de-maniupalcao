@@ -113,9 +113,11 @@
 }
 
 .admin-nav-btn {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
+  gap: 0.55rem;
   text-align: left;
   padding: 0.62rem 0.8rem;
   border: 0;
@@ -128,6 +130,29 @@
   line-height: 1.2;
   cursor: pointer;
   transition: background 160ms ease, color 160ms ease;
+}
+
+.admin-nav-btn svg {
+  flex-shrink: 0;
+  opacity: 0.62;
+  transition: opacity 160ms ease;
+}
+
+.admin-nav-btn:hover svg,
+.admin-nav-btn.is-active svg {
+  opacity: 1;
+}
+
+.admin-nav-btn.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0.3rem;
+  top: 50%;
+  width: 3px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--ad-electric);
+  transform: translateY(-50%);
 }
 
 .admin-nav-btn:hover {
@@ -1709,13 +1734,43 @@
 }
 
 .admin-nav-group__title {
-  margin: 0 0 0.2rem;
-  padding: 0 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 0.15rem;
+  padding: 0.42rem 0.8rem;
+  border: 0;
+  background: transparent;
   color: rgba(251, 248, 242, 0.42);
+  font-family: var(--font-body, 'Inter'), system-ui, sans-serif;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.14em;
+  text-align: left;
   text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.admin-nav-group__title:hover,
+.admin-nav-group.is-open .admin-nav-group__title {
+  color: rgba(251, 248, 242, 0.68);
+}
+
+.admin-nav-group__title svg {
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: transform 180ms ease, opacity 160ms ease;
+}
+
+.admin-nav-group__title:hover svg {
+  opacity: 0.9;
+}
+
+.admin-nav-group__title[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
 }
 
 .admin-page-head {
@@ -2013,15 +2068,7 @@
   font-size: 0.82rem;
 }
 
-@media (max-width: 1023px) {
-  .admin-nav-group {
-    display: contents;
-  }
 
-  .admin-nav-group__title {
-    display: none;
-  }
-}
 
 @media (max-width: 639px) {
   .admin-stock-summary {
@@ -2141,7 +2188,7 @@
   }
 
   .admin-nav-scroll .admin-nav-group__title {
-    display: block;
+    display: flex;
   }
 
   .admin-nav-scroll .admin-nav-btn {
@@ -2210,4 +2257,181 @@
   .admin-product-modal .admin-input--compact {
     width: 100%;
   }
+}
+
+/* Categorias do catálogo */
+.admin-category-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.admin-field--wide {
+  grid-column: span 2;
+}
+
+.admin-field--check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: #1e3a2c;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.admin-field--check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #1b4d3a;
+}
+
+.admin-category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+.admin-category-desc {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ad-muted);
+  font-size: 0.75rem;
+}
+
+.admin-table-action {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  padding: 0.32rem 0.6rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-table-action:hover {
+  background: var(--ad-surface-2);
+}
+
+.admin-table-action--danger {
+  border-color: color-mix(in srgb, var(--ad-danger) 35%, var(--ad-line));
+  color: var(--ad-danger);
+}
+
+@media (max-width: 639px) {
+  .admin-field--wide {
+    grid-column: span 1;
+  }
+}
+
+/* Variações no modal de produto */
+.admin-product-modal .admin-variant-editor tr.is-inactive td {
+  opacity: 0.55;
+}
+
+.admin-variant-toggle {
+  margin-top: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b3543f;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-variant-toggle.is-inactive {
+  color: #2f6b52;
+}
+
+.admin-variant-toggle:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.admin-add-variant {
+  margin-top: 0.75rem;
+}
+
+.admin-add-variant__toggle {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px dashed #c9b99f;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #1b4d3a;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-add-variant__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid #e7dccb;
+  border-radius: 12px;
+  background: #fbf8f2;
+}
+
+.admin-add-variant__form .admin-modal-btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+/* Refinos visuais do painel Vivi */
+.admin-shell--vivinaturalis .admin-main {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.admin-shell--vivinaturalis .admin-open-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+}
+
+.admin-shell--vivinaturalis .admin-open-banner::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e87363;
+  box-shadow: 0 0 0 4px rgba(232, 115, 99, 0.16);
+}
+
+.admin-shell--vivinaturalis .admin-panel h2::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--ad-electric);
+  vertical-align: middle;
+}
+
+.admin-shell--vivinaturalis .kpi-card {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.admin-shell--vivinaturalis .kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 44px -32px rgba(30, 58, 44, 0.45);
 }
