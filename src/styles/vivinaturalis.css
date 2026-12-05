@@ -4953,6 +4953,8 @@ html[data-client='vivinaturalis'] .product-3d .pkg3d__hint {
   right: 14px;
   bottom: 14px;
   padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #1e3a2c;
   font-size: 12px;
 }
 
