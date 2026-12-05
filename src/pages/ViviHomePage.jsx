@@ -322,7 +322,7 @@ export function ViviHomePage({ onOpenCart }) {
       </section>
 
       {/* Anúncio de produto em destaque (brand.copy.promo) */}
-      <PromoBanner promo={brand.copy.promo} />
+      <PromoBanner promos={brand.copy.promos} promo={brand.copy.promo} />
 
       {/* CONFIANÇA */}
       <section className="vivi-trust" aria-label="Benefícios da Vivi Naturalis">

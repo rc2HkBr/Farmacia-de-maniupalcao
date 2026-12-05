@@ -1,86 +1,220 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button } from '@heroui/react';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { navigate } from '../router.js';
 import { brand, brandHelpers } from '../config/brand.js';
+import { MutedVideo } from './MutedVideo.jsx';
+
+const DEFAULT_INTERVAL = 9000;
+
+const copyVariants = {
+  enter: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
+};
+const itemVariants = {
+  initial: { opacity: 0, y: 18, filter: 'blur(6px)' },
+  enter: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, y: -10, filter: 'blur(4px)', transition: { duration: 0.2 } },
+};
+const mediaVariants = {
+  initial: (dir) => ({ opacity: 0, x: dir * 60, rotate: dir * 6, scale: 0.94 }),
+  enter: { opacity: 1, x: 0, rotate: 2.5, scale: 1, transition: { type: 'spring', stiffness: 140, damping: 18 } },
+  exit: (dir) => ({ opacity: 0, x: dir * -60, rotate: dir * -6, scale: 0.94, transition: { duration: 0.25 } }),
+};
+
+function PromoMedia({ promo }) {
+  if (promo.video) {
+    return (
+      <MutedVideo
+        src={promo.video}
+        poster={promo.poster || promo.image}
+        frameClassName="promo-banner__video"
+        autoPlay
+        loop
+        controls={false}
+        preload="auto"
+        ariaLabel={promo.imageAlt || promo.title}
+      />
+    );
+  }
+  if (!promo.image) return null;
+  return (
+    <div className="promo-banner__still">
+      <img
+        className="promo-banner__kenburns"
+        src={promo.image}
+        alt={promo.imageAlt || promo.title}
+        loading="lazy"
+        width="720"
+        height="1080"
+      />
+    </div>
+  );
+}
 
 /**
- * Faixa de anúncio de um produto em destaque. Conteúdo vem de
- * `brand.copy.promo` (clients/<slug>/brand.js); sem `promo`, não renderiza.
+ * Anúncios de produtos em destaque, logo abaixo do hero da home.
+ * Conteúdo vem de `brand.copy.promos` (lista) ou `brand.copy.promo` (um só),
+ * em clients/<slug>/brand.js; sem nenhum, não renderiza.
+ * Cada anúncio aceita vídeo (`video` + `poster`) ou foto (`image`, com zoom lento),
+ * e cores próprias (`background`, `accent`, `accentInk`).
  */
-export function PromoBanner({ promo }) {
-  if (!promo?.title) return null;
+export function PromoBanner({ promos: promosProp, promo: single, interval = DEFAULT_INTERVAL }) {
+  const promos = (promosProp?.length ? promosProp : single ? [single] : []).filter((p) => p?.title);
+  const reduceMotion = useReducedMotion();
+  const [[index, dir], setSlide] = useState([0, 1]);
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef(null);
+  const count = promos.length;
 
-  const waHref = brandHelpers.whatsappLink(
-    promo.ctaMessage || `Olá! Quero saber mais sobre ${promo.title}`
+  const go = useCallback(
+    (next, direction) => {
+      if (!count) return;
+      setSlide([(next + count) % count, direction]);
+    },
+    [count],
   );
+
+  useEffect(() => {
+    if (count < 2 || paused || reduceMotion) return undefined;
+    timerRef.current = setTimeout(() => go(index + 1, 1), promos[index]?.duration || interval);
+    return () => clearTimeout(timerRef.current);
+  }, [index, paused, reduceMotion, count, interval, go, promos]);
+
+  if (!count) return null;
+
+  const promo = promos[index];
+  const waHref = brandHelpers.whatsappLink(promo.ctaMessage || `Olá! Quero saber mais sobre ${promo.title}`);
+  const titleId = 'promo-banner-title';
 
   return (
     <section
       className="promo-banner container"
-      aria-labelledby="promo-banner-title"
+      aria-roledescription={count > 1 ? 'carrossel' : undefined}
+      aria-labelledby={titleId}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
       style={{
-        // Cores fixas da marca: o card fica igual no modo claro e no escuro.
+        // Cores fixas da marca (ou do anúncio): o card fica igual no modo claro e no escuro.
         '--promo-bg': promo.background || brand.colors?.brand,
         '--promo-ink': promo.accent || brand.colors?.electric,
-        '--promo-accent-ink': brand.colors?.electricInk,
+        '--promo-accent-ink': promo.accentInk || brand.colors?.electricInk,
       }}
     >
       <div className="promo-banner__card">
-        <div className="promo-banner__copy">
-          {promo.eyebrow && <span className="promo-banner__eyebrow">{promo.eyebrow}</span>}
-          <h2 id="promo-banner-title" className="promo-banner__title">
-            {promo.title}
-            {promo.emphasis && <em> {promo.emphasis}</em>}
-          </h2>
-          {promo.text && <p className="promo-banner__text">{promo.text}</p>}
-          {promo.bullets?.length > 0 && (
-            <ul className="promo-banner__bullets">
-              {promo.bullets.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          )}
-          <div className="promo-banner__actions">
-            <Shine asChild loop loopDelay={2200} color="var(--promo-ink)" opacity={0.25}>
-              <a
-                className="promo-banner__cta"
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {promo.ctaLabel || 'Quero saber mais'}
-                <span aria-hidden="true">→</span>
-              </a>
-            </Shine>
-            {promo.secondaryHref && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="lg"
-                className="promo-banner__secondary font-semibold"
-                onPress={() =>
-                  navigate(promo.secondaryHref, { transitionTypes: ['push', 'nav-forward'] })
-                }
-              >
-                {promo.secondaryLabel || 'Ver mais'}
-              </Button>
+        <div className="promo-banner__glow" aria-hidden="true" />
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`copy-${index}`}
+            className="promo-banner__copy"
+            variants={copyVariants}
+            initial="initial"
+            animate="enter"
+            exit="exit"
+            aria-live={paused ? 'polite' : 'off'}
+          >
+            {promo.eyebrow && (
+              <motion.span variants={itemVariants} className="promo-banner__eyebrow">
+                {promo.eyebrow}
+              </motion.span>
             )}
-          </div>
-          {promo.disclaimer && <p className="promo-banner__disclaimer">{promo.disclaimer}</p>}
+            <motion.h2 variants={itemVariants} id={titleId} className="promo-banner__title">
+              {promo.title}
+              {promo.emphasis && <em> {promo.emphasis}</em>}
+            </motion.h2>
+            {promo.text && (
+              <motion.p variants={itemVariants} className="promo-banner__text">
+                {promo.text}
+              </motion.p>
+            )}
+            {promo.bullets?.length > 0 && (
+              <motion.ul variants={itemVariants} className="promo-banner__bullets">
+                {promo.bullets.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </motion.ul>
+            )}
+            <motion.div variants={itemVariants} className="promo-banner__actions">
+              <Shine asChild loop loopDelay={2200} color="var(--promo-ink)" opacity={0.25}>
+                <a className="promo-banner__cta" href={waHref} target="_blank" rel="noopener noreferrer">
+                  {promo.ctaLabel || 'Quero saber mais'}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </Shine>
+              {promo.secondaryHref && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  className="promo-banner__secondary font-semibold"
+                  onPress={() => navigate(promo.secondaryHref, { transitionTypes: ['push', 'nav-forward'] })}
+                >
+                  {promo.secondaryLabel || 'Ver mais'}
+                </Button>
+              )}
+            </motion.div>
+            {promo.disclaimer && (
+              <motion.p variants={itemVariants} className="promo-banner__disclaimer">
+                {promo.disclaimer}
+              </motion.p>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="promo-banner__stage">
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
+            <motion.figure
+              key={`media-${index}`}
+              className="promo-banner__media"
+              custom={dir}
+              variants={reduceMotion ? undefined : mediaVariants}
+              initial="initial"
+              animate="enter"
+              exit="exit"
+            >
+              <PromoMedia promo={promo} />
+              {promo.badge && <span className="promo-banner__badge">{promo.badge}</span>}
+            </motion.figure>
+          </AnimatePresence>
         </div>
 
-        {promo.image && (
-          <figure className="promo-banner__media">
-            <img
-              src={promo.image}
-              alt={promo.imageAlt || promo.title}
-              loading="lazy"
-              width="720"
-              height="1280"
-            />
-            {promo.badge && <span className="promo-banner__badge">{promo.badge}</span>}
-          </figure>
+        {count > 1 && (
+          <div className="promo-banner__nav">
+            <button type="button" className="promo-banner__arrow" onClick={() => go(index - 1, -1)} aria-label="Anúncio anterior">
+              ‹
+            </button>
+            <div className="promo-banner__dots" role="tablist" aria-label="Escolher anúncio">
+              {promos.map((p, i) => (
+                <button
+                  key={p.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={p.title}
+                  className={`promo-banner__dot${i === index ? ' is-active' : ''}`}
+                  onClick={() => go(i, i > index ? 1 : -1)}
+                >
+                  {i === index && (
+                    <span
+                      key={`${index}-${paused}`}
+                      className="promo-banner__dot-fill"
+                      style={{
+                        animationDuration: `${promo.duration || interval}ms`,
+                        animationPlayState: paused || reduceMotion ? 'paused' : 'running',
+                      }}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="promo-banner__arrow" onClick={() => go(index + 1, 1)} aria-label="Próximo anúncio">
+              ›
+            </button>
+          </div>
         )}
       </div>
     </section>

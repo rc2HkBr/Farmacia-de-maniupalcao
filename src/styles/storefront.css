@@ -3141,27 +3141,38 @@ html[data-client='vivinaturalis'] .billing-preview {
   min-width: 0;
 }
 
-/* ── Anúncio de produto em destaque (PromoBanner, brand.copy.promo) ── */
+/* ── Anúncios em destaque (PromoBanner, brand.copy.promos) ── */
 .promo-banner {
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
 }
-
 .promo-banner__card {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3.5rem);
+  min-height: clamp(520px, 46vw, 600px);
   overflow: hidden;
-  padding: clamp(1.75rem, 4vw, 3.25rem);
+  padding: clamp(1.75rem, 4vw, 3.25rem) clamp(1.75rem, 4vw, 3.25rem) clamp(3.5rem, 6vw, 4.25rem);
   border-radius: var(--radius-lg, 22px);
-  background:
-    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--promo-ink) 35%, transparent) 0, transparent 55%),
-    radial-gradient(circle at 10% 110%, color-mix(in srgb, var(--promo-ink) 22%, transparent) 0, transparent 45%),
-    var(--promo-bg, #1F4D3A);
+  background: var(--promo-bg, #1F4D3A);
   color: #fff;
+  isolation: isolate;
+  transition: background-color 0.6s ease;
 }
-
+.promo-banner__glow {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 80% 25%, color-mix(in srgb, var(--promo-ink) 38%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 15% 95%, color-mix(in srgb, var(--promo-ink) 24%, transparent) 0, transparent 35%);
+  animation: promo-glow 14s ease-in-out infinite alternate;
+}
+@keyframes promo-glow {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(-4%, 3%, 0) rotate(8deg); }
+}
 .promo-banner__eyebrow {
   display: inline-block;
   padding: 0.35rem 0.8rem;
@@ -3173,7 +3184,6 @@ html[data-client='vivinaturalis'] .billing-preview {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
 .promo-banner__title {
   margin: 1rem 0 0;
   font-family: var(--font-display);
@@ -3181,24 +3191,21 @@ html[data-client='vivinaturalis'] .billing-preview {
   line-height: 1.02;
   letter-spacing: -0.02em;
 }
-
 .promo-banner__title em {
   display: block;
+  font-style: normal;
+  font-size: 0.55em;
+  line-height: 1.15;
   margin-top: 0.4rem;
   color: var(--promo-ink);
-  font-size: 0.55em;
-  font-style: normal;
-  line-height: 1.15;
 }
-
 .promo-banner__text {
-  max-width: 34rem;
   margin: 1.1rem 0 0;
+  max-width: 34rem;
   color: rgba(255, 255, 255, 0.86);
   font-size: var(--fs-lg);
   line-height: 1.55;
 }
-
 .promo-banner__bullets {
   display: flex;
   flex-wrap: wrap;
@@ -3207,7 +3214,6 @@ html[data-client='vivinaturalis'] .billing-preview {
   padding: 0;
   list-style: none;
 }
-
 .promo-banner__bullets li {
   padding: 0.4rem 0.85rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -3215,12 +3221,7 @@ html[data-client='vivinaturalis'] .billing-preview {
   font-size: var(--fs-sm);
   font-weight: 600;
 }
-
-.promo-banner__bullets li::before {
-  content: '✓ ';
-  color: var(--promo-ink);
-}
-
+.promo-banner__bullets li::before { content: '✓ '; color: var(--promo-ink); }
 .promo-banner__actions {
   display: flex;
   flex-wrap: wrap;
@@ -3228,7 +3229,6 @@ html[data-client='vivinaturalis'] .billing-preview {
   gap: 0.75rem;
   margin-top: 1.75rem;
 }
-
 .promo-banner__cta {
   display: inline-flex;
   align-items: center;
@@ -3242,83 +3242,160 @@ html[data-client='vivinaturalis'] .billing-preview {
   box-shadow: 0 10px 30px color-mix(in srgb, var(--promo-ink) 45%, transparent);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
-.promo-banner__cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px color-mix(in srgb, var(--promo-ink) 60%, transparent);
-}
-
-.promo-banner__cta:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
+.promo-banner__cta span { transition: transform 0.2s ease; }
+.promo-banner__cta:hover { transform: translateY(-2px); box-shadow: 0 14px 36px color-mix(in srgb, var(--promo-ink) 60%, transparent); }
+.promo-banner__cta:hover span { transform: translateX(4px); }
+.promo-banner__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .promo-banner__secondary {
   color: #fff !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
-
 .promo-banner__secondary:hover {
   border-color: rgba(255, 255, 255, 0.7) !important;
   background: rgba(255, 255, 255, 0.08) !important;
   color: #fff !important;
 }
-
 .promo-banner__disclaimer {
   margin: 1rem 0 0;
-  color: rgba(255, 255, 255, 0.6);
   font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.6);
 }
 
+/* Mídia (vídeo ou foto) */
+.promo-banner__stage {
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+}
 .promo-banner__media {
   position: relative;
-  justify-self: center;
-  width: min(100%, 300px);
   margin: 0;
-  transform: rotate(2.5deg);
+  width: min(100%, 300px);
+  aspect-ratio: 9 / 14;
+  rotate: 2.5deg;
+  animation: promo-float 6s ease-in-out infinite;
 }
-
-.promo-banner__media img {
+@keyframes promo-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+.promo-banner__video,
+.promo-banner__still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  background: #000;
+}
+.promo-banner__video video,
+.promo-banner__still img {
   display: block;
   width: 100%;
-  aspect-ratio: 9 / 14;
+  height: 100%;
   object-fit: cover;
-  border: 4px solid rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
-
+.promo-banner__kenburns {
+  animation: promo-kenburns 12s ease-in-out infinite alternate;
+  transform-origin: 50% 40%;
+}
+@keyframes promo-kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-2%, -3%, 0); }
+}
+.promo-banner__video .video-sound__toggle {
+  position: absolute;
+  top: auto;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 2;
+}
 .promo-banner__badge {
   position: absolute;
   top: -0.9rem;
   left: -1rem;
+  z-index: 3;
   padding: 0.55rem 1rem;
   border-radius: 999px;
   background: #fff;
   color: var(--promo-bg);
-  font-size: var(--fs-sm);
   font-weight: 800;
+  font-size: var(--fs-sm);
   transform: rotate(-6deg);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  animation: promo-badge 2.8s ease-in-out infinite;
 }
+@keyframes promo-badge {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(-3deg) scale(1.06); }
+}
+
+/* Navegação */
+.promo-banner__nav {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.promo-banner__arrow {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.promo-banner__arrow:hover { background: rgba(255, 255, 255, 0.2); }
+.promo-banner__dots { display: flex; gap: 0.4rem; }
+.promo-banner__dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.35s ease;
+}
+.promo-banner__dot.is-active { width: 2.4rem; }
+.promo-banner__dot-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--promo-ink);
+  transform-origin: left;
+  animation: promo-progress linear forwards;
+}
+@keyframes promo-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.promo-banner__arrow:focus-visible,
+.promo-banner__dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @media (max-width: 767px) {
-  .promo-banner__card {
-    grid-template-columns: 1fr;
-  }
-
-  .promo-banner__media {
-    order: -1;
-    width: min(70%, 240px);
-  }
+  .promo-banner__card { grid-template-columns: 1fr; min-height: 0; }
+  .promo-banner__stage { order: -1; }
+  .promo-banner__media { width: min(62%, 230px); }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .promo-banner__cta {
-    transition: none;
-  }
-
-  .promo-banner__cta:hover {
-    transform: none;
-  }
+  .promo-banner__glow,
+  .promo-banner__media,
+  .promo-banner__kenburns,
+  .promo-banner__badge { animation: none; }
+  .promo-banner__cta,
+  .promo-banner__cta span { transition: none; }
+  .promo-banner__cta:hover,
+  .promo-banner__cta:hover span { transform: none; }
 }
