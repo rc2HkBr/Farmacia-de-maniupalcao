@@ -302,6 +302,26 @@
   text-transform: uppercase;
 }
 
+/* O modal de informações usa o fundo claro/escuro do tema, independente da
+   seção escura da página de produto. Sem isso, o texto herdava o creme do
+   hero e ficava ilegível sobre o fundo claro. */
+.modal__dialog .size-table {
+  color: var(--text-primary);
+}
+
+.modal__dialog .size-table th,
+.modal__dialog .size-table td {
+  color: var(--text-primary);
+}
+
+.modal__dialog .size-table th {
+  background: var(--bg-surface);
+}
+
+.modal__dialog .size-table td {
+  background: var(--bg-primary);
+}
+
 .drawer-backdrop {
   position: fixed;
   inset: 0;

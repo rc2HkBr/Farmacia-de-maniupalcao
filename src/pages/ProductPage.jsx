@@ -793,7 +793,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
       <Modal isOpen={infoModalOpen} onOpenChange={setInfoModalOpen}>
         <Modal.Backdrop>
           <Modal.Container size="lg" placement="center">
-            <Modal.Dialog className="rounded-sm border border-[var(--border-strong)] bg-[var(--bg-primary)]">
+            <Modal.Dialog className="rounded-sm border border-[var(--border-strong)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
               <Modal.Header className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <Modal.Heading className="display-heading" style={{ fontSize: '1.5rem' }}>
                   Informações — {product.name}
