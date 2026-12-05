@@ -4546,3 +4546,200 @@ html[data-client='vivinaturalis'] .vivi-hero__social strong {
     width: min(100%, 360px);
   }
 }
+
+/* ==========================================================================
+   Mostruário 3D do hero (ViviShowcase3D, brand.copy.showcase3d)
+   ========================================================================== */
+html[data-client='vivinaturalis'] .vivi3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 38%, #fffaf2 0%, #f1e7d8 55%, #e3d4bf 100%);
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__frame--product:has(.vivi3d)::after {
+  background: linear-gradient(180deg, rgba(9, 20, 14, 0) 62%, rgba(9, 20, 14, 0.38) 100%);
+}
+
+html[data-client='vivinaturalis'] .vivi3d__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s ease;
+}
+
+html[data-client='vivinaturalis'] .vivi3d.is-ready .vivi3d__fallback {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+html[data-client='vivinaturalis'] .vivi3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  animation: vivi3dIn 0.9s ease forwards;
+}
+
+html[data-client='vivinaturalis'] .vivi3d-canvas:active {
+  cursor: grabbing;
+}
+
+@keyframes vivi3dIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-client='vivinaturalis'] .vivi3d__badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 3;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vivi-coral);
+  color: #2a1511;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 22px -12px rgba(42, 21, 17, 0.6);
+}
+
+html[data-client='vivinaturalis'] .vivi3d__hint {
+  position: absolute;
+  top: 1.1rem;
+  right: 1rem;
+  z-index: 3;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(31, 58, 46, 0.72);
+  color: #fbf8f2;
+  font-size: 0.66rem;
+  font-weight: 600;
+  pointer-events: none;
+  animation: vivi3dHint 2.4s ease-in-out infinite;
+}
+
+@keyframes vivi3dHint {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-6px); }
+}
+
+html[data-client='vivinaturalis'] .vivi3d__picker {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 6.6rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__chip {
+  padding: 0.3rem 0.62rem;
+  border: 1px solid rgba(31, 58, 46, 0.18);
+  border-radius: 999px;
+  background: rgba(251, 248, 242, 0.7);
+  color: #1f3a2e;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__chip:hover {
+  transform: translateY(-1px);
+}
+
+html[data-client='vivinaturalis'] .vivi3d__chip.is-active {
+  border-color: #1f3a2e;
+  background: #1f3a2e;
+  color: #fbf8f2;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__card {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(27, 77, 58, 0.12);
+  border-radius: 16px;
+  background: rgba(251, 248, 242, 0.94);
+  color: var(--vivi-green);
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.55);
+  animation: vivi3dCard 0.5s ease;
+}
+
+@keyframes vivi3dCard {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-client='vivinaturalis'] .vivi3d__card strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__card > span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-client='vivinaturalis'] .vivi3d__card em {
+  margin-top: 0.15rem;
+  color: var(--accent-electric-text);
+  font-size: 0.64rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='vivinaturalis'] .vivi3d-canvas,
+  html[data-client='vivinaturalis'] .vivi3d__hint,
+  html[data-client='vivinaturalis'] .vivi3d__card {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Botão secundário dos anúncios: texto claro sobre o card colorido */
+html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__secondary {
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  background: transparent !important;
+}
+
+html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__secondary:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}

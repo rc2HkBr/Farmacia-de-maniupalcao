@@ -10,6 +10,7 @@ import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { MutedVideo } from '../components/MutedVideo.jsx';
 import { PromoBanner } from '../components/PromoBanner.jsx';
 import { Link } from '../components/Link.jsx';
+import { ViviShowcase3D } from '../components/vivi3d/ViviShowcase3D.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 
 const IconCheck = () => (
@@ -171,7 +172,7 @@ export function ViviHomePage({ onOpenCart }) {
   const settings = data?.settings || {};
   const categories = (data?.categories || []).filter((category) => category.active !== false);
   const bestsellers = data?.sections?.bestsellers || [];
-  const showcase = useMemo(() => {
+  const showcaseAll = useMemo(() => {
     const lists = [
       data?.sections?.bestsellers,
       data?.sections?.featured,
@@ -200,8 +201,9 @@ export function ViviHomePage({ onOpenCart }) {
       seen.add(product.id);
       merged.push(product);
     });
-    return merged.slice(0, 8);
+    return merged;
   }, [data]);
+  const showcase = useMemo(() => showcaseAll.slice(0, 8), [showcaseAll]);
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
@@ -300,21 +302,30 @@ export function ViviHomePage({ onOpenCart }) {
 
           <div className="vivi-hero__media">
             <div className="vivi-hero__frame vivi-hero__frame--product">
-              <Link href={heroProductLink} className="vivi-hero__product-link">
-                <img
-                  src={heroProductImage}
-                  alt={heroProductName}
-                  width="720"
-                  height="900"
-                  fetchPriority="high"
+              {brand.copy.showcase3d?.length ? (
+                <ViviShowcase3D
+                  items={brand.copy.showcase3d}
+                  products={showcaseAll}
+                  fallback={heroProductImage}
+                  accent={brand.colors?.electric}
                 />
-                <span className="vivi-hero__product-badge">Mais vendido</span>
-                <span className="vivi-hero__product-card">
-                  <strong>{heroProductName}</strong>
-                  <span>{heroProductPrice}</span>
-                  <em>Ver produto</em>
-                </span>
-              </Link>
+              ) : (
+                <Link href={heroProductLink} className="vivi-hero__product-link">
+                  <img
+                    src={heroProductImage}
+                    alt={heroProductName}
+                    width="720"
+                    height="900"
+                    fetchPriority="high"
+                  />
+                  <span className="vivi-hero__product-badge">Mais vendido</span>
+                  <span className="vivi-hero__product-card">
+                    <strong>{heroProductName}</strong>
+                    <span>{heroProductPrice}</span>
+                    <em>Ver produto</em>
+                  </span>
+                </Link>
+              )}
             </div>
             <p className="vivi-hero__caption">Manipulação própria em Unaí-MG</p>
           </div>

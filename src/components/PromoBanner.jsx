@@ -43,7 +43,7 @@ function PromoMedia({ promo }) {
   return (
     <div className="promo-banner__still">
       <img
-        className="promo-banner__kenburns"
+        className={promo.aspect ? 'promo-banner__kenburns promo-banner__kenburns--soft' : 'promo-banner__kenburns'}
         src={promo.image}
         alt={promo.imageAlt || promo.title}
         loading="lazy"
@@ -185,6 +185,7 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
             <motion.figure
               key={`media-${index}`}
               className="promo-banner__media"
+              style={promo.aspect ? { aspectRatio: promo.aspect, width: 'min(100%, 340px)' } : undefined}
               custom={dir}
               variants={reduceMotion ? undefined : mediaVariants}
               initial="initial"
