@@ -182,9 +182,22 @@ export default {
     },
     // Mesmas embalagens em 3D girável (arrastar / tocar) no card da fórmula.
     formula3d: {
+      capsula: {
+        kind: 'capsule',
+        name: 'Cápsula manipulada',
+        cap: '#2fae5a',
+        body: '#f4f2ee',
+        powder: '#f3ead8',
+        backdrop: '#cfe8d6',
+        glow: '#f1faf3',
+        rim: '#2fae5a',
+      },
       creme: {
         kind: 'cream',
         fill: 'cream',
+        backdrop: '#f3d6c8',
+        glow: '#fff6ef',
+        rim: '#E87363',
         name: 'Creme manipulado',
         labelName: 'Creme',
         subtitle: 'Fórmula personalizada',
@@ -196,6 +209,9 @@ export default {
       gel: {
         kind: 'cream',
         fill: 'gel',
+        backdrop: '#bcd8f2',
+        glow: '#f2f8ff',
+        rim: '#3f8fd8',
         name: 'Gel manipulado',
         labelName: 'Gel',
         subtitle: 'Fórmula personalizada',

@@ -548,10 +548,42 @@ html[data-theme='dark'] .formula-magistral {
   inset: 0;
 }
 
+@property --pkg3d-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --pkg3d-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* mesmo visual do mostruário do hero: fundo na cor do produto + círculo de luz */
 .pkg3d {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(70% 90% at 50% 45%, color-mix(in srgb, var(--pkg3d-glow) 70%, var(--pkg3d-bg)) 0%, color-mix(in srgb, var(--pkg3d-glow) 30%, var(--pkg3d-bg)) 45%, var(--pkg3d-bg) 80%),
+    var(--pkg3d-bg);
+  transition: --pkg3d-bg 0.6s ease, --pkg3d-glow 0.6s ease;
+}
+
+.pkg3d__orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .pkg3d__fallback {
@@ -563,6 +595,11 @@ html[data-theme='dark'] .formula-magistral {
   padding: 10px 14px;
   object-fit: contain;
   transition: opacity 0.4s ease;
+}
+
+div.pkg3d__fallback {
+  display: grid;
+  place-items: center;
 }
 
 .pkg3d.is-ready .pkg3d__fallback {
@@ -594,8 +631,8 @@ html[data-theme='dark'] .formula-magistral {
   bottom: 8px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(30, 58, 44, 0.08);
-  color: rgba(30, 58, 44, 0.7);
+  background: rgba(255, 255, 255, 0.7);
+  color: rgba(30, 58, 44, 0.8);
   font-size: 10px;
   font-weight: 600;
   pointer-events: none;

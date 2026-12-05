@@ -13,7 +13,7 @@ function supportsWebGL() {
  * Uma embalagem 3D girável (arrastar / tocar). Mostra `fallback` (imagem)
  * até o Three.js carregar ou se não houver WebGL.
  */
-export function PackageViewer3D({ config, fallback, className = '' }) {
+export function PackageViewer3D({ config, fallback, className = '', open = false }) {
   const hostRef = useRef(null);
   const viewerRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -42,6 +42,10 @@ export function PackageViewer3D({ config, fallback, className = '' }) {
     };
   }, [config]);
 
+  useEffect(() => {
+    viewerRef.current?.setOpen?.(open);
+  }, [open, ready]);
+
   useEffect(
     () => () => {
       viewerRef.current?.dispose();
@@ -51,8 +55,17 @@ export function PackageViewer3D({ config, fallback, className = '' }) {
   );
 
   return (
-    <div className={`pkg3d${ready ? ' is-ready' : ''} ${className}`.trim()}>
-      {fallback && <img className="pkg3d__fallback" src={fallback} alt="" aria-hidden="true" />}
+    <div
+      className={`pkg3d${ready ? ' is-ready' : ''} ${className}`.trim()}
+      style={
+        config?.backdrop
+          ? { '--pkg3d-bg': config.backdrop, '--pkg3d-glow': config.glow || '#fffaf2' }
+          : undefined
+      }
+    >
+      {config?.backdrop && <span className="pkg3d__orb" aria-hidden="true" />}
+      {fallback && typeof fallback === 'string' && <img className="pkg3d__fallback" src={fallback} alt="" aria-hidden="true" />}
+      {fallback && typeof fallback !== 'string' && <div className="pkg3d__fallback">{fallback}</div>}
       <div ref={hostRef} className="pkg3d__host" />
       {ready && <span className="pkg3d__hint" aria-hidden="true">↔ arraste</span>}
     </div>

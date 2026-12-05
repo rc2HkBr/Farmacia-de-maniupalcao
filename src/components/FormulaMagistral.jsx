@@ -242,7 +242,16 @@ export function FormulaMagistral() {
             <PackageViewer3D
               className="fm-3d"
               config={brand.copy.formula3d[form.id]}
-              fallback={brand.copy.formulaVisuals?.[form.id]}
+              open={capsuleOpen}
+              fallback={
+                brand.copy.formulaVisuals?.[form.id] || (
+                  <div className="fm-caps" aria-hidden="true">
+                    <span className="fm-half fm-h1" />
+                    <span className="fm-half fm-h2" />
+                    <span className="fm-powder" />
+                  </div>
+                )
+              }
             />
           ) : brand.copy?.formulaVisuals?.[form.id] ? (
             // creme/gel: foto renderizada da embalagem (brand.copy.formulaVisuals)

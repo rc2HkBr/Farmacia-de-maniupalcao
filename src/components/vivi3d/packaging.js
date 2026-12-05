@@ -643,7 +643,7 @@ function creamSurface(radius, baseY, { peak = 1.0, swirl = 0.2, gel = false } = 
 function buildCreamJar(cfg) {
   const g = new THREE.Group();
   g.name = 'cream';
-  const jarColor = cfg.body || '#fbfaf7';
+  const jarColor = cfg.body || '#efebe4';
   const R = 3.25;
   const H = 3.0;
   // parede externa + borda + parede interna (pote aberto)
@@ -667,9 +667,10 @@ function buildCreamJar(cfg) {
     lathe(profile),
     new THREE.MeshPhysicalMaterial({
       color: jarColor,
-      roughness: 0.2,
-      clearcoat: 1,
-      clearcoatRoughness: 0.06,
+      roughness: 0.42,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 0.6,
       side: THREE.DoubleSide,
     }),
   );
@@ -688,20 +689,20 @@ function buildCreamJar(cfg) {
           transmission: 0.55,
           thickness: 1.2,
           ior: 1.34,
-          clearcoat: 1,
-          clearcoatRoughness: 0.02,
+          clearcoat: 0.6,
+          clearcoatRoughness: 0.12,
           attenuationColor: new THREE.Color(cfg.fillColor || '#cfe8ff'),
           attenuationDistance: 1.5,
         })
       : new THREE.MeshPhysicalMaterial({
-          color: cfg.fillColor || '#ffffff',
-          roughness: 0.24,
-          clearcoat: 1,
-          clearcoatRoughness: 0.03,
-          sheen: 0.25,
-          sheenRoughness: 0.3,
+          color: cfg.fillColor || '#f6f3ee',
+          roughness: 0.38,
+          clearcoat: 0.45,
+          clearcoatRoughness: 0.22,
+          sheen: 0.15,
+          sheenRoughness: 0.5,
           sheenColor: new THREE.Color('#ffffff'),
-          envMapIntensity: 1.1,
+          envMapIntensity: 0.55,
         }),
   );
   fill.receiveShadow = true;
@@ -746,7 +747,7 @@ function buildCreamJar(cfg) {
   lid.add(lidMesh);
   const liner = new THREE.Mesh(
     new THREE.CircleGeometry(2.98, 96),
-    new THREE.MeshPhysicalMaterial({ color: '#fbfbf8', roughness: 0.3, clearcoat: 0.6 }),
+    new THREE.MeshPhysicalMaterial({ color: '#efece6', roughness: 0.55, clearcoat: 0.2, envMapIntensity: 0.5 }),
   );
   liner.rotation.x = Math.PI / 2; // virado para dentro da tampa
   liner.position.y = 0.84;
@@ -925,6 +926,99 @@ function buildBox(cfg) {
   return g;
 }
 
+/* ───────────────────────── cápsula (abre e mostra o pó) ───────────────────────── */
+
+function halfCapsule(r, len, thickness = 0.06) {
+  // casca: hemisfério na ponta + cilindro aberto na outra extremidade
+  const pts = [];
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * (Math.PI / 2);
+    pts.push([r * Math.sin(a), r - r * Math.cos(a)]);
+  }
+  pts.push([r, r + len]);
+  pts.push([r - thickness, r + len]);
+  for (let i = 24; i >= 0; i--) {
+    const a = (i / 24) * (Math.PI / 2);
+    pts.push([(r - thickness) * Math.sin(a), r - (r - thickness) * Math.cos(a) + thickness]);
+  }
+  return lathe(pts, 96);
+}
+
+function buildCapsuleSingle(cfg) {
+  const g = new THREE.Group();
+  g.name = 'capsule';
+  const r = 1.15;
+  const gelatin = (color) =>
+    new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 0.2,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.15,
+      envMapIntensity: 0.6,
+      side: THREE.DoubleSide,
+    });
+  const axis = new THREE.Group(); // eixo da cápsula (horizontal, levemente inclinado)
+  const body = new THREE.Mesh(halfCapsule(r, 2.7), gelatin(cfg.body || '#f4f2ee'));
+  body.castShadow = true;
+  const cap = new THREE.Mesh(halfCapsule(r + 0.06, 2.3), gelatin(cfg.cap || '#2fae5a'));
+  cap.castShadow = true;
+  // as duas metades se encaram: o corpo aponta para -y e a tampa para +y
+  const bodyHolder = new THREE.Group();
+  // corpo: ponta embaixo, abertura para cima (+y)
+  bodyHolder.add(body);
+  const capHolder = new THREE.Group();
+  capHolder.add(cap);
+  axis.add(bodyHolder, capHolder);
+
+  // pó da fórmula (aparece no vão quando a cápsula abre)
+  const powderMat = new THREE.MeshStandardMaterial({ color: cfg.powder || '#f3ead8', roughness: 0.95 });
+  const grains = 140;
+  const powder = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), powderMat, grains);
+  const seeds = [];
+  for (let i = 0; i < grains; i++) {
+    seeds.push({
+      a: Math.random() * TAU,
+      rr: Math.sqrt(Math.random()) * (r - 0.15),
+      y: Math.random(),
+      s: 0.6 + Math.random() * 0.9,
+    });
+  }
+  axis.add(powder);
+
+  const overlapClosed = 1.15; // quanto a tampa cobre o corpo fechada
+  const bodyLen = r + 2.7;
+  const capLen = r + 0.06 + 2.3;
+  const m = new THREE.Object3D();
+  g.userData.setOpen = (t) => {
+    const gap = t * 2.9;
+    bodyHolder.position.y = -bodyLen + 0;
+    // fechado: tampa sobrepõe o corpo em overlapClosed; aberto: afasta "gap"
+    capHolder.position.y = -overlapClosed + gap;
+    capHolder.rotation.x = Math.PI; // abertura voltada para -y
+    capHolder.position.y += capLen;
+    // grãos de pó entre as metades, espalhando conforme abre
+    for (let i = 0; i < grains; i++) {
+      const sd = seeds[i];
+      const spread = 1 + t * 0.25;
+      // grãos no vão entre o corpo (abertura em y=0) e a tampa (abertura em gap-overlap)
+      const top = Math.max(0.05, gap - overlapClosed);
+      m.position.set(Math.cos(sd.a) * sd.rr * spread, -0.25 + sd.y * (top + 0.3), Math.sin(sd.a) * sd.rr * spread);
+      m.scale.setScalar(t < 0.05 ? 0.0001 : sd.s * Math.min(1, t * 1.6));
+      m.updateMatrix();
+      powder.setMatrixAt(i, m.matrix);
+    }
+    powder.instanceMatrix.needsUpdate = true;
+  };
+  g.userData.setOpen(0);
+  // deita a cápsula e inclina como no desenho original
+  axis.rotation.z = Math.PI / 2 - 0.32;
+  axis.position.y = r + 0.9;
+  g.add(axis);
+  g.userData.height = 2 * r + 1.8;
+  g.userData.radius = 3.6;
+  return g;
+}
+
 export function buildPackage(cfg) {
   const builders = {
     dropper: buildDropper,
@@ -932,6 +1026,7 @@ export function buildPackage(cfg) {
     cream: buildCreamJar,
     bottle: buildBottle,
     box: buildBox,
+    capsule: buildCapsuleSingle,
     tub: buildTub,
   };
   const group = (builders[cfg.kind] || buildTub)(cfg);
