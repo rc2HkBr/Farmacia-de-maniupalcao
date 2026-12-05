@@ -217,7 +217,7 @@ export function drawFrontLabel(cfg, w = 2048, h = 900, focus = 0.5) {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -264,7 +264,7 @@ export function drawBackLabel(cfg, w = 1400, h = 900) {
   ctx.fillText('Farmácia de manipulação · Unaí-MG', x0, Math.min(y + h * 0.09, h * 0.94));
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -285,11 +285,13 @@ function plastic(color, { gloss = 0.5, rough = 0.32 } = {}) {
 }
 
 function labelMaterial(map) {
+  // papel laminado: pouco reflexo do ambiente para a cor do rótulo não desbotar
   return new THREE.MeshPhysicalMaterial({
     map,
-    roughness: 0.48,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.3,
+    roughness: 0.62,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.35,
     side: THREE.FrontSide,
   });
 }
@@ -341,7 +343,7 @@ function buildTub(cfg) {
   front.castShadow = true;
   g.add(front);
   const back = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.018, 4.018, labelH, 120, 1, true, Math.PI - 1.15, 2.3),
+    new THREE.CylinderGeometry(4.018, 4.018, labelH, 120, 1, true, 1.95, Math.PI * 2 - 3.9),
     labelMaterial(drawBackLabel(cfg, 1400, 740)),
   );
   back.position.y = labelY;
@@ -393,13 +395,6 @@ function buildTub(cfg) {
     g.add(tor);
   }
 
-  // lacre (selo de garantia) entre tampa e pote
-  const seal = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.17, 4.17, 0.34, 160, 1, true, -0.25, 0.5),
-    new THREE.MeshPhysicalMaterial({ color: cfg.label?.accent || '#E87363', roughness: 0.35, clearcoat: 0.6 }),
-  );
-  seal.position.y = capBottom + 0.05;
-  g.add(seal);
 
   g.userData.height = capTop + 0.05;
   g.userData.radius = 4.17;
@@ -613,11 +608,12 @@ export function buildCapsules(count = 7, colors = ['#E87363', '#f6f2ea']) {
   const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
   for (let i = 0; i < count; i++) {
     const cap = new THREE.Mesh(geo, mat);
-    const ang = (i / count) * TAU + Math.random() * 0.4;
+    // espalhadas num arco atrás do produto (de 100° a 260°, visto da câmera)
+    const ang = Math.PI * (0.55 + (i / Math.max(1, count - 1)) * 0.9);
     cap.userData = {
       ang,
-      radius: 7.2 + Math.random() * 1.6,
-      y: 2 + Math.random() * 8,
+      radius: 7.5 + Math.random() * 2.5,
+      y: 1.5 + Math.random() * 8,
       speed: 0.12 + Math.random() * 0.12,
       spin: new THREE.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.8),
       bob: Math.random() * TAU,
@@ -629,7 +625,7 @@ export function buildCapsules(count = 7, colors = ['#E87363', '#f6f2ea']) {
   g.userData.tick = (t, dt) => {
     for (const cap of g.children) {
       const u = cap.userData;
-      const ang = u.ang + t * u.speed;
+      const ang = u.ang + Math.sin(t * u.speed + u.bob) * 0.35;
       cap.position.set(Math.sin(ang) * u.radius, u.y + Math.sin(t * 0.9 + u.bob) * 0.35, Math.cos(ang) * u.radius);
       cap.rotation.x += u.spin.x * dt;
       cap.rotation.y += u.spin.y * dt;

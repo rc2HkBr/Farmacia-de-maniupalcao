@@ -33,6 +33,7 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
           items,
           reducedMotion,
           accent,
+          frame: { top: 0.13, bottom: 0.22 },
           onChange: setIndex,
           onInteract: () => setHint(false),
         }),
@@ -59,7 +60,15 @@ export function ViviShowcase3D({ items = [], products = [], fallback, accent = '
   const href = `/produto/${encodeURIComponent(item.slug || '')}`;
 
   return (
-    <div className={`vivi3d${ready ? ' is-ready' : ''}`}>
+    <div
+      className={`vivi3d${ready ? ' is-ready' : ''}`}
+      style={{
+        '--vivi3d-bg': item.backdrop || '#efe4d4',
+        '--vivi3d-glow': item.glow || '#fffaf2',
+        '--vivi3d-accent': item.label?.accent || accent,
+      }}
+    >
+      <span className="vivi3d__orb" aria-hidden="true" />
       {fallback && (
         <img className="vivi3d__fallback" src={fallback} alt="" width="720" height="900" fetchPriority="high" aria-hidden={ready} />
       )}

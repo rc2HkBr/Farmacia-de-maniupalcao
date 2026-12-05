@@ -181,6 +181,8 @@ export default {
       {
         slug: 'shake-morosil',
         name: 'Shake Morosil',
+        backdrop: '#f3d6c8',
+        glow: '#fff6ef',
         short: 'Shake Morosil',
         badge: 'Mais vendido',
         kind: 'tub',
@@ -196,6 +198,8 @@ export default {
       },
       {
         slug: 'progo',
+        backdrop: '#f0a65e',
+        glow: '#ffe2c2',
         name: 'ProGo',
         short: 'ProGo',
         badge: 'Lançamento',
@@ -213,6 +217,8 @@ export default {
       },
       {
         slug: 'creatina-clonapure',
+        backdrop: '#9fcfac',
+        glow: '#e9f7ec',
         name: 'Creatina Clonapure®',
         short: 'Clonapure',
         badge: 'Novidade',
@@ -229,6 +235,8 @@ export default {
       },
       {
         slug: 'serum-ghk-cu',
+        backdrop: '#bcd8f2',
+        glow: '#f2f8ff',
         name: 'Sérum GHK-Cu',
         short: 'GHK-Cu',
         badge: 'Skincare',
@@ -245,6 +253,8 @@ export default {
       },
       {
         slug: 'serum-veneno-de-cobra',
+        backdrop: '#e8c98f',
+        glow: '#fff4dc',
         name: 'Sérum Veneno de Cobra',
         short: 'Veneno de cobra',
         badge: 'Skincare',

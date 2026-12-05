@@ -1,13 +1,14 @@
 /**
- * Mostruário 3D da Vivi Naturalis: expositor giratório com as embalagens
- * dos produtos (brand.copy.showcase3d). Carregado sob demanda (import()).
+ * Mostruário 3D da Vivi Naturalis: a embalagem do produto flutua girando
+ * devagar, com sombra suave e luz de estúdio. Troca entre os produtos de
+ * brand.copy.showcase3d. Carregado sob demanda (import()).
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildCapsules, buildContactShadow, buildPackage, buildPedestal } from './packaging.js';
+import { buildCapsules, buildContactShadow, buildPackage } from './packaging.js';
 
 const easeOutBack = (t) => {
-  const c1 = 1.5;
+  const c1 = 1.4;
   const c3 = c1 + 1;
   return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
 };
@@ -36,41 +37,51 @@ function makeRenderer(canvas, { alpha = true, preserve = false } = {}) {
     preserveDrawingBuffer: preserve,
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  // Neutral preserva a cor real das embalagens e dos rótulos (o ACES desbota).
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   return renderer;
 }
 
-function studio(scene, renderer, { warm = '#ffe1d3' } = {}) {
+/** Luz de estúdio com contraste: key forte, fill fraco, recorte colorido. */
+function studio(scene, renderer, { rimColor = '#ffd8c8' } = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   pmrem.dispose();
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.42;
 
-  const key = new THREE.DirectionalLight('#fffaf3', 2.8);
-  key.position.set(-8, 13, 10);
+  const key = new THREE.DirectionalLight('#fff8ef', 3.4);
+  key.position.set(-7, 12, 11);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.camera.left = -16;
-  key.shadow.camera.right = 16;
+  key.shadow.camera.left = -14;
+  key.shadow.camera.right = 14;
   key.shadow.camera.top = 16;
   key.shadow.camera.bottom = -10;
   key.shadow.camera.far = 60;
-  key.shadow.radius = 9;
-  key.shadow.blurSamples = 16;
+  key.shadow.radius = 10;
+  key.shadow.blurSamples = 20;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(warm, 2.2);
-  rim.position.set(9, 6, -7);
+  // recorte nas bordas (desenha o contorno da embalagem contra o fundo)
+  const rim = new THREE.DirectionalLight(rimColor, 3.0);
+  rim.position.set(10, 7, -8);
   scene.add(rim);
+  const rim2 = new THREE.DirectionalLight('#ffffff', 1.4);
+  rim2.position.set(-10, 4, -6);
+  scene.add(rim2);
 
-  const fill = new THREE.HemisphereLight('#f7fbff', '#2a3d33', 0.45);
+  const fill = new THREE.HemisphereLight('#ffffff', '#3b3026', 0.35);
   scene.add(fill);
-  return { key, rim, fill };
+  return { key, rim, rim2, fill };
+}
+
+function packHeight(pack) {
+  return pack.userData.height * pack.scale.y;
 }
 
 /**
@@ -81,9 +92,18 @@ function studio(scene, renderer, { warm = '#ffe1d3' } = {}) {
  *   interval: ms entre produtos
  *   onChange(index): produto atual mudou
  *   onInteract(): primeira vez que a pessoa arrasta
+ *   frame: { top, bottom } fração do quadro coberta por botões/card (0–1)
  */
 export async function createShowcase(host, opts = {}) {
-  const { items = [], reducedMotion = false, interval = 6500, onChange, onInteract, accent = '#E87363' } = opts;
+  const {
+    items = [],
+    reducedMotion = false,
+    interval = 6500,
+    onChange,
+    onInteract,
+    accent = '#E87363',
+    frame = { top: 0.12, bottom: 0.24 },
+  } = opts;
   await fontsReady();
 
   const canvas = document.createElement('canvas');
@@ -91,18 +111,29 @@ export async function createShowcase(host, opts = {}) {
   host.appendChild(canvas);
   const renderer = makeRenderer(canvas);
   const scene = new THREE.Scene();
-  studio(scene, renderer);
+  const lights = studio(scene, renderer);
 
-  const camera = new THREE.PerspectiveCamera(28, 4 / 5, 0.1, 200);
-  const target = new THREE.Vector3(0, 1.6, 0);
+  const camera = new THREE.PerspectiveCamera(24, 4 / 5, 0.1, 200);
+  const target = new THREE.Vector3();
+  const desiredTarget = new THREE.Vector3();
+  let dist = 40;
+  let desiredDist = 40;
 
-  const stage = new THREE.Group();
-  scene.add(stage);
-  const pedestal = buildPedestal({ trim: accent });
-  stage.add(pedestal);
+  // chão invisível: só recebe a sombra
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.ShadowMaterial({ color: '#2b1d12', opacity: 0.18 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
   const turntable = new THREE.Group();
-  stage.add(turntable);
-  const capsules = buildCapsules(8, [accent, '#f6f2ea']);
+  scene.add(turntable);
+  const contact = buildContactShadow(4.2, 0.55);
+  scene.add(contact);
+  const capsules = buildCapsules(6, [accent, '#fbf7f0']);
+  capsules.scale.setScalar(0.9);
   scene.add(capsules);
 
   const cache = new Map();
@@ -123,7 +154,7 @@ export async function createShowcase(host, opts = {}) {
   let outgoing = null;
   let swapT = 1;
   let lastSwitch = performance.now();
-  let rotY = -0.35;
+  let rotY = -0.45;
   let velocity = 0;
   let dragging = false;
   let lastX = 0;
@@ -135,22 +166,36 @@ export async function createShowcase(host, opts = {}) {
   let raf = 0;
   const clock = new THREE.Clock();
 
+  /** Enquadra o produto atual na área livre (entre botões e card). */
+  function frameFor(pack) {
+    const h = packHeight(pack);
+    const r = pack.userData.radius * pack.scale.x;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const free = Math.max(0.4, 1 - frame.top - frame.bottom);
+    // altura visível necessária para o produto ocupar ~78% da área livre
+    const needH = (h + 1.6) / (free * 0.78);
+    const needW = (r * 2 + 2.4) / 0.82;
+    const dH = needH / 2 / Math.tan(vFov / 2);
+    const dW = needW / 2 / (Math.tan(vFov / 2) * camera.aspect);
+    desiredDist = Math.max(dH, dW);
+    // desloca o alvo para o produto ficar centrado na área livre
+    const visibleH = 2 * desiredDist * Math.tan(vFov / 2);
+    const offset = (frame.bottom - frame.top) / 2 * visibleH;
+    desiredTarget.set(0, h * 0.5 + 0.4 - offset, 0);
+  }
+
   function resize() {
     const w = host.clientWidth || 400;
     const h = host.clientHeight || 500;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // enquadra pote + expositor em qualquer proporção
-    const fitH = 22;
-    const fitW = 15.5;
-    const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const distH = fitH / 2 / Math.tan(vFov / 2);
-    const distW = fitW / 2 / (Math.tan(vFov / 2) * camera.aspect);
-    camera.userData.dist = Math.max(distH, distW);
     camera.updateProjectionMatrix();
+    frameFor(current);
   }
   resize();
+  dist = desiredDist;
+  target.copy(desiredTarget);
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
@@ -161,13 +206,15 @@ export async function createShowcase(host, opts = {}) {
     outgoing = current;
     current = getPack(next);
     current.visible = true;
-    current.userData.dir = direction;
     index = next;
     swapT = reducedMotion ? 1 : 0;
     if (reducedMotion && outgoing) {
       outgoing.visible = false;
       outgoing = null;
     }
+    const rc = items[next].rim || items[next].label?.accent;
+    if (rc) lights.rim.color.set(rc).lerp(new THREE.Color('#ffffff'), 0.35);
+    frameFor(current);
     lastSwitch = performance.now();
     onChange?.(index);
     if (!running) renderOnce();
@@ -192,7 +239,7 @@ export async function createShowcase(host, opts = {}) {
     lastX = e.clientX;
     rotY += dx * 0.012;
     velocity = dx * 0.012 * 60;
-    lastSwitch = performance.now(); // não troca enquanto a pessoa interage
+    lastSwitch = performance.now();
     if (!running) renderOnce();
   };
   const onUp = () => {
@@ -221,46 +268,57 @@ export async function createShowcase(host, opts = {}) {
   };
   document.addEventListener('visibilitychange', onVis);
 
+  const baseScale = (pack) => pack.userData.cfg.scale || (pack.userData.cfg.kind === 'dropper' ? 1.05 : 1);
+
   function update(dt, t) {
-    // giro: automático + inércia do arraste
     if (!dragging) {
       velocity *= Math.pow(0.04, dt);
-      rotY += (reducedMotion ? 0 : 0.32) * dt + velocity * dt;
+      rotY += (reducedMotion ? 0 : 0.38) * dt + velocity * dt;
     }
     turntable.rotation.y = rotY;
 
-    // troca de produto
+    // flutuação
+    const lift = reducedMotion ? 0.5 : 0.55 + Math.sin(t * 1.25) * 0.22;
+
     if (swapT < 1) {
-      swapT = clamp01(swapT + dt / 0.9);
-      const tOut = clamp01(swapT / 0.45);
+      swapT = clamp01(swapT + dt / 0.95);
+      const tOut = clamp01(swapT / 0.42);
       if (outgoing) {
         const e = easeInCubic(tOut);
-        outgoing.position.y = e * 9;
-        outgoing.rotation.y = e * 2.4;
-        outgoing.scale.setScalar((outgoing.userData.cfg.scale || 1) * (1 - e * 0.65));
+        outgoing.position.y = lift + e * 10;
+        outgoing.rotation.y = e * 2.6;
+        outgoing.scale.setScalar(baseScale(outgoing) * (1 - e * 0.6));
         if (tOut >= 1) {
           outgoing.visible = false;
           outgoing.position.y = 0;
           outgoing.rotation.y = 0;
-          outgoing.scale.setScalar(outgoing.userData.cfg.scale || 1);
+          outgoing.scale.setScalar(baseScale(outgoing));
           outgoing = null;
         }
       }
-      const tIn = clamp01((swapT - 0.3) / 0.7);
+      const tIn = clamp01((swapT - 0.28) / 0.72);
       const e = easeOutBack(tIn);
-      current.position.y = (1 - e) * 10;
-      current.rotation.y = (1 - tIn) * -1.6;
-      current.scale.setScalar((current.userData.cfg.scale || 1) * (0.55 + 0.45 * e));
+      current.position.y = lift + (1 - e) * 11;
+      current.rotation.y = (1 - tIn) * -1.8;
+      current.scale.setScalar(baseScale(current) * (0.6 + 0.4 * e));
     } else {
-      current.position.y = reducedMotion ? 0 : Math.sin(t * 1.3) * 0.12 + 0.12;
+      current.position.y = lift;
+      current.rotation.x = reducedMotion ? 0 : Math.sin(t * 0.8) * 0.035;
     }
+
+    // sombra de contato acompanha a altura (mais longe = mais suave)
+    const k = 1 - clamp01((current.position.y - 0.3) / 6);
+    contact.material.opacity = 0.25 + 0.75 * k;
+    contact.scale.setScalar((current.userData.radius * current.scale.x) / 4.2 * (1.2 - 0.3 * k));
 
     capsules.userData.tick(reducedMotion ? 0 : t, reducedMotion ? 0 : dt);
 
-    // câmera com leve paralaxe do mouse
-    const dist = camera.userData.dist;
-    const yaw = tiltX * 0.12;
-    const pitch = 0.2 - tiltY * 0.06;
+    // câmera: aproxima suave quando o produto muda, leve paralaxe do mouse
+    const ease = reducedMotion ? 1 : 1 - Math.pow(0.015, dt);
+    dist += (desiredDist - dist) * ease;
+    target.lerp(desiredTarget, ease);
+    const yaw = tiltX * 0.14;
+    const pitch = 0.1 - tiltY * 0.05;
     const desired = new THREE.Vector3(
       Math.sin(yaw) * dist * Math.cos(pitch),
       target.y + Math.sin(pitch) * dist,
@@ -269,7 +327,6 @@ export async function createShowcase(host, opts = {}) {
     camera.position.lerp(desired, reducedMotion ? 1 : 1 - Math.pow(0.02, dt));
     camera.lookAt(target);
 
-    // troca automática
     if (!reducedMotion && !dragging && items.length > 1 && performance.now() - lastSwitch > interval) {
       show(index + 1, 1);
     }
@@ -289,7 +346,7 @@ export async function createShowcase(host, opts = {}) {
     raf = requestAnimationFrame(loop);
   }
 
-  camera.position.set(0, target.y + 3.5, camera.userData.dist);
+  camera.position.set(0, target.y + 2, dist);
   camera.lookAt(target);
   if (reducedMotion) {
     running = false;
@@ -327,17 +384,16 @@ export async function createShowcase(host, opts = {}) {
 
 /**
  * Foto de estúdio de uma embalagem (para o card/página do produto).
- * Devolve um Blob PNG. Usado só para gerar os arquivos em
- * clients/<slug>/public/assets/products/ (ver docs no topo do componente).
+ * Devolve um Blob PNG; usado para gerar os arquivos de
+ * clients/<slug>/public/assets/products/ e media/renders-3d/.
  */
-export async function renderStill(cfg, { width = 1200, height = 1600, background = ['#f6f1e8', '#e7dccb'], angle = -0.32, accent = '#E87363' } = {}) {
+export async function renderStill(cfg, { width = 1200, height = 1600, background = ['#f7f2ea', '#e6d9c6'], angle = -0.32 } = {}) {
   await fontsReady();
   const canvas = document.createElement('canvas');
   const renderer = makeRenderer(canvas, { alpha: false, preserve: true });
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
   const scene = new THREE.Scene();
-  // fundo de estúdio em gradiente
   const bg = document.createElement('canvas');
   bg.width = 16;
   bg.height = 512;
@@ -350,9 +406,9 @@ export async function renderStill(cfg, { width = 1200, height = 1600, background
   const bgTex = new THREE.CanvasTexture(bg);
   bgTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = bgTex;
-  studio(scene, renderer);
+  const lights = studio(scene, renderer);
+  if (cfg.label?.accent) lights.rim.color.set(cfg.label.accent).lerp(new THREE.Color('#ffffff'), 0.35);
 
-  // chão de estúdio: só recebe sombra (o fundo em gradiente aparece por trás)
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 80),
     new THREE.ShadowMaterial({ color: '#3a2a18', opacity: 0.2 }),
@@ -363,14 +419,14 @@ export async function renderStill(cfg, { width = 1200, height = 1600, background
   const pack = buildPackage(cfg);
   pack.rotation.y = angle;
   scene.add(pack);
-  scene.add(buildContactShadow(pack.userData.radius * (cfg.scale || 1.05), cfg.kind === 'dropper' ? 0.5 : 0.6));
+  scene.add(buildContactShadow(pack.userData.radius * pack.scale.x, cfg.kind === 'dropper' ? 0.5 : 0.6));
 
-  const camera = new THREE.PerspectiveCamera(26, width / height, 0.1, 200);
-  const objH = pack.userData.height * (cfg.scale || 1.05) * (cfg.kind === 'dropper' ? 1 : 1);
-  const target = new THREE.Vector3(0, objH * 0.42, 0);
+  const camera = new THREE.PerspectiveCamera(24, width / height, 0.1, 200);
+  const objH = packHeight(pack);
+  const target = new THREE.Vector3(0, objH * 0.45, 0);
   const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const dist = Math.max((objH * 1.75) / 2 / Math.tan(vFov / 2), 12.2 / 2 / (Math.tan(vFov / 2) * camera.aspect));
-  camera.position.set(0, target.y + dist * Math.sin(0.16), dist * Math.cos(0.16));
+  const dist = Math.max((objH * 1.6) / 2 / Math.tan(vFov / 2), (pack.userData.radius * pack.scale.x * 2 + 3) / 2 / (Math.tan(vFov / 2) * camera.aspect));
+  camera.position.set(0, target.y + dist * Math.sin(0.14), dist * Math.cos(0.14));
   camera.lookAt(target);
   renderer.render(scene, camera);
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));

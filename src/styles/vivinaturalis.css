@@ -4550,16 +4550,52 @@ html[data-client='vivinaturalis'] .vivi-hero__social strong {
 /* ==========================================================================
    Mostruário 3D do hero (ViviShowcase3D, brand.copy.showcase3d)
    ========================================================================== */
+@property --vivi3d-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #efe4d4;
+}
+
+@property --vivi3d-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fffaf2;
+}
+
 html[data-client='vivinaturalis'] .vivi3d {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(70% 55% at 50% 38%, #fffaf2 0%, #f1e7d8 55%, #e3d4bf 100%);
+    radial-gradient(62% 46% at 50% 44%, var(--vivi3d-glow) 0%, color-mix(in srgb, var(--vivi3d-glow) 40%, var(--vivi3d-bg)) 42%, var(--vivi3d-bg) 72%),
+    var(--vivi3d-bg);
+  transition: --vivi3d-bg 0.9s ease, --vivi3d-glow 0.9s ease;
+}
+
+/* círculo de luz atrás do produto, estilo anúncio de produto */
+html[data-client='vivinaturalis'] .vivi3d__orb {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 0;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: vivi3dOrb 9s ease-in-out infinite alternate;
+}
+
+@keyframes vivi3dOrb {
+  from { transform: translate(-50%, -50%) scale(0.96); }
+  to { transform: translate(-50%, -52%) scale(1.03); }
 }
 
 html[data-client='vivinaturalis'] .vivi-hero__frame--product:has(.vivi3d)::after {
-  background: linear-gradient(180deg, rgba(9, 20, 14, 0) 62%, rgba(9, 20, 14, 0.38) 100%);
+  background: none;
 }
 
 html[data-client='vivinaturalis'] .vivi3d__fallback {
@@ -4641,7 +4677,7 @@ html[data-client='vivinaturalis'] .vivi3d__picker {
   position: absolute;
   left: 1rem;
   right: 1rem;
-  bottom: 6.6rem;
+  top: 3.35rem;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -4680,8 +4716,8 @@ html[data-client='vivinaturalis'] .vivi3d__card {
   left: 1rem;
   z-index: 3;
   display: grid;
-  gap: 0.12rem;
-  padding: 0.85rem 0.95rem;
+  gap: 0.1rem;
+  padding: 0.7rem 0.95rem;
   border: 1px solid rgba(27, 77, 58, 0.12);
   border-radius: 16px;
   background: rgba(251, 248, 242, 0.94);
@@ -4725,6 +4761,7 @@ html[data-client='vivinaturalis'] .vivi3d__card em {
 @media (prefers-reduced-motion: reduce) {
   html[data-client='vivinaturalis'] .vivi3d-canvas,
   html[data-client='vivinaturalis'] .vivi3d__hint,
+  html[data-client='vivinaturalis'] .vivi3d__orb,
   html[data-client='vivinaturalis'] .vivi3d__card {
     animation: none;
     opacity: 1;
@@ -4742,4 +4779,22 @@ html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__sec
   border-color: rgba(255, 255, 255, 0.75) !important;
   background: rgba(255, 255, 255, 0.1) !important;
   color: #fff !important;
+}
+
+@media (max-width: 560px) {
+  html[data-client='vivinaturalis'] .vivi3d__picker {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  html[data-client='vivinaturalis'] .vivi3d__picker::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-client='vivinaturalis'] .vivi3d__chip {
+    flex: none;
+  }
 }
