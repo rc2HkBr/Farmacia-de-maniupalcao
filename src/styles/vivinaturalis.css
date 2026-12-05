@@ -4800,3 +4800,115 @@ html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__sec
     flex: none;
   }
 }
+
+/* ==========================================================================
+   Entrada no celular: produto 3D primeiro, título compacto, CTAs lado a lado
+   ========================================================================== */
+@media (max-width: 767px) {
+  html[data-client='vivinaturalis'] .vivi-hero {
+    padding-block: 0.9rem 2rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.35rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__copy {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__media {
+    order: -1;
+    width: 100%;
+    margin: 0;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__frame {
+    aspect-ratio: 4 / 4.6;
+    max-height: 64svh;
+    width: 100%;
+    border-radius: 26px;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__caption {
+    display: none;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-kicker {
+    display: flex;
+    max-width: 100%;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-title {
+    font-size: clamp(2.25rem, 10.4vw, 2.85rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-intro {
+    display: -webkit-box;
+    margin-top: 0.8rem;
+    overflow: hidden;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__social {
+    margin-top: 0.75rem;
+    font-size: 0.76rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-actions > .button {
+    width: 100%;
+    min-height: 50px;
+    padding-inline: 0.6rem;
+    font-size: 0.74rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-actions > .vivi-wa {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 0.82rem;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-proof {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-proof::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero .vivi-proof li {
+    flex: none;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
