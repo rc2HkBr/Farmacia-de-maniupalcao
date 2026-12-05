@@ -163,9 +163,19 @@ async function runSeed() {
 
     const productId = inserted.id;
     const imgs = data.product_images.filter((i) => i.product_id === p.id);
-    const existingImgs = await sql('SELECT COUNT(*)::int AS total FROM product_images WHERE product_id = $1', [productId]);
-    if ((existingImgs[0]?.total || 0) === 0) {
-      for (const img of imgs) {
+    for (const img of imgs) {
+      const [existing] = await sql(
+        'SELECT id FROM product_images WHERE product_id = $1 AND color_name = $2 AND view_type = $3 LIMIT 1',
+        [productId, img.color_name, img.view_type]
+      );
+      if (existing) {
+        await sql(
+          `UPDATE product_images
+             SET url_thumb = $1, url_card = $2, url_full = $3, alt_text = $4, sort_order = $5
+           WHERE id = $6`,
+          [img.url_thumb, img.url_card, img.url_full, img.alt_text, img.sort_order, existing.id]
+        );
+      } else {
         await sql(
           `INSERT INTO product_images (product_id, color_name, view_type, url_thumb, url_card, url_full, alt_text, sort_order)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
