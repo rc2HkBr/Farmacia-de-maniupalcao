@@ -5057,3 +5057,154 @@ html[data-client='vivinaturalis'] .colatto-gallery-thumbs > button img {
   height: 100%;
   object-fit: cover;
 }
+
+/* ==========================================================================
+   Botões — sistema único no estilo HeroUI v3 (pílula, Inter, toque com
+   "afundar", brilho no hover, foco visível). Vale para <Button> (.button)
+   e links com cara de botão (.btn).
+   ========================================================================== */
+html[data-client='vivinaturalis'] :is(.button, .btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding-inline: 1.35rem;
+  border-radius: 999px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.9rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.005em !important;
+  line-height: 1.1;
+  text-transform: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    filter 0.22s ease;
+}
+
+html[data-client='vivinaturalis'] :is(.button--lg) {
+  min-height: 3.2rem;
+  padding-inline: 1.6rem;
+  font-size: 0.98rem !important;
+}
+
+html[data-client='vivinaturalis'] :is(.button--sm) {
+  min-height: 2.3rem;
+  padding-inline: 1rem;
+  font-size: 0.8rem !important;
+}
+
+/* toque: afunda levemente (HeroUI marca data-pressed) */
+html[data-client='vivinaturalis'] :is(.button, .btn):is(:active, [data-pressed='true']):not(:disabled) {
+  transform: scale(0.97) !important;
+  filter: brightness(0.97);
+}
+
+html[data-client='vivinaturalis'] :is(.button, .btn):focus-visible,
+html[data-client='vivinaturalis'] :is(.button, .btn)[data-focus-visible='true'] {
+  outline: 3px solid color-mix(in srgb, var(--vivi-coral) 55%, transparent) !important;
+  outline-offset: 2px;
+}
+
+html[data-client='vivinaturalis'] :is(.button, .btn):is(:disabled, [data-disabled='true']) {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* principal: verde profundo com brilho no topo */
+html[data-client='vivinaturalis'] :is(.btn-primary, .button--primary) {
+  border: 1px solid rgba(12, 40, 28, 0.35) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(135deg, #2a6a50 0%, #1b4d3a 60%, #163f30 100%) !important;
+  color: #fffdf8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 10px 22px -12px rgba(20, 58, 44, 0.7) !important;
+}
+
+html[data-client='vivinaturalis'] :is(.btn-primary, .button--primary):hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 16px 30px -14px rgba(20, 58, 44, 0.75) !important;
+  filter: brightness(1.06) saturate(1.05);
+}
+
+/* contorno: vidro claro */
+html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline) {
+  border: 1px solid color-mix(in srgb, var(--vivi-green) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent) !important;
+  color: var(--vivi-green) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px -12px rgba(20, 58, 44, 0.35) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-client='vivinaturalis'] :is(.btn-outline, .button--outline):hover:not(:disabled) {
+  border-color: var(--vivi-green) !important;
+  background: color-mix(in srgb, var(--vivi-green) 8%, var(--bg-elevated)) !important;
+  transform: translateY(-1px);
+}
+
+/* fantasma: só contorno sutil */
+html[data-client='vivinaturalis'] .button--ghost {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+  background: transparent !important;
+}
+
+/* no tema escuro o principal vira coral */
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-primary, .button--primary) {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(135deg, #f59d8b 0%, #e87363 100%) !important;
+  color: #2a1511 !important;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-outline, .button--outline) {
+  border-color: rgba(251, 248, 242, 0.3) !important;
+  background: rgba(251, 248, 242, 0.05) !important;
+  color: var(--vivi-cream) !important;
+  box-shadow: none !important;
+}
+
+/* hero (fundo verde): principal coral e contorno claro */
+html[data-client='vivinaturalis'] .vivi-hero .button--primary {
+  border-color: rgba(42, 21, 17, 0.18) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(135deg, #f59d8b 0%, #e87363 100%) !important;
+  color: #2a1511 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 28px -14px rgba(232, 115, 99, 0.75) !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero .button--outline {
+  border-color: rgba(251, 248, 242, 0.38) !important;
+  background: rgba(251, 248, 242, 0.06) !important;
+  color: var(--vivi-cream) !important;
+  box-shadow: none !important;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero .button--outline:hover:not(:disabled) {
+  background: var(--vivi-cream) !important;
+  color: var(--vivi-green) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-client='vivinaturalis'] :is(.button, .btn) {
+    transition: none;
+  }
+}
