@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NumberPopIn } from './NumberPopIn.jsx';
 import { brand } from '../config/brand.js';
+import { PackageViewer3D } from './vivi3d/PackageViewer3D.jsx';
 
 const FORMS = [
   {
@@ -236,7 +237,14 @@ export function FormulaMagistral() {
             }
           }}
         >
-          {brand.copy?.formulaVisuals?.[form.id] ? (
+          {brand.copy?.formula3d?.[form.id] ? (
+            // creme/gel: embalagem 3D girável (brand.copy.formula3d)
+            <PackageViewer3D
+              className="fm-3d"
+              config={brand.copy.formula3d[form.id]}
+              fallback={brand.copy.formulaVisuals?.[form.id]}
+            />
+          ) : brand.copy?.formulaVisuals?.[form.id] ? (
             // creme/gel: foto renderizada da embalagem (brand.copy.formulaVisuals)
             <img
               key={form.id}

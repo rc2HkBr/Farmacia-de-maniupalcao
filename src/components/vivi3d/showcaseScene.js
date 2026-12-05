@@ -458,3 +458,177 @@ export async function renderStill(cfg, { width = 1200, height = 1600, background
   renderer.dispose();
   return blob;
 }
+
+/**
+ * Visualizador de UMA embalagem (ex.: card da Fórmula personalizada):
+ * gira devagar sozinho, dá para arrastar com inércia e um toque dá uma volta.
+ * Fundo transparente; enquadra o produto inteiro em qualquer proporção.
+ */
+export async function createViewer(host, cfg, { reducedMotion = false, pitch } = {}) {
+  await fontsReady();
+  const canvas = document.createElement('canvas');
+  canvas.className = 'vivi3d-viewer';
+  host.appendChild(canvas);
+  const renderer = makeRenderer(canvas);
+  const scene = new THREE.Scene();
+  const lights = studio(scene, renderer);
+  lights.rim.color.set('#ffffff');
+  lights.key.shadow.normalBias = 0.05;
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: '#2b1d12', opacity: 0.16 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const spinner = new THREE.Group();
+  scene.add(spinner);
+  let pack = null;
+  let contact = null;
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
+  const target = new THREE.Vector3();
+  let fit = { dist: 30, y: 2 };
+  const camPitch = pitch ?? (cfg.kind === 'cream' ? 0.5 : 0.16);
+
+  function setConfig(next) {
+    if (pack) {
+      spinner.remove(pack);
+      pack.traverse((o) => {
+        o.geometry?.dispose?.();
+        (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach((m) => {
+          m.map?.dispose?.();
+          m.dispose?.();
+        });
+      });
+    }
+    if (contact) scene.remove(contact);
+    pack = buildPackage(next);
+    // centraliza no eixo de giro pela caixa real (tampa ao lado no pote de creme)
+    const box = new THREE.Box3().setFromObject(pack);
+    const c = box.getCenter(new THREE.Vector3());
+    pack.position.x -= c.x;
+    pack.position.z -= c.z;
+    spinner.add(pack);
+    const size = box.getSize(new THREE.Vector3());
+    // raio horizontal máximo durante o giro
+    const rH = Math.hypot(size.x, size.z) / 2;
+    contact = buildContactShadow(Math.min(rH, pack.userData.radius), 0.5);
+    scene.add(contact);
+    pack.userData.fitInfo = { rH, h: size.y };
+    frame();
+  }
+
+  function frame() {
+    if (!pack) return;
+    const { rH, h } = pack.userData.fitInfo;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const tanV = Math.tan(vFov / 2);
+    // altura aparente (inclinação da câmera mostra o topo) e largura do giro
+    const apparentH = h * Math.cos(camPitch) + 2 * rH * Math.sin(camPitch);
+    const dH = (apparentH * 1.04) / 2 / tanV;
+    const dW = (2 * rH * 1.0) / 2 / (tanV * camera.aspect);
+    // a borda mais próxima da câmera fica rH à frente do centro: pequena folga
+    fit = { dist: Math.max(dH, dW) + rH * 0.35, y: h * 0.4 };
+    target.set(0, fit.y, 0);
+  }
+
+  function resize() {
+    const w = host.clientWidth || 300;
+    const h = host.clientHeight || 150;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    frame();
+  }
+
+  setConfig(cfg);
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  let rotY = -0.5;
+  let vel = 0;
+  let spin = 0; // volta extra ao tocar
+  let dragging = false;
+  let moved = 0;
+  let lastX = 0;
+  let visible = true;
+  let raf = 0;
+  const clock = new THREE.Clock();
+
+  const onDown = (e) => {
+    dragging = true;
+    moved = 0;
+    lastX = e.clientX;
+    canvas.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    moved += Math.abs(dx);
+    rotY += dx * 0.014;
+    vel = dx * 0.014 * 60;
+    if (!raf) render();
+  };
+  const onUp = () => {
+    if (dragging && moved < 4) spin += Math.PI * 2; // toque: uma volta completa
+    dragging = false;
+    if (!raf) loop();
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !raf) loop();
+  });
+  io.observe(host);
+
+  function render() {
+    spinner.rotation.y = rotY;
+    camera.position.set(0, target.y + Math.sin(camPitch) * fit.dist, Math.cos(camPitch) * fit.dist);
+    camera.lookAt(target);
+    renderer.render(scene, camera);
+  }
+
+  function loop() {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!dragging) {
+      vel *= Math.pow(0.05, dt);
+      const step = Math.min(spin, dt * 7);
+      spin -= step;
+      rotY += (reducedMotion ? 0 : 0.45) * dt + vel * dt + step;
+    }
+    render();
+    const idle = reducedMotion && !dragging && Math.abs(vel) < 0.001 && spin <= 0;
+    if (!idle) raf = requestAnimationFrame(loop);
+  }
+  loop();
+
+  return {
+    setConfig(next) {
+      setConfig(next);
+      if (!raf) loop();
+    },
+    dispose() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      scene.traverse((o) => {
+        o.geometry?.dispose?.();
+        (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach((m) => {
+          m.map?.dispose?.();
+          m.dispose?.();
+        });
+      });
+      scene.environment?.dispose?.();
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+}

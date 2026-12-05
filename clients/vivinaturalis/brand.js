@@ -180,6 +180,31 @@ export default {
       creme: '/assets/formula/creme.webp',
       gel: '/assets/formula/gel.webp',
     },
+    // Mesmas embalagens em 3D girável (arrastar / tocar) no card da fórmula.
+    formula3d: {
+      creme: {
+        kind: 'cream',
+        fill: 'cream',
+        name: 'Creme manipulado',
+        labelName: 'Creme',
+        subtitle: 'Fórmula personalizada',
+        size: '50 g',
+        claims: ['Sob prescrição', 'Manipulado', 'Unaí-MG'],
+        cap: '#9fd8c7',
+        label: { bg: '#fbf8f1', ink: '#1f3a2e', accent: '#E87363' },
+      },
+      gel: {
+        kind: 'cream',
+        fill: 'gel',
+        name: 'Gel manipulado',
+        labelName: 'Gel',
+        subtitle: 'Fórmula personalizada',
+        size: '50 g',
+        claims: ['Sob prescrição', 'Manipulado', 'Unaí-MG'],
+        cap: '#9fd8c7',
+        label: { bg: '#fbf8f1', ink: '#1f3a2e', accent: '#E87363' },
+      },
+    },
     // Mostruário 3D do hero (Three.js): embalagens modeladas por código, com
     // rótulo de cada produto. kind: 'tub' (pote boca larga) ou 'dropper' (conta-gotas).
     showcase3d: [
