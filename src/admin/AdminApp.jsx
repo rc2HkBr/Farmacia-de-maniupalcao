@@ -19,6 +19,7 @@ import {
 import { ThemeToggleButton } from '../components/ThemeToggleButton.jsx';
 import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoaders.jsx';
 import { ProductDataTable } from './ProductDataTable.jsx';
+import { ProductEditModal } from './ProductEditModal.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
 import { BLOG_POSTS, INSTAGRAM_POSTS, TV_PROGRAMS } from '../data/viviContent.js';
 
@@ -86,22 +87,54 @@ function AdminSelect({ name, label, defaultSelectedKey, children }) {
 }
 
 const ADMIN_TABS = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'prescriptions', label: 'Receitas & Orçamentos' },
-  { id: 'orders', label: 'Pedidos & Logística' },
-  ...(brand.slug === 'vivinaturalis' ? [{ id: 'content', label: 'Conteúdo & Mídia' }] : []),
-  { id: 'products', label: 'Produtos & Estoque' },
-  { id: 'import', label: 'Importação CSV / Sync' },
-  { id: 'fiscal', label: 'Nota Fiscal (NF-e)' },
-  { id: 'integrations', label: 'Integrações' },
-  { id: 'pdv', label: 'PDV (Caixa)' },
-  { id: 'abc', label: 'Curva ABC & Margem' },
-  { id: 'shipping', label: `Bairros ${brand.address.city} & Frete` },
-  { id: 'duty', label: 'Plantão' },
-  { id: 'marketing', label: 'Cupons, Q&A & Trocas' },
-  { id: 'audit', label: 'Auditoria & Webhooks' },
-  { id: 'ajuda', label: 'Ajuda & Glossário' },
+  { id: 'dashboard', label: 'Dashboard', group: 'Operação' },
+  { id: 'prescriptions', label: 'Receitas & Orçamentos', group: 'Operação' },
+  { id: 'orders', label: 'Pedidos & Logística', group: 'Operação' },
+  { id: 'pdv', label: 'PDV (Caixa)', group: 'Operação' },
+  { id: 'products', label: 'Produtos & Estoque', group: 'Catálogo' },
+  { id: 'import', label: 'Importação CSV / Sync', group: 'Catálogo' },
+  { id: 'abc', label: 'Curva ABC & Margem', group: 'Catálogo' },
+  ...(brand.slug === 'vivinaturalis'
+    ? [{ id: 'content', label: 'Conteúdo & Mídia', group: 'Loja' }]
+    : []),
+  { id: 'shipping', label: `Bairros ${brand.address.city} & Frete`, group: 'Loja' },
+  { id: 'duty', label: 'Plantão', group: 'Loja' },
+  { id: 'marketing', label: 'Cupons, Q&A & Trocas', group: 'Loja' },
+  { id: 'fiscal', label: 'Nota Fiscal (NF-e)', group: 'Sistema' },
+  { id: 'integrations', label: 'Integrações', group: 'Sistema' },
+  { id: 'audit', label: 'Auditoria & Webhooks', group: 'Sistema' },
+  { id: 'ajuda', label: 'Ajuda & Glossário', group: 'Sistema' },
 ];
+
+const ADMIN_TAB_GROUPS = ADMIN_TABS.reduce((groups, tab) => {
+  let group = groups.find((item) => item.name === tab.group);
+  if (!group) {
+    group = { name: tab.group, tabs: [] };
+    groups.push(group);
+  }
+  group.tabs.push(tab);
+  return groups;
+}, []);
+
+const PRODUCT_VIEWS = [
+  { id: 'produtos', label: 'Produtos' },
+  { id: 'cadastro', label: 'Cadastro & Fotos' },
+  { id: 'insumos', label: 'Insumos & Embalagens' },
+];
+
+function summarizeProducts(products = []) {
+  return products.reduce(
+    (acc, product) => {
+      for (const variant of product.variants || []) {
+        const stock = Number(variant.stock_qty || 0);
+        acc.units += stock;
+        if (stock <= 2 || variant.status === 'esgotado') acc.low += 1;
+      }
+      return acc;
+    },
+    { units: 0, low: 0 }
+  );
+}
 
 const SAMPLE_CSV = [
   'sku,produto,categoria,genero,cor,cor_hex,tamanho,modalidade,estoque,custo_centavos,preco_centavos,codigo_fornecedor',
@@ -391,6 +424,9 @@ export function AdminApp() {
   const [orderStageFilter, setOrderStageFilter] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderActionId, setOrderActionId] = useState(null);
+  const [productsView, setProductsView] = useState('produtos');
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
 
   // Import CSV state
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
@@ -743,6 +779,15 @@ export function AdminApp() {
     loadTabData('products');
   };
 
+  const handleSaveProduct = async (payload) => {
+    await adminFetch('/api/admin/products', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    showToast('Produto, estoque e preços atualizados!', { variant: 'success' });
+    await loadTabData('products');
+  };
+
   const handleCsvPreview = async () => {
     const res = await adminFetch('/api/admin/import', {
       method: 'POST',
@@ -912,6 +957,8 @@ export function AdminApp() {
       .includes(orderSearchTerm);
   });
 
+  const stockSummary = tabData?.products ? summarizeProducts(tabData.products) : { units: 0, low: 0 };
+
   return (
     <div className={`admin-shell admin-shell--${brand.slug}`}>
       <aside className="admin-sidebar">
@@ -919,26 +966,44 @@ export function AdminApp() {
           {brand.shortName.split(' ')[0]}{' '}
           <span>{brand.shortName.split(' ').slice(1).join(' ')}</span>
         </div>
+        <button
+          type="button"
+          className="admin-mobile-menu-toggle"
+          aria-expanded={adminMenuOpen}
+          aria-controls="admin-nav-scroll"
+          onClick={() => setAdminMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{adminMenuOpen ? '×' : '☰'}</span>
+          Menu
+        </button>
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
         </div>
-        {ADMIN_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
-            data-tab={t.id}
-            onClick={() => {
-              // Limpa os dados da aba anterior na mesma ação, senão a nova aba
-              // renderiza com dados de outra aba e a tela quebra.
-              setTabData(null);
-              setTabError('');
-              setCurrentTab(t.id);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
+        <div id="admin-nav-scroll" className={`admin-nav-scroll ${adminMenuOpen ? 'is-open' : ''}`}>
+          {ADMIN_TAB_GROUPS.map((group) => (
+            <div key={group.name} className="admin-nav-group">
+              <p className="admin-nav-group__title">{group.name}</p>
+              {group.tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`admin-nav-btn ${currentTab === t.id ? 'is-active' : ''}`}
+                  data-tab={t.id}
+                  onClick={() => {
+                    // Limpa os dados da aba anterior na mesma ação, senão a nova aba
+                    // renderiza com dados de outra aba e a tela quebra.
+                    setTabData(null);
+                    setTabError('');
+                    setCurrentTab(t.id);
+                    setAdminMenuOpen(false);
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
 
         <div
           style={{
@@ -1636,153 +1701,226 @@ export function AdminApp() {
         {/* PRODUCTS */}
         {currentTab === 'products' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Produtos &amp; Estoque ({tabData.products.length})
-            </h1>
-            <Card className="admin-panel rounded-none shadow-none">
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
-                Cadastro dos produtos da farmácia
-              </h2>
-              <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Aplica o nome do modelo e o NCM (classificação fiscal) a cada produto da vitrine. Não altera preço, estoque nem fotos.
-                O NCM deve ser conferido com o contador antes da primeira NF-e em produção.
-              </p>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                onPress={async () => {
-                  try {
-                    const res = await adminFetch('/api/admin/products', {
-                      method: 'POST',
-                      body: JSON.stringify({ action: 'apply_catalog' }),
-                    });
-                    showToast(`Cadastro aplicado em ${res.updated} produto(s).${res.missing?.length ? ` Não encontrados: ${res.missing.join(', ')}` : ''}`, { variant: 'success' });
-                    loadTabData('products');
-                  } catch (err) {
-                    showToast(err.message, { variant: 'danger' });
-                  }
-                }}
-              >
-                Aplicar modelo e NCM a todos
+            <div className="admin-page-head">
+              <div>
+                <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.35rem' }}>
+                  Produtos &amp; Estoque
+                </h1>
+                <p className="admin-page-sub">
+                  {tabData.products.length} produtos · {stockSummary.units} unidades em estoque ·{' '}
+                  {stockSummary.low} variação(ões) em atenção
+                </p>
+              </div>
+              <Button type="button" variant="primary" onPress={() => setProductsView('cadastro')}>
+                + Novo produto
               </Button>
-            </Card>
-            <PhotoBulkUpload />
-            <Card className="admin-panel rounded-none shadow-none">
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
-                Novo Produto Rápido
-              </h2>
-              <form
-                id="adm-new-product"
-                onSubmit={handleCreateProduct}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0.65rem' }}
-              >
-                <AdminTextField name="name" label="Nome do produto" required placeholder="Nome do produto" />
-                <AdminTextField name="sku" label="SKU" required placeholder="SKU (ex.: CS-NOV-01-M)" />
-                <AdminSelect
-                  name="category_id"
-                  label="Categoria"
-                  defaultSelectedKey={
-                    tabData.categories[0] ? String(tabData.categories[0].id) : undefined
-                  }
-                >
-                  {tabData.categories.map((c) => (
-                    <ListBox.Item key={c.id} id={String(c.id)} textValue={c.name}>
-                      {c.name}
-                    </ListBox.Item>
-                  ))}
-                </AdminSelect>
-                <AdminSelect name="default_stock_mode" label="Modalidade" defaultSelectedKey="pronta_entrega_unai">
-                  <ListBox.Item id="pronta_entrega_unai" textValue={`Pronta Entrega ${brand.address.city}`}>
-                    Pronta Entrega {brand.address.city}
-                  </ListBox.Item>
-                  <ListBox.Item id="dropshipping" textValue="Dropshipping Fornecedor">
-                    Dropshipping Fornecedor
-                  </ListBox.Item>
-                </AdminSelect>
-                <AdminTextField name="color_name" label="Embalagem" required placeholder="Embalagem (ex.: Frasco)" />
-                <AdminTextField name="size" label="Apresentação" required placeholder="Apresentação (ex.: 60 cápsulas)" />
-                <AdminTextField name="stock_qty" type="number" label="Estoque" required placeholder="Estoque" defaultValue={5} />
-                <AdminTextField name="cost_cents" type="number" label="Custo (centavos)" required placeholder="Custo em centavos" defaultValue={5000} />
-                <AdminTextField name="price_cents" type="number" label="Preço (centavos)" required placeholder="Preço venda centavos" defaultValue={12990} />
-                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
-                  Cadastrar Produto
-                </Button>
-              </form>
-            </Card>
+            </div>
 
-            <ProductDataTable products={tabData.products} onToggle={handleToggleProduct} />
-            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
-                Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})
-              </h2>
-              <form
-                id="adm-raw-material"
-                onSubmit={handleSaveRawMaterial}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
-              >
-                <AdminTextField name="code" label="Código" required placeholder="Código (ex.: MP-ZN-01)" />
-                <AdminTextField name="name" label="Ativo / insumo" required placeholder="Nome do ativo / insumo" />
-                <AdminSelect name="kind" label="Tipo" defaultSelectedKey="ativo">
-                  <ListBox.Item id="ativo" textValue="Ativo">Ativo</ListBox.Item>
-                  <ListBox.Item id="excipiente" textValue="Excipiente">Excipiente</ListBox.Item>
-                  <ListBox.Item id="capsula" textValue="Cápsula">Cápsula</ListBox.Item>
-                  <ListBox.Item id="embalagem" textValue="Embalagem / Frasco">Embalagem / Frasco</ListBox.Item>
-                </AdminSelect>
-                <AdminSelect name="unit" label="Unidade" defaultSelectedKey="g">
-                  <ListBox.Item id="g" textValue="g (gramas)">g (gramas)</ListBox.Item>
-                  <ListBox.Item id="mg" textValue="mg">mg</ListBox.Item>
-                  <ListBox.Item id="ml" textValue="ml">ml</ListBox.Item>
-                  <ListBox.Item id="un" textValue="un (unidades)">un (unidades)</ListBox.Item>
-                </AdminSelect>
-                <AdminTextField name="stock_qty" type="number" label="Estoque atual" required placeholder="Estoque atual" defaultValue={500} />
-                <AdminTextField name="min_stock_qty" type="number" label="Estoque mínimo" required placeholder="Estoque mínimo" defaultValue={100} />
-                <AdminTextField name="supplier_lot" label="Lote do fornecedor" placeholder="Lote fornecedor" />
-                <AdminTextField name="expires_at" type="date" label="Validade do lote" />
-                <AdminTextField name="equivalence_factor" type="number" step="0.01" label="Fator de equivalência" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
-                <AdminTextField name="cost_per_unit_cents" type="number" label="Custo por unidade (centavos)" placeholder="Custo/un (centavos)" defaultValue={15} />
-                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
-                  Salvar Insumo
-                </Button>
-              </form>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Insumo</th>
-                    <th>Tipo</th>
-                    <th>Estoque / Mín.</th>
-                    <th>Lote &amp; Validade</th>
-                    <th>Fator Eq.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(tabData.raw_materials || []).length ? (
-                    (tabData.raw_materials || []).map((rm) => (
-                    <tr key={rm.code}>
-                      <td><code>{rm.code}</code></td>
-                      <td><strong>{rm.name}</strong></td>
-                      <td>{rm.kind}</td>
-                      <td>
-                        <strong style={{ color: Number(rm.stock_qty) <= Number(rm.min_stock_qty) ? 'var(--color-danger)' : 'inherit' }}>
-                          {rm.stock_qty} {rm.unit}
-                        </strong>{' '}
-                        / {rm.min_stock_qty} {rm.unit}
-                      </td>
-                      <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
-                      <td>{rm.equivalence_factor || 1}</td>
-                    </tr>
-                    ))
-                  ) : (
+            <div className="admin-subtabs" role="tablist" aria-label="Seções de produtos e estoque">
+              {PRODUCT_VIEWS.map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={productsView === view.id}
+                  className={`admin-subtab ${productsView === view.id ? 'is-active' : ''}`}
+                  onClick={() => setProductsView(view.id)}
+                >
+                  {view.label}
+                </button>
+              ))}
+            </div>
+
+            {productsView === 'produtos' ? (
+              <>
+                <div className="admin-stock-summary">
+                  <div className="admin-stock-card">
+                    <span className="admin-stock-card__label">Produtos ativos</span>
+                    <strong className="admin-stock-card__value">
+                      {tabData.products.filter((p) => p.active).length}
+                    </strong>
+                  </div>
+                  <div className="admin-stock-card">
+                    <span className="admin-stock-card__label">Unidades em estoque</span>
+                    <strong className="admin-stock-card__value">{stockSummary.units}</strong>
+                  </div>
+                  <div className="admin-stock-card admin-stock-card--attention">
+                    <span className="admin-stock-card__label">Estoque baixo / esgotado</span>
+                    <strong className="admin-stock-card__value">{stockSummary.low}</strong>
+                  </div>
+                  <div className="admin-stock-card">
+                    <span className="admin-stock-card__label">Categorias</span>
+                    <strong className="admin-stock-card__value">{tabData.categories.length}</strong>
+                  </div>
+                </div>
+
+                <ProductDataTable
+                  products={tabData.products}
+                  onToggle={handleToggleProduct}
+                  onEdit={setEditingProduct}
+                />
+              </>
+            ) : null}
+
+            {productsView === 'cadastro' ? (
+              <>
+                <Card className="admin-panel rounded-none shadow-none">
+                  <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
+                    Padrão fiscal do catálogo
+                  </h2>
+                  <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Aplica o nome do modelo e o NCM (classificação fiscal) a cada produto da vitrine. Não altera preço, estoque nem fotos.
+                    O NCM deve ser conferido com o contador antes da primeira NF-e em produção.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onPress={async () => {
+                      try {
+                        const res = await adminFetch('/api/admin/products', {
+                          method: 'POST',
+                          body: JSON.stringify({ action: 'apply_catalog' }),
+                        });
+                        showToast(`Cadastro aplicado em ${res.updated} produto(s).${res.missing?.length ? ` Não encontrados: ${res.missing.join(', ')}` : ''}`, { variant: 'success' });
+                        loadTabData('products');
+                      } catch (err) {
+                        showToast(err.message, { variant: 'danger' });
+                      }
+                    }}
+                  >
+                    Aplicar modelo e NCM a todos
+                  </Button>
+                </Card>
+
+                <PhotoBulkUpload />
+
+                <Card className="admin-panel rounded-none shadow-none">
+                  <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
+                    Novo Produto Rápido
+                  </h2>
+                  <form
+                    id="adm-new-product"
+                    onSubmit={handleCreateProduct}
+                    style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0.65rem' }}
+                  >
+                    <AdminTextField name="name" label="Nome do produto" required placeholder="Nome do produto" />
+                    <AdminTextField name="sku" label="SKU" required placeholder="SKU (ex.: CS-NOV-01-M)" />
+                    <AdminSelect
+                      name="category_id"
+                      label="Categoria"
+                      defaultSelectedKey={
+                        tabData.categories[0] ? String(tabData.categories[0].id) : undefined
+                      }
+                    >
+                      {tabData.categories.map((c) => (
+                        <ListBox.Item key={c.id} id={String(c.id)} textValue={c.name}>
+                          {c.name}
+                        </ListBox.Item>
+                      ))}
+                    </AdminSelect>
+                    <AdminSelect name="default_stock_mode" label="Modalidade" defaultSelectedKey="pronta_entrega_unai">
+                      <ListBox.Item id="pronta_entrega_unai" textValue={`Pronta Entrega ${brand.address.city}`}>
+                        Pronta Entrega {brand.address.city}
+                      </ListBox.Item>
+                      <ListBox.Item id="dropshipping" textValue="Dropshipping Fornecedor">
+                        Dropshipping Fornecedor
+                      </ListBox.Item>
+                    </AdminSelect>
+                    <AdminTextField name="color_name" label="Embalagem" required placeholder="Embalagem (ex.: Frasco)" />
+                    <AdminTextField name="size" label="Apresentação" required placeholder="Apresentação (ex.: 60 cápsulas)" />
+                    <AdminTextField name="stock_qty" type="number" label="Estoque" required placeholder="Estoque" defaultValue={5} />
+                    <AdminTextField name="cost_cents" type="number" label="Custo (centavos)" required placeholder="Custo em centavos" defaultValue={5000} />
+                    <AdminTextField name="price_cents" type="number" label="Preço (centavos)" required placeholder="Preço venda centavos" defaultValue={12990} />
+                    <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
+                      Cadastrar Produto
+                    </Button>
+                  </form>
+                </Card>
+              </>
+            ) : null}
+
+            {productsView === 'insumos' ? (
+              <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
+                <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
+                  Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})
+                </h2>
+                <form
+                  id="adm-raw-material"
+                  onSubmit={handleSaveRawMaterial}
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
+                >
+                  <AdminTextField name="code" label="Código" required placeholder="Código (ex.: MP-ZN-01)" />
+                  <AdminTextField name="name" label="Ativo / insumo" required placeholder="Nome do ativo / insumo" />
+                  <AdminSelect name="kind" label="Tipo" defaultSelectedKey="ativo">
+                    <ListBox.Item id="ativo" textValue="Ativo">Ativo</ListBox.Item>
+                    <ListBox.Item id="excipiente" textValue="Excipiente">Excipiente</ListBox.Item>
+                    <ListBox.Item id="capsula" textValue="Cápsula">Cápsula</ListBox.Item>
+                    <ListBox.Item id="embalagem" textValue="Embalagem / Frasco">Embalagem / Frasco</ListBox.Item>
+                  </AdminSelect>
+                  <AdminSelect name="unit" label="Unidade" defaultSelectedKey="g">
+                    <ListBox.Item id="g" textValue="g (gramas)">g (gramas)</ListBox.Item>
+                    <ListBox.Item id="mg" textValue="mg">mg</ListBox.Item>
+                    <ListBox.Item id="ml" textValue="ml">ml</ListBox.Item>
+                    <ListBox.Item id="un" textValue="un (unidades)">un (unidades)</ListBox.Item>
+                  </AdminSelect>
+                  <AdminTextField name="stock_qty" type="number" label="Estoque atual" required placeholder="Estoque atual" defaultValue={500} />
+                  <AdminTextField name="min_stock_qty" type="number" label="Estoque mínimo" required placeholder="Estoque mínimo" defaultValue={100} />
+                  <AdminTextField name="supplier_lot" label="Lote do fornecedor" placeholder="Lote fornecedor" />
+                  <AdminTextField name="expires_at" type="date" label="Validade do lote" />
+                  <AdminTextField name="equivalence_factor" type="number" step="0.01" label="Fator de equivalência" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
+                  <AdminTextField name="cost_per_unit_cents" type="number" label="Custo por unidade (centavos)" placeholder="Custo/un (centavos)" defaultValue={15} />
+                  <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
+                    Salvar Insumo
+                  </Button>
+                </form>
+                <table className="admin-table">
+                  <thead>
                     <tr>
-                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
-                        Nenhum insumo cadastrado.
-                      </td>
+                      <th>Código</th>
+                      <th>Insumo</th>
+                      <th>Tipo</th>
+                      <th>Estoque / Mín.</th>
+                      <th>Lote &amp; Validade</th>
+                      <th>Fator Eq.</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </Card>
+                  </thead>
+                  <tbody>
+                    {(tabData.raw_materials || []).length ? (
+                      (tabData.raw_materials || []).map((rm) => (
+                        <tr key={rm.code}>
+                          <td><code>{rm.code}</code></td>
+                          <td><strong>{rm.name}</strong></td>
+                          <td>{rm.kind}</td>
+                          <td>
+                            <strong style={{ color: Number(rm.stock_qty) <= Number(rm.min_stock_qty) ? 'var(--color-danger)' : 'inherit' }}>
+                              {rm.stock_qty} {rm.unit}
+                            </strong>{' '}
+                            / {rm.min_stock_qty} {rm.unit}
+                          </td>
+                          <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
+                          <td>{rm.equivalence_factor || 1}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                          Nenhum insumo cadastrado.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </Card>
+            ) : null}
+
+            {editingProduct ? (
+              <ProductEditModal
+                product={editingProduct}
+                onClose={() => setEditingProduct(null)}
+                onSave={handleSaveProduct}
+              />
+            ) : null}
           </>
         ) : null}
 

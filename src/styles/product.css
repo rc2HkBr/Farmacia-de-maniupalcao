@@ -430,3 +430,7 @@
     padding-bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.modal__dialog .modal__close-trigger {
+  color: var(--text-primary) !important;
+}
