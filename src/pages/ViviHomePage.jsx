@@ -207,6 +207,7 @@ export function ViviHomePage({ onOpenCart }) {
   const pixBps = Number(settings.pix_discount_bps ?? 0);
   const maxNoInterest = Math.min(3, Number(settings.max_installments ?? 3));
   const heroMedia = brand.copy.heroMedia || {};
+  const processVideo = brand.copy.processVideo;
   const heroProduct = showcase[0] || null;
   const heroProductLink = heroProduct
     ? `/produto/${encodeURIComponent(heroProduct.slug)}`
@@ -556,24 +557,37 @@ export function ViviHomePage({ onOpenCart }) {
       <Reveal className="container vivi-owner">
         <div className="vivi-owner__inner">
           <div className="vivi-owner__media">
-            <MutedVideo
-              src={heroMedia.video}
-              poster={heroMedia.poster || heroMedia.image}
-              frameClassName="vivi-owner__video"
-              preload="none"
-              controls
-              soundToggle={false}
-              ariaLabel="Vivi, representante da Vivi Naturalis"
-            />
-            <span className="vivi-owner__badge">Atendimento da Vivi</span>
+            {processVideo ? (
+              <MutedVideo
+                src={processVideo.src}
+                poster={processVideo.poster}
+                frameClassName="vivi-owner__video"
+                preload="metadata"
+                autoPlay
+                loop
+                controls
+                soundToggle={false}
+                ariaLabel={processVideo.label}
+              />
+            ) : (
+              <MutedVideo
+                src={heroMedia.video}
+                poster={heroMedia.poster || heroMedia.image}
+                frameClassName="vivi-owner__video"
+                preload="none"
+                controls
+                soundToggle={false}
+                ariaLabel="Vivi, representante da Vivi Naturalis"
+              />
+            )}
+            <span className="vivi-owner__badge">{processVideo?.badge || 'Atendimento da Vivi'}</span>
           </div>
           <div className="vivi-owner__copy">
-            <span className="eyebrow">Quem cuida da sua fórmula</span>
-            <h2>Atendimento de verdade, do orçamento à entrega.</h2>
+            <span className="eyebrow">{processVideo?.eyebrow || 'Quem cuida da sua fórmula'}</span>
+            <h2>{processVideo?.title || 'Atendimento de verdade, do orçamento à entrega.'}</h2>
             <p>
-              A equipe de farmacêuticas da Vivi acompanha cada etapa, do primeiro contato à
-              entrega. É esse cuidado que faz a diferença na sua fórmula — e o motivo para comprar
-              com a gente.
+              {processVideo?.text ||
+                'A equipe de farmacêuticas da Vivi acompanha cada etapa, do primeiro contato à entrega. É esse cuidado que faz a diferença na sua fórmula — e o motivo para comprar com a gente.'}
             </p>
             <p className="vivi-owner__social">
               <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram.

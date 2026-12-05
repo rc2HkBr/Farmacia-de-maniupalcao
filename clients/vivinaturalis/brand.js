@@ -175,6 +175,16 @@ export default {
       ],
       cta: { label: 'Ver catálogo', href: '/catalogo' },
     },
+    // Vídeo editado dos bastidores (reel da manipulação das gomas de colágeno)
+    processVideo: {
+      src: '/assets/video/fabricacao-gomas.mp4',
+      poster: '/assets/video/fabricacao-gomas.jpg',
+      label: 'Bastidores: manipulação das gomas de colágeno na Vivi Naturalis',
+      badge: 'Bastidores da manipulação',
+      eyebrow: 'Feito na nossa farmácia',
+      title: 'Veja como a sua fórmula é feita.',
+      text: 'Do preparo à selagem, cada fórmula é manipulada aqui em Unaí pela nossa equipe farmacêutica, com conferência em cada etapa. É esse cuidado que vai para a sua rotina.',
+    },
     // Imagens 3D das embalagens no card "Fórmula personalizada" (abas Creme e Gel).
     formulaVisuals: {
       creme: '/assets/formula/creme.webp',
