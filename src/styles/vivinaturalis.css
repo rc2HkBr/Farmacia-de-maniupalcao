@@ -22,6 +22,8 @@ html[data-client='vivinaturalis'] {
 
   --accent-electric: #e87363;
   --accent-electric-text: #b84437;
+  --accent-primary: var(--accent-electric);
+  --accent-primary-hover: var(--accent-electric-text);
   --accent-electric-ink: #2a1511;
   --accent-soft: #fbe9e4;
 
@@ -50,6 +52,8 @@ html[data-client='vivinaturalis'][data-theme='dark'] {
   --header-bg: rgba(11, 21, 17, 0.94);
   --accent-electric: #d8b76b;
   --accent-electric-text: #e7cc8a;
+  --accent-primary: var(--accent-electric);
+  --accent-primary-hover: var(--accent-electric-text);
   --accent-electric-ink: #2a1d05;
   --accent-soft: #252116;
   --band-ink: #07100b;
@@ -5333,4 +5337,27 @@ html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick__wa:hover {
 /* Contraste: títulos das colunas do rodapé sobre o verde profundo. */
 html[data-client='vivinaturalis'] .footer-col h3 {
   color: rgba(255, 255, 255, 0.7);
+}
+
+
+/* Selo de desconto: o token global --accent-primary pode vir claro no escuro. */
+html[data-client='vivinaturalis'] .product-discount-pill {
+  background: var(--vivi-coral) !important;
+  color: #2a1511 !important;
+}
+
+/* Seção "Fórmulas feitas para você" no escuro: painel escuro e texto claro. */
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-diff {
+  background:
+    radial-gradient(50% 70% at 100% 0%, rgba(216, 183, 107, 0.14), transparent 62%),
+    var(--vivi-sand);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-diff__list li {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-diff__list span {
+  color: var(--text-secondary);
 }
