@@ -305,6 +305,10 @@
 /* O modal de informações usa o fundo claro/escuro do tema, independente da
    seção escura da página de produto. Sem isso, o texto herdava o creme do
    hero e ficava ilegível sobre o fundo claro. */
+.modal__dialog .modal__body {
+  color: var(--text-primary);
+}
+
 .modal__dialog .size-table {
   color: var(--text-primary);
 }
