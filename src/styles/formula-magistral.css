@@ -500,3 +500,33 @@ html[data-theme='dark'] .formula-magistral {
     display: none;
   }
 }
+
+/* Creme / gel: foto 3D da embalagem (brand.copy.formulaVisuals) */
+.formula-magistral .fm-visual:has(.fm-jar) {
+  height: 150px;
+}
+
+.formula-magistral .fm-jar {
+  width: auto;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(40, 28, 16, 0.08));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fm-jar-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.formula-magistral .fm-visual.is-open .fm-jar {
+  transform: scale(1.06) translateY(-3px);
+}
+
+@keyframes fm-jar-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-magistral .fm-jar {
+    animation: none;
+    transition: none;
+  }
+}

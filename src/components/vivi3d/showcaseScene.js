@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildCapsules, buildContactShadow, buildPackage } from './packaging.js';
+export { packagingForProduct } from './catalogPackaging.js';
 
 const easeOutBack = (t) => {
   const c1 = 1.4;
@@ -387,10 +388,10 @@ export async function createShowcase(host, opts = {}) {
  * Devolve um Blob PNG; usado para gerar os arquivos de
  * clients/<slug>/public/assets/products/ e media/renders-3d/.
  */
-export async function renderStill(cfg, { width = 1200, height = 1600, background = ['#f7f2ea', '#e6d9c6'], angle = -0.32 } = {}) {
+export async function renderStill(cfg, { width = 1200, height = 1600, background = ['#f7f2ea', '#e6d9c6'], angle = -0.32, transparent = false } = {}) {
   await fontsReady();
   const canvas = document.createElement('canvas');
-  const renderer = makeRenderer(canvas, { alpha: false, preserve: true });
+  const renderer = makeRenderer(canvas, { alpha: transparent, preserve: true });
   renderer.setPixelRatio(1);
   renderer.setSize(width, height, false);
   const scene = new THREE.Scene();
@@ -405,9 +406,12 @@ export async function renderStill(cfg, { width = 1200, height = 1600, background
   bctx.fillRect(0, 0, 16, 512);
   const bgTex = new THREE.CanvasTexture(bg);
   bgTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = bgTex;
+  if (!transparent) scene.background = bgTex;
   const lights = studio(scene, renderer);
-  if (cfg.label?.accent) lights.rim.color.set(cfg.label.accent).lerp(new THREE.Color('#ffffff'), 0.35);
+  // recorte colorido, exceto no creme (o creme branco não pode ficar rosado)
+  if (cfg.label?.accent && cfg.kind !== 'cream') lights.rim.color.set(cfg.label.accent).lerp(new THREE.Color('#ffffff'), 0.35);
+  else lights.rim.color.set('#ffffff');
+  lights.key.shadow.normalBias = 0.05;
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 80),
@@ -419,14 +423,35 @@ export async function renderStill(cfg, { width = 1200, height = 1600, background
   const pack = buildPackage(cfg);
   pack.rotation.y = angle;
   scene.add(pack);
-  scene.add(buildContactShadow(pack.userData.radius * pack.scale.x, cfg.kind === 'dropper' ? 0.5 : 0.6));
+  // centraliza pela caixa real do objeto (o pote de creme tem a tampa ao lado)
+  const box = new THREE.Box3().setFromObject(pack);
+  const c = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  pack.position.x -= c.x;
+  pack.position.z -= c.z;
+  const footprint = Math.max(size.x, size.z) / 2;
+  scene.add(buildContactShadow(Math.min(footprint, pack.userData.radius * pack.scale.x), cfg.kind === 'dropper' ? 0.5 : 0.6));
+
+  // cápsulas soltas na frente do pote de cápsulas
+  if (cfg.kind === 'capsules') {
+    const caps = buildCapsules(3, [cfg.scatter || '#E87363', '#fbf7f0']);
+    caps.children.forEach((cap, i) => {
+      cap.position.set(-2.2 + i * 1.6, 0.32, 3.6 + (i % 2) * 0.7);
+      cap.rotation.set(Math.PI / 2, 0, 0.5 + i * 1.1);
+    });
+    scene.add(caps);
+  }
 
   const camera = new THREE.PerspectiveCamera(24, width / height, 0.1, 200);
-  const objH = packHeight(pack);
-  const target = new THREE.Vector3(0, objH * 0.45, 0);
+  const objH = size.y;
+  const target = new THREE.Vector3(0, objH * 0.45, cfg.kind === 'capsules' ? 0.6 : 0);
   const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const dist = Math.max((objH * 1.6) / 2 / Math.tan(vFov / 2), (pack.userData.radius * pack.scale.x * 2 + 3) / 2 / (Math.tan(vFov / 2) * camera.aspect));
-  camera.position.set(0, target.y + dist * Math.sin(0.14), dist * Math.cos(0.14));
+  const wide = Math.max(size.x, size.z, cfg.kind === 'capsules' ? 7 : 0);
+  // creme: câmera mais alta para mostrar o produto dentro do pote
+  const pitch = cfg.kind === 'cream' ? 0.62 : cfg.kind === 'box' ? 0.12 : 0.16;
+  const fill = cfg.kind === 'cream' ? 1.85 : 1.42;
+  const dist = Math.max((objH * fill) / 2 / Math.tan(vFov / 2), (wide + 2.2) / 2 / (Math.tan(vFov / 2) * camera.aspect));
+  camera.position.set(0, target.y + dist * Math.sin(pitch), dist * Math.cos(pitch));
   camera.lookAt(target);
   renderer.render(scene, camera);
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));

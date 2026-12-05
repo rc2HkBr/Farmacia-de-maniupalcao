@@ -175,6 +175,11 @@ export default {
       ],
       cta: { label: 'Ver catálogo', href: '/catalogo' },
     },
+    // Imagens 3D das embalagens no card "Fórmula personalizada" (abas Creme e Gel).
+    formulaVisuals: {
+      creme: '/assets/formula/creme.webp',
+      gel: '/assets/formula/gel.webp',
+    },
     // Mostruário 3D do hero (Three.js): embalagens modeladas por código, com
     // rótulo de cada produto. kind: 'tub' (pote boca larga) ou 'dropper' (conta-gotas).
     showcase3d: [

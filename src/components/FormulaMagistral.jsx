@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NumberPopIn } from './NumberPopIn.jsx';
+import { brand } from '../config/brand.js';
 
 const FORMS = [
   {
@@ -235,11 +236,25 @@ export function FormulaMagistral() {
             }
           }}
         >
-          <div className="fm-caps" aria-hidden="true">
-            <span className="fm-half fm-h1" />
-            <span className="fm-half fm-h2" />
-            <span className="fm-powder" />
-          </div>
+          {brand.copy?.formulaVisuals?.[form.id] ? (
+            // creme/gel: foto renderizada da embalagem (brand.copy.formulaVisuals)
+            <img
+              key={form.id}
+              className="fm-jar"
+              src={brand.copy.formulaVisuals[form.id]}
+              alt=""
+              aria-hidden="true"
+              width="700"
+              height="448"
+              loading="lazy"
+            />
+          ) : (
+            <div className="fm-caps" aria-hidden="true">
+              <span className="fm-half fm-h1" />
+              <span className="fm-half fm-h2" />
+              <span className="fm-powder" />
+            </div>
+          )}
         </div>
 
         <div className="fm-row">
