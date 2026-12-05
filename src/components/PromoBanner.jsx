@@ -5,6 +5,7 @@ import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { navigate } from '../router.js';
 import { brand, brandHelpers } from '../config/brand.js';
 import { MutedVideo } from './MutedVideo.jsx';
+import { openWhatsAppTriage } from './WhatsAppSupportWidget.jsx';
 
 const DEFAULT_INTERVAL = 9000;
 
@@ -85,7 +86,16 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
   if (!count) return null;
 
   const promo = promos[index];
-  const waHref = brandHelpers.whatsappLink(promo.ctaMessage || `Olá! Quero saber mais sobre ${promo.title}`);
+  // Destino do botão: página do produto > triagem do WhatsApp do site > link direto do WhatsApp.
+  const productHref = promo.productSlug ? `/produto/${encodeURIComponent(promo.productSlug)}` : null;
+  const ctaHref = productHref || (promo.triageTopic ? '#atendimento' : brandHelpers.whatsappLink(promo.ctaMessage || `Olá! Quero saber mais sobre ${promo.title}`));
+  const ctaExternal = !productHref && !promo.triageTopic;
+  const onCtaClick = (event) => {
+    if (ctaExternal || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    if (productHref) navigate(productHref, { transitionTypes: ['push', 'nav-forward'] });
+    else openWhatsAppTriage(promo.triageTopic);
+  };
   const titleId = 'promo-banner-title';
 
   return (
@@ -140,7 +150,12 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
             )}
             <motion.div variants={itemVariants} className="promo-banner__actions">
               <Shine asChild loop loopDelay={2200} color="var(--promo-ink)" opacity={0.25}>
-                <a className="promo-banner__cta" href={waHref} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="promo-banner__cta"
+                  href={ctaHref}
+                  onClick={onCtaClick}
+                  {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
                   {promo.ctaLabel || 'Quero saber mais'}
                   <span aria-hidden="true">→</span>
                 </a>

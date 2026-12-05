@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
 import { buildWhatsAppTriageMessage } from '../utils/format.js';
@@ -13,16 +13,44 @@ const SUPPORT_TOPICS = [
   { id: 'troca', label: 'Troca ou avaria', hint: 'Lacre violado, transporte ou fórmula' },
 ];
 
+/** Evento para abrir a triagem de qualquer lugar do site, já num assunto:
+ *  window.dispatchEvent(new CustomEvent(OPEN_TRIAGE_EVENT, { detail: { topic: 'saude-mulher' } })) */
+export const OPEN_TRIAGE_EVENT = 'whatsapp-triage:open';
+
+export function openWhatsAppTriage(topic) {
+  window.dispatchEvent(new CustomEvent(OPEN_TRIAGE_EVENT, { detail: { topic } }));
+}
+
+// Assuntos extras da marca (brand.copy.triageTopics), com perguntas de múltipla
+// escolha que deixam o cliente chegar mais preparado ao atendimento.
+const TOPICS = [...(brand.copy.triageTopics || []), ...SUPPORT_TOPICS];
+
 export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
   const [open, setOpen] = useState(false);
   const [topicId, setTopicId] = useState('farmaceutico');
+  const [answers, setAnswers] = useState({});
   const [customerName, setCustomerName] = useState('');
   const [location, setLocation] = useState('');
   const [productRef, setProductRef] = useState('');
   const [details, setDetails] = useState('');
 
   const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
-  const selectedTopic = SUPPORT_TOPICS.find((t) => t.id === topicId) || SUPPORT_TOPICS[0];
+  const selectedTopic = TOPICS.find((t) => t.id === topicId) || TOPICS[0];
+  const questions = selectedTopic.questions || [];
+  const answerList = questions.map((q) => ({ question: q.label, answer: answers[q.id] || '' }));
+
+  useEffect(() => {
+    const onOpen = (event) => {
+      const topic = event.detail?.topic;
+      if (topic && TOPICS.some((t) => t.id === topic)) {
+        setTopicId(topic);
+        setAnswers({});
+      }
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_TRIAGE_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TRIAGE_EVENT, onOpen);
+  }, []);
 
   const previewText = useMemo(
     () =>
@@ -33,8 +61,11 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
         productRef,
         details,
         pagePath: currentPath,
+        answers: answerList,
+        productRefLabel: questions.length ? 'Medicamentos em uso' : undefined,
       }),
-    [selectedTopic.label, customerName, location, productRef, details, currentPath]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedTopic.label, customerName, location, productRef, details, currentPath, answers]
   );
 
   const waHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(previewText)}`;
@@ -80,7 +111,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.85rem' }}>
-            {SUPPORT_TOPICS.map((t) => (
+            {TOPICS.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -92,6 +123,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
                     return;
                   }
                   setTopicId(t.id);
+                  setAnswers({});
                 }}
                 style={{
                   fontSize: '0.75rem',
@@ -107,6 +139,30 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
               </button>
             ))}
           </div>
+
+          {questions.length > 0 && (
+            <div className="wa-triage-questions">
+              {selectedTopic.intro && <p className="wa-triage-intro">{selectedTopic.intro}</p>}
+              {questions.map((q) => (
+                <fieldset key={q.id} className="wa-triage-question">
+                  <legend>{q.label}</legend>
+                  <div className="wa-triage-options">
+                    {q.options.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        aria-pressed={answers[q.id] === opt}
+                        className={`wa-triage-option${answers[q.id] === opt ? ' is-selected' : ''}`}
+                        onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          )}
 
           <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '0.8rem' }}>
             <input
@@ -126,7 +182,7 @@ export function WhatsAppSupportWidget({ settings = {}, currentPath = '/' }) {
             <input
               type="text"
               className="field-control"
-              placeholder="Fórmula, protocolo RX ou nº do pedido"
+              placeholder={questions.length ? 'Usa algum medicamento? (opcional)' : 'Fórmula, protocolo RX ou nº do pedido'}
               value={productRef}
               onChange={(e) => setProductRef(e.target.value)}
             />

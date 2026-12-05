@@ -584,14 +584,18 @@ export function buildWhatsAppTriageMessage({
   productRef = '',
   details = '',
   pagePath = '/',
+  answers = [],
+  productRefLabel = 'Fórmula / Protocolo',
 }) {
+  const answered = answers.filter((a) => a?.question && a?.answer);
   const lines = [
     `Olá *${brand.name}*! Vim pelo site e gostaria de atendimento:`,
     '',
     `*Assunto:* ${topicLabel}`,
     ...(customerName.trim() ? [`*Nome:* ${customerName.trim()}`] : []),
     ...(location.trim() ? [`*Cidade / Bairro:* ${location.trim()}`] : []),
-    ...(productRef.trim() ? [`*Fórmula / Protocolo:* ${productRef.trim()}`] : []),
+    ...(productRef.trim() ? [`*${productRefLabel}:* ${productRef.trim()}`] : []),
+    ...answered.map((a) => `*${a.question}* ${a.answer}`),
     `*Página:* ${pagePath}`,
     ...(details.trim() ? ['', `*Resumo:* ${details.trim()}`] : []),
   ];

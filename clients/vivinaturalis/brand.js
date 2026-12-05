@@ -175,11 +175,39 @@ export default {
       ],
       cta: { label: 'Ver catálogo', href: '/catalogo' },
     },
+    // Assuntos extras do WhatsApp do site (widget de triagem), com perguntas rápidas
+    // para o cliente chegar mais preparado à equipe da Vivi.
+    triageTopics: [
+      {
+        id: 'saude-mulher',
+        label: 'Saúde da mulher',
+        hint: 'Menopausa, libido e bem-estar',
+        intro: 'Responda rapidinho: assim a farmacêutica já chega na conversa sabendo como te ajudar. 💚',
+        questions: [
+          {
+            id: 'objetivo',
+            label: 'O que você quer cuidar?',
+            options: ['Libido / desejo', 'Ressecamento ou desconforto', 'Calorões e sono', 'Humor e cansaço', 'Outro'],
+          },
+          {
+            id: 'fase',
+            label: 'Em que fase você está?',
+            options: ['Antes da menopausa', 'Na menopausa', 'Depois da menopausa', 'Não sei'],
+          },
+          {
+            id: 'reposicao',
+            label: 'Faz reposição hormonal?',
+            options: ['Sim', 'Não', 'Não sei'],
+          },
+        ],
+      },
+    ],
     // Anúncios em destaque na home (carrossel logo abaixo do hero). Remova para ocultar.
     // Textos tirados das legendas do Instagram da Vivi (@vivinaturalis_unai).
     promos: [
       {
         eyebrow: 'Carro-chefe da Vivi',
+        productSlug: 'shake-morosil',
         title: 'Shake Morosil',
         emphasis: 'seu aliado na composição corporal.',
         text:
@@ -189,8 +217,7 @@ export default {
         poster: '/assets/promo/morosil-poster.jpg',
         imageAlt: 'Cliente preparando o Shake Morosil da Vivi Naturalis',
         badge: 'Mais pedido',
-        ctaLabel: 'Quero o Shake Morosil',
-        ctaMessage: 'Olá! Quero saber mais sobre o Shake Morosil 💚',
+        ctaLabel: 'Conhecer o Shake Morosil',
         secondaryLabel: 'Ver fórmulas',
         secondaryHref: '/catalogo',
         disclaimer: 'Não é fórmula milagrosa: é estratégia com constância.',
@@ -198,6 +225,7 @@ export default {
       },
       {
         eyebrow: 'Novidade',
+        productSlug: 'progo',
         title: 'ProGo',
         emphasis: 'mais controle ao longo do dia.',
         text:
@@ -207,8 +235,7 @@ export default {
         poster: '/assets/promo/progo-reel-poster.jpg',
         imageAlt: 'Mulher apresentando o pote do ProGo',
         badge: 'Lançamento',
-        ctaLabel: 'Quero conhecer o ProGo',
-        ctaMessage: 'Olá! Quero entender se o ProGo faz sentido para o meu objetivo 💚',
+        ctaLabel: 'Conhecer o ProGo',
         disclaimer: 'Apoio dentro de uma rotina de emagrecimento organizada e acompanhada.',
         background: '#141414',
         accent: '#F28C28',
@@ -217,18 +244,19 @@ export default {
       },
       {
         eyebrow: 'Sua creatina é',
+        productSlug: 'creatina-clonapure',
         title: 'Clonapure®',
         emphasis: 'energia desde a primeira dose.',
         text: 'São só 1,8 g por dia, em dose única, fácil de encaixar na rotina de treino.',
         bullets: ['1,8 g por dia', 'Dose única', 'Prática'],
         image: '/assets/promo/clonapure.jpg',
         imageAlt: 'Pote da creatina Clonapure da Vivi Naturalis',
-        ctaLabel: 'Quero a Clonapure',
-        ctaMessage: 'Olá! Quero saber se a creatina Clonapure faz sentido pra mim 💚',
+        ctaLabel: 'Conhecer a Clonapure',
         background: '#0F2A22',
       },
       {
         eyebrow: 'Skincare com peptídeos',
+        productSlug: 'serum-ghk-cu',
         title: 'GHK-Cu e “veneno de cobra”',
         emphasis: 'pele mais firme, viçosa e renovada.',
         text:
@@ -236,13 +264,13 @@ export default {
         bullets: ['Firmeza', 'Elasticidade', 'Linhas de expressão'],
         image: '/assets/promo/ghk-cu.jpg',
         imageAlt: 'Farmacêutica segurando o sérum de GHK-Cu',
-        ctaLabel: 'Montar minha rotina',
-        ctaMessage: 'Olá! Quero montar uma rotina de skincare com GHK-Cu / veneno de cobra 💚',
-        secondaryLabel: 'Ver dermocosméticos',
-        secondaryHref: '/catalogo',
+        ctaLabel: 'Conhecer o sérum GHK-Cu',
+        secondaryLabel: 'Ver o veneno de cobra',
+        secondaryHref: '/produto/serum-veneno-de-cobra',
       },
       {
         eyebrow: 'Saúde da mulher',
+        triageTopic: 'saude-mulher',
         title: 'Libido na menopausa',
         emphasis: 'não é “coisa da sua cabeça”.',
         text:
@@ -252,7 +280,6 @@ export default {
         poster: '/assets/promo/menopausa-poster.jpg',
         imageAlt: 'Farmacêutica da Vivi falando sobre libido na menopausa',
         ctaLabel: 'Conversar com a farmacêutica',
-        ctaMessage: 'Olá! Gostaria de conversar sobre saúde da mulher / menopausa 💚',
         background: '#3B2A20',
         accent: '#E9B98A',
         accentInk: '#2A170B',

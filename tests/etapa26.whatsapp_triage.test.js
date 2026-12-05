@@ -27,3 +27,20 @@ test('WhatsApp Triage — App.jsx monta o widget globalmente', () => {
   const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.jsx'), 'utf8');
   assert.match(appSrc, /<WhatsAppSupportWidget/);
 });
+
+test('WhatsApp triage — respostas guiadas entram na mensagem e campo de medicamentos', () => {
+  const msg = buildWhatsAppTriageMessage({
+    topicLabel: 'Saúde da mulher',
+    productRef: 'Nenhum',
+    productRefLabel: 'Medicamentos em uso',
+    answers: [
+      { question: 'O que você quer cuidar?', answer: 'Libido / desejo' },
+      { question: 'Faz reposição hormonal?', answer: '' },
+    ],
+    pagePath: '/',
+  });
+  assert.match(msg, /\*Assunto:\* Saúde da mulher/);
+  assert.match(msg, /\*O que você quer cuidar\?\* Libido \/ desejo/);
+  assert.doesNotMatch(msg, /reposição hormonal/);
+  assert.match(msg, /\*Medicamentos em uso:\* Nenhum/);
+});

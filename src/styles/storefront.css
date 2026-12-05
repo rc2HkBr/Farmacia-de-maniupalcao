@@ -3399,3 +3399,47 @@ html[data-client='vivinaturalis'] .billing-preview {
   .promo-banner__cta:hover,
   .promo-banner__cta:hover span { transform: none; }
 }
+
+/* ── Triagem guiada do WhatsApp (brand.copy.triageTopics) ── */
+.wa-triage-questions {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
+}
+.wa-triage-intro {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.wa-triage-question {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wa-triage-question legend {
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.wa-triage-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.wa-triage-option {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wa-triage-option:hover { border-color: var(--color-success); }
+.wa-triage-option.is-selected {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: #fff;
+  font-weight: 700;
+}
