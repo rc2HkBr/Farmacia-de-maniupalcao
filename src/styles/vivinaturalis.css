@@ -4842,13 +4842,12 @@ html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__sec
 
   html[data-client='vivinaturalis'] .vivi-kicker {
     display: flex;
+    flex-wrap: wrap;
     max-width: 100%;
     margin-bottom: 0.65rem;
-    overflow: hidden;
     font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
   }
 
   html[data-client='vivinaturalis'] .vivi-title {
@@ -4858,13 +4857,9 @@ html[data-client='vivinaturalis'] .promo-banner .button--ghost.promo-banner__sec
   }
 
   html[data-client='vivinaturalis'] .vivi-intro {
-    display: -webkit-box;
     margin-top: 0.8rem;
-    overflow: hidden;
     font-size: 0.95rem;
     line-height: 1.5;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
   }
 
   html[data-client='vivinaturalis'] .vivi-hero__social {
