@@ -84,10 +84,10 @@ export default {
     tagline: 'A farmácia de manipulação queridinha de Unaí.',
     announcement:
       'Manipulação com cuidado farmacêutico • Envie sua receita pelo WhatsApp • Unaí-MG',
-    heroTitle: { lead: 'Fórmulas e suplementos', emphasis: 'para a sua rotina.' },
+    heroTitle: { lead: 'Cuidado sob medida', emphasis: 'para o seu objetivo.' },
     kicker: 'Vivi Naturalis · Farmácia de manipulação · Unaí-MG',
     heroIntro:
-      'Compre produtos de pronta entrega ou envie sua receita. Manipulação própria, conferência farmacêutica e entrega em Unaí-MG.',
+      'Compre suplementos de pronta entrega ou envie sua receita. A equipe farmacêutica confere, monta o orçamento e responde no WhatsApp em até 1 dia útil — você só paga depois de aprovar.',
     heroMedia: {
       video: '/assets/video/hero-vivi.mp4',
       webm: '/assets/video/hero-vivi.webm',

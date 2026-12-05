@@ -258,9 +258,18 @@ export function ViviHomePage({ onOpenCart }) {
               <em>{brand.copy.heroTitle.emphasis}</em>
             </h1>
             <p className="vivi-intro">
-              Compre produtos de pronta entrega ou envie sua receita. Manipulação própria,
-              conferência farmacêutica e entrega em Unaí-MG.
+              Compre suplementos de pronta entrega ou envie sua receita. A equipe farmacêutica
+              confere, monta o orçamento e responde no WhatsApp em até 1 dia útil — você só paga
+              depois de aprovar.
             </p>
+            <div className="vivi-hero__social">
+              <span className="vivi-hero__social-heart" aria-hidden="true">
+                <IconHeart />
+              </span>
+              <span>
+                <strong>{brand.instagramFollowers}</strong> pessoas acompanham a Vivi no Instagram
+              </span>
+            </div>
             <div className="vivi-actions">
               <Button
                 variant="primary"
@@ -284,11 +293,8 @@ export function ViviHomePage({ onOpenCart }) {
             </div>
             <ul className="vivi-proof" aria-label="Diferenciais da Vivi Naturalis">
               <li><IconCheck /> Manipulação própria</li>
-              <li><IconCheck /> Atendimento farmacêutico</li>
-              <li>
-                <IconCheck />{' '}
-                {pixBps > 0 ? `Pix com ${Math.round(pixBps / 100)}% OFF` : 'Pix e cartão'}
-              </li>
+              <li><IconCheck /> Orçamento em até 1 dia útil</li>
+              <li><IconCheck /> Você só paga se aprovar</li>
             </ul>
           </div>
 

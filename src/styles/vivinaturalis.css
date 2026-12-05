@@ -4508,3 +4508,41 @@ html[data-client='vivinaturalis'] .vivi-owner__social strong {
     min-height: 240px;
   }
 }
+
+/* Prova social do hero */
+html[data-client='vivinaturalis'] .vivi-hero__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+  color: rgba(251, 248, 242, 0.72);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__social-heart {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(232, 115, 99, 0.18);
+  color: var(--vivi-coral);
+}
+
+html[data-client='vivinaturalis'] .vivi-hero__social strong {
+  color: var(--vivi-cream);
+}
+
+/* Mantém o hero em duas colunas em tablets largos, para a oferta e o produto aparecerem juntos. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  html[data-client='vivinaturalis'] .vivi-hero__inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  html[data-client='vivinaturalis'] .vivi-hero__media {
+    justify-self: end;
+    width: min(100%, 360px);
+  }
+}
