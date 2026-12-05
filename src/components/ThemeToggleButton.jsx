@@ -22,7 +22,9 @@ export function ThemeToggleButton({ id = 'theme-toggle-btn', variant = 'header' 
       ? 'theme-switch-control theme-switch-admin'
       : variant === 'header'
         ? 'theme-switch-control theme-switch-plain'
-        : 'theme-switch-control';
+        : variant === 'panel'
+          ? 'theme-switch-control theme-switch-panel'
+          : 'theme-switch-control';
   const title = isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro';
 
   const handleToggle = () => {
@@ -36,6 +38,14 @@ export function ThemeToggleButton({ id = 'theme-toggle-btn', variant = 'header' 
 
   return (
     <div className={wrapClass} title={title}>
+      {variant === 'panel' ? (
+        <span className="theme-switch-copy">
+          <span className="theme-switch-caption">Modo de exibição</span>
+          <label className="theme-switch-label" htmlFor={id}>
+            {isDark ? 'Escuro' : 'Claro'}
+          </label>
+        </span>
+      ) : null}
       <button
         type="button"
         id={id}
@@ -76,9 +86,11 @@ export function ThemeToggleButton({ id = 'theme-toggle-btn', variant = 'header' 
           </svg>
         </span>
       </button>
-      <label className="theme-switch-label" htmlFor={id} hidden={variant === 'header'}>
-        {isDark ? 'Escuro' : 'Claro'}
-      </label>
+      {variant !== 'panel' ? (
+        <label className="theme-switch-label" htmlFor={id} hidden={variant === 'header'}>
+          {isDark ? 'Escuro' : 'Claro'}
+        </label>
+      ) : null}
     </div>
   );
 }

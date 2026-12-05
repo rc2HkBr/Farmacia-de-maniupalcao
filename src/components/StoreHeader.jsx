@@ -313,30 +313,52 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
 
           {mobileNavOpen ? (
             <nav id="mobile-nav-panel" className="mobile-nav-panel" aria-label="Menu principal">
-              {(brand.nav || NAV_LINKS).map((item) => (
-                <a key={item.href} href={item.href} onClick={() => setMobileNavOpen(false)}>
-                  {item.label}
-                </a>
-              ))}
-              <p className="mobile-nav-group-title">Categorias</p>
-              {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
-                <a key={cat.href} className="mobile-nav-sub-link" href={cat.href} onClick={() => setMobileNavOpen(false)}>
-                  {cat.label}
-                </a>
-              ))}
-              <p className="mobile-nav-group-title">Ajuda e conta</p>
-              <a className="mobile-nav-sub-link" href="/enviar-receita" onClick={() => setMobileNavOpen(false)}>
-                Enviar receita para orçamento
-              </a>
-              <a className="mobile-nav-sub-link" href="/rastrear" onClick={() => setMobileNavOpen(false)}>
-                Rastrear pedido
-              </a>
-              <a className="mobile-nav-sub-link" href="/trocas" onClick={() => setMobileNavOpen(false)}>
-                Trocas e devoluções
-              </a>
-              <a className="mobile-nav-sub-link" href="/perfil" onClick={() => setMobileNavOpen(false)}>
-                Perfil e tema
-              </a>
+              <div className="mobile-nav-appearance">
+                <ThemeToggleButton id="theme-toggle-mobile" variant="panel" />
+              </div>
+
+              <div className="mobile-nav-links">
+                {(brand.nav || NAV_LINKS).map((item) => (
+                  <a key={item.href} href={item.href} onClick={() => setMobileNavOpen(false)}>
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+
+              <details className="mobile-nav-details">
+                <summary>
+                  Categorias
+                  <span aria-hidden="true">▾</span>
+                </summary>
+                <div className="mobile-nav-details__body">
+                  {(brand.menuCategories || CATEGORY_MENU_LINKS).map((cat) => (
+                    <a key={cat.href} className="mobile-nav-sub-link" href={cat.href} onClick={() => setMobileNavOpen(false)}>
+                      {cat.label}
+                    </a>
+                  ))}
+                </div>
+              </details>
+
+              <details className="mobile-nav-details">
+                <summary>
+                  Ajuda e conta
+                  <span aria-hidden="true">▾</span>
+                </summary>
+                <div className="mobile-nav-details__body">
+                  <a className="mobile-nav-sub-link" href="/enviar-receita" onClick={() => setMobileNavOpen(false)}>
+                    Enviar receita para orçamento
+                  </a>
+                  <a className="mobile-nav-sub-link" href="/rastrear" onClick={() => setMobileNavOpen(false)}>
+                    Rastrear pedido
+                  </a>
+                  <a className="mobile-nav-sub-link" href="/trocas" onClick={() => setMobileNavOpen(false)}>
+                    Trocas e devoluções
+                  </a>
+                  <a className="mobile-nav-sub-link" href="/perfil" onClick={() => setMobileNavOpen(false)}>
+                    Perfil e tema
+                  </a>
+                </div>
+              </details>
             </nav>
           ) : null}
 

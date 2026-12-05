@@ -66,7 +66,9 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
   const reduceMotion = useReducedMotion();
   const [[index, dir], setSlide] = useState([0, 1]);
   const [paused, setPaused] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const timerRef = useRef(null);
+  const touchStartX = useRef(null);
   const count = promos.length;
 
   const go = useCallback(
@@ -76,6 +78,24 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
     },
     [count],
   );
+
+  const handleTouchStart = (event) => {
+    if (event.touches.length !== 1) return;
+    touchStartX.current = event.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (event) => {
+    if (touchStartX.current == null) return;
+    const delta = event.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 45) return;
+    if (delta < 0) go(index + 1, 1);
+    else go(index - 1, -1);
+  };
+
+  useEffect(() => {
+    setMobileExpanded(false);
+  }, [index]);
 
   useEffect(() => {
     if (count < 2 || paused || reduceMotion) return undefined;
@@ -107,11 +127,15 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       style={{
         // Cores fixas da marca (ou do anúncio): o card fica igual no modo claro e no escuro.
         '--promo-bg': promo.background || brand.colors?.brand,
-        '--promo-ink': promo.accent || brand.colors?.electric,
-        '--promo-accent-ink': promo.accentInk || brand.colors?.electricInk,
+        // Sem acento próprio, o anúncio segue o acento do tema (coral no claro,
+        // dourado no escuro) em vez de fixar o laranja da marca.
+        '--promo-ink': promo.accent || 'var(--accent-electric)',
+        '--promo-accent-ink': promo.accentInk || 'var(--accent-electric-ink)',
       }}
     >
       <div className="promo-banner__card">
@@ -137,16 +161,33 @@ export function PromoBanner({ promos: promosProp, promo: single, interval = DEFA
               {promo.emphasis && <em> {promo.emphasis}</em>}
             </motion.h2>
             {promo.text && (
-              <motion.p variants={itemVariants} className="promo-banner__text">
+              <motion.p
+                variants={itemVariants}
+                className={`promo-banner__text${mobileExpanded ? ' is-expanded' : ''}`}
+              >
                 {promo.text}
               </motion.p>
             )}
             {promo.bullets?.length > 0 && (
-              <motion.ul variants={itemVariants} className="promo-banner__bullets">
+              <motion.ul
+                variants={itemVariants}
+                className={`promo-banner__bullets${mobileExpanded ? ' is-expanded' : ''}`}
+              >
                 {promo.bullets.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </motion.ul>
+            )}
+            {(promo.text?.length > 90 || promo.bullets?.length > 0) && (
+              <button
+                type="button"
+                className="promo-banner__read-more"
+                aria-expanded={mobileExpanded}
+                onClick={() => setMobileExpanded((expanded) => !expanded)}
+              >
+                {mobileExpanded ? 'Mostrar menos' : 'Ver detalhes'}
+                <span aria-hidden="true">{mobileExpanded ? '↑' : '↓'}</span>
+              </button>
             )}
             <motion.div variants={itemVariants} className="promo-banner__actions">
               <Shine asChild loop loopDelay={2200} color="var(--promo-ink)" opacity={0.25}>

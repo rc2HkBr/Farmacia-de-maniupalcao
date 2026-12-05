@@ -40,7 +40,7 @@ function PageFallback() {
     </section>
   );
 }
-import { applyPalette, applyTheme } from './utils/theme.js';
+import { applyPalette, applyTheme, getCurrentTheme, toggleTheme } from './utils/theme.js';
 
 function readLocationState() {
   return {
@@ -48,6 +48,51 @@ function readLocationState() {
     search: window.location.search,
     fullPath: `${window.location.pathname}${window.location.search}`,
   };
+}
+
+function MobileThemeFab() {
+  const [theme, setTheme] = useState(() => getCurrentTheme());
+
+  useEffect(() => {
+    const onThemeChange = (event) => {
+      setTheme(event.detail?.theme || getCurrentTheme());
+    };
+    window.addEventListener('store:themechange', onThemeChange);
+    return () => window.removeEventListener('store:themechange', onThemeChange);
+  }, []);
+
+  const isDark = theme === 'dark';
+
+  return (
+    <button
+      type="button"
+      className="theme-fab"
+      aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+      title={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+      onClick={() => toggleTheme()}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {isDark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </>
+        ) : (
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+        )}
+      </svg>
+    </button>
+  );
 }
 
 export function App() {
@@ -304,6 +349,7 @@ export function App() {
       {pathname !== '/tv' ? (
         <WhatsAppSupportWidget settings={settings} currentPath={fullPath} />
       ) : null}
+      {brand.slug === 'vivinaturalis' ? <MobileThemeFab /> : null}
       <nav className="mobile-bottom-nav" aria-label="Navegação rápida mobile">
         <button
           type="button"

@@ -15,13 +15,13 @@ html[data-client='vivinaturalis'] {
   --bg-elevated: #fffdf8;
   --text-primary: #1e3a2c;
   --text-secondary: #5c6b60;
-  --text-muted: #7d8379;
+  --text-muted: #676d64;
   --border-subtle: #e7dccb;
   --border-strong: #cdbba1;
   --header-bg: rgba(251, 248, 242, 0.93);
 
   --accent-electric: #e87363;
-  --accent-electric-text: #c95043;
+  --accent-electric-text: #b84437;
   --accent-electric-ink: #2a1511;
   --accent-soft: #fbe9e4;
 
@@ -38,20 +38,25 @@ html[data-client='vivinaturalis'] {
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] {
-  --bg-primary: #0d1a14;
-  --bg-surface: #14241c;
-  --bg-elevated: #1a2e23;
-  --text-primary: #f5eee3;
-  --text-secondary: #c8d2c8;
-  --text-muted: #9aa89c;
-  --border-subtle: rgba(245, 238, 227, 0.14);
-  --border-strong: rgba(245, 238, 227, 0.3);
-  --header-bg: rgba(13, 26, 20, 0.93);
-  --accent-electric: #ef8c7c;
-  --accent-electric-text: #ef8c7c;
-  --accent-soft: #2a3c30;
-  --band-ink: #08120d;
-  --band-paper: #f5eee3;
+  /* Verde profundo + creme + dourado: sem o coral/laranja na interface escura. */
+  --bg-primary: #0b1511;
+  --bg-surface: #111f18;
+  --bg-elevated: #17271e;
+  --text-primary: #f3ecdf;
+  --text-secondary: #c7c1b0;
+  --text-muted: #9d9a8b;
+  --border-subtle: rgba(243, 236, 223, 0.13);
+  --border-strong: rgba(243, 236, 223, 0.3);
+  --header-bg: rgba(11, 21, 17, 0.94);
+  --accent-electric: #d8b76b;
+  --accent-electric-text: #e7cc8a;
+  --accent-electric-ink: #2a1d05;
+  --accent-soft: #252116;
+  --band-ink: #07100b;
+  --band-paper: #f3ecdf;
+  --vivi-coral: #d8b76b;
+  --vivi-cream: #f3ecdf;
+  --vivi-sand: #1c2a21;
 }
 
 html[data-client='vivinaturalis'] body {
@@ -176,7 +181,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] .header-rx-link {
   background: var(--vivi-cream) !important;
   color: var(--vivi-green) !important;
   box-shadow:
-    0 0 0 1px rgba(232, 115, 99, 0.22),
+    0 0 0 1px rgba(216, 183, 107, 0.28),
     0 12px 24px -16px rgba(0, 0, 0, 0.6);
 }
 
@@ -1984,14 +1989,29 @@ html[data-client='vivinaturalis'] .pharma-story-badge {
     gap: 0;
   }
 
-  html[data-client='vivinaturalis'] .theme-switch-control {
+  html[data-client='vivinaturalis'] .header-actions .theme-switch-plain {
     display: none;
+  }
+
+  html[data-client='vivinaturalis'] .header-actions .header-profile-link {
+    display: none !important;
   }
 
   html[data-client='vivinaturalis'] .header-actions .icon-btn {
     width: 34px;
     height: 34px;
     padding: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  html[data-client='vivinaturalis'] .brand-wordmark-name {
+    font-size: 1.42rem;
+  }
+
+  html[data-client='vivinaturalis'] .header-actions .icon-btn {
+    width: 31px;
+    height: 31px;
   }
 }
 
@@ -4185,12 +4205,12 @@ html[data-theme='dark'][data-client='vivinaturalis'] .vivi-about-values article 
   background: var(--bg-elevated);
 }
 
-/* Botões primários no escuro usam coral; o shimmer branco ficaria ilegível. */
+/* Botões primários no escuro usam dourado; o shimmer branco ficaria ilegível. */
 html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer,
 html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer-light {
-  --shimmer-base: #2a1511 !important;
-  --shimmer-highlight: #4a2118 !important;
-  color: #2a1511 !important;
+  --shimmer-base: #2a1d05 !important;
+  --shimmer-highlight: #5a4618 !important;
+  color: #2a1d05 !important;
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-primary) .t-shimmer::before {
@@ -4198,7 +4218,7 @@ html[data-client='vivinaturalis'][data-theme='dark'] :is(.button--primary, .btn-
     90deg,
     transparent 0%,
     transparent 40%,
-    rgba(74, 33, 24, 0.9) 50%,
+    rgba(90, 70, 24, 0.9) 50%,
     transparent 60%,
     transparent 100%
   );
@@ -5163,13 +5183,16 @@ html[data-client='vivinaturalis'] .button--ghost {
   background: transparent !important;
 }
 
-/* no tema escuro o principal vira coral */
+/* no tema escuro o principal vira dourado (combina com o CTA do hero) */
 html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-primary, .button--primary) {
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 240, 200, 0.34) !important;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 50%),
-    linear-gradient(135deg, #f59d8b 0%, #e87363 100%) !important;
-  color: #2a1511 !important;
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(135deg, #f0cf84 0%, #d8b76b 48%, #b8933f 100%) !important;
+  color: #2a1d05 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 26px -16px rgba(216, 183, 107, 0.65) !important;
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] :is(.btn-outline, .button--outline) {
@@ -5213,18 +5236,18 @@ html[data-client='vivinaturalis'] .vivi-hero .button--outline:hover:not(:disable
 html[data-client='vivinaturalis'] .vivi-hero .button--primary {
   border: 1px solid rgba(120, 82, 10, 0.4) !important;
   background:
-    radial-gradient(120% 100% at 16% 0%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 46%),
-    linear-gradient(115deg, #ffe6a1 0%, #f8c84a 26%, #e0a21b 52%, #f6c445 74%, #ffe9a8 100%) !important;
+    radial-gradient(120% 100% at 16% 0%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(115deg, #ffe066 0%, #ffd700 24%, #e8a800 52%, #ffc107 74%, #ffe882 100%) !important;
   background-size: 190% 190% !important;
   background-position: 12% 50% !important;
   color: #3a2a06 !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 0 -1px 0 rgba(120, 82, 10, 0.24),
-    0 0 0 1px rgba(255, 224, 130, 0.14),
-    0 12px 28px -12px rgba(245, 196, 81, 0.68),
-    0 0 34px -8px rgba(245, 196, 81, 0.48) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(120, 82, 10, 0.28),
+    0 0 0 1px rgba(255, 215, 0, 0.2),
+    0 12px 30px -12px rgba(255, 200, 0, 0.72),
+    0 0 38px -8px rgba(255, 200, 0, 0.55) !important;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
@@ -5239,9 +5262,9 @@ html[data-client='vivinaturalis'] .vivi-hero .button--primary:hover:not(:disable
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
     inset 0 -1px 0 rgba(120, 82, 10, 0.22),
-    0 0 0 1px rgba(255, 224, 130, 0.2),
-    0 18px 36px -12px rgba(245, 196, 81, 0.82),
-    0 0 46px -6px rgba(245, 196, 81, 0.58) !important;
+    0 0 0 1px rgba(255, 215, 0, 0.28),
+    0 18px 38px -12px rgba(255, 200, 0, 0.88),
+    0 0 50px -6px rgba(255, 200, 0, 0.65) !important;
 }
 
 html[data-client='vivinaturalis'] .vivi-hero .button--primary:active:not(:disabled) {
@@ -5255,11 +5278,59 @@ html[data-client='vivinaturalis'] .vivi-hero .button--primary:focus-visible {
 }
 
 html[data-client='vivinaturalis'][data-theme='dark'] .vivi-hero .button--primary {
-  border-color: rgba(255, 224, 130, 0.48) !important;
+  border-color: rgba(255, 215, 0, 0.55) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.82),
     inset 0 -1px 0 rgba(120, 82, 10, 0.28),
-    0 0 0 1px rgba(255, 224, 130, 0.18),
-    0 14px 32px -12px rgba(245, 196, 81, 0.75),
-    0 0 42px -6px rgba(245, 196, 81, 0.42) !important;
+    0 0 0 1px rgba(255, 215, 0, 0.24),
+    0 14px 34px -12px rgba(255, 200, 0, 0.8),
+    0 0 46px -6px rgba(255, 200, 0, 0.5) !important;
+}
+
+/* Tema escuro Vivi: acentos dourados no lugar do coral/laranja. */
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-title em {
+  color: #e7cc8a;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-kicker {
+  color: #e7cc8a;
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-viver {
+  background:
+    radial-gradient(50% 70% at 88% 20%, rgba(216, 183, 107, 0.14), transparent 62%),
+    var(--vivi-sand);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-about-values {
+  background:
+    radial-gradient(50% 70% at 100% 0%, rgba(216, 183, 107, 0.14), transparent 62%),
+    var(--bg-surface);
+}
+
+
+/* Contraste: em cards claros, o link "Ver produto" usa um coral escuro. */
+html[data-client='vivinaturalis'] .vivi-hero__product-card em,
+html[data-client='vivinaturalis'] .vivi3d__card em {
+  color: #a8493a;
+}
+
+/* Contraste no escuro: links que usavam verde profundo sobre fundo escuro. */
+html[data-client='vivinaturalis'][data-theme='dark'] .section-link {
+  color: var(--vivi-cream);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick__wa {
+  color: var(--vivi-cream);
+  border-bottom-color: color-mix(in srgb, var(--vivi-cream) 35%, transparent);
+}
+
+html[data-client='vivinaturalis'][data-theme='dark'] .vivi-quick__wa:hover {
+  color: var(--vivi-coral);
+  border-color: var(--vivi-coral);
+}
+
+/* Contraste: títulos das colunas do rodapé sobre o verde profundo. */
+html[data-client='vivinaturalis'] .footer-col h3 {
+  color: rgba(255, 255, 255, 0.7);
 }
