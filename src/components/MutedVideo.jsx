@@ -46,6 +46,10 @@ export function MutedVideo({
   soundToggle = true,
   preload = 'metadata',
   ariaLabel,
+  // Com `playInView`, o autoplay só roda enquanto o vídeo está na tela
+  // (pausa ao sair e retoma ao voltar).
+  playInView = false,
+  onEnded,
   children,
 }) {
   const videoRef = useRef(null);
@@ -53,12 +57,24 @@ export function MutedVideo({
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) return undefined;
     video.muted = true;
-    if (autoPlay) {
-      video.play?.().catch(() => {});
+    if (!autoPlay) return undefined;
+    const play = () => video.play?.().catch(() => {});
+    if (!playInView || typeof IntersectionObserver === 'undefined') {
+      play();
+      return undefined;
     }
-  }, [src, autoPlay]);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) play();
+        else video.pause?.();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [src, autoPlay, playInView]);
 
   const toggleSound = () => {
     const video = videoRef.current;
@@ -80,13 +96,14 @@ export function MutedVideo({
         src={src}
         poster={poster}
         controls={controls}
-        autoPlay={autoPlay}
+        autoPlay={autoPlay && !playInView}
         muted={muted}
         loop={loop}
         playsInline
         preload={preload}
         aria-label={ariaLabel}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+        onEnded={onEnded}
       />
       {soundToggle ? (
         <button
