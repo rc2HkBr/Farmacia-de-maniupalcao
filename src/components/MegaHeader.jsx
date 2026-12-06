@@ -67,11 +67,12 @@ const Icon = {
   ),
 };
 
-const EXTRA_LINKS = [
-  { href: '/enviar-receita', label: 'Manipular receita', highlight: true },
+// Atalhos da barra: só o que não aparece em outro lugar do cabeçalho.
+// Departamentos ficam só no menu; receita e WhatsApp já estão no topo.
+const QUICK_LINKS = [
+  { href: '/#ofertas', label: 'Ofertas da semana' },
   { href: '/catalogo?ordenar=mais_vendidos', label: 'Mais vendidos' },
   { href: '/catalogo?lancamento=true', label: 'Novidades' },
-  { href: '/plantao', label: 'Plantão' },
   { href: '/sobre', label: 'A farmácia' },
 ];
 
@@ -312,44 +313,56 @@ export function MegaHeader({ currentPath = '/', cartCount = 0, settings = {}, on
                 aria-controls="mega-dept-menu"
                 onClick={() => setDeptOpen((v) => !v)}
               >
-                {Icon.menu}
-                Departamentos
+                {deptOpen ? Icon.close : Icon.menu}
+                Todos os departamentos
+                <svg className="mega-dept__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
               {deptOpen ? (
                 <div id="mega-dept-menu" className="mega-dept__menu">
-                  {categories.map((cat) => (
-                    <a key={cat.slug} href={`/categoria/${encodeURIComponent(cat.slug)}`}>
-                      <DepartmentIcon slug={cat.slug} />
-                      {cat.name}
+                  <div className="mega-dept__menu-list">
+                    <p className="mega-dept__menu-title">Departamentos</p>
+                    <div className="mega-dept__menu-grid">
+                      {categories.map((cat) => (
+                        <a
+                          key={cat.slug}
+                          href={`/categoria/${encodeURIComponent(cat.slug)}`}
+                          aria-current={currentPath === `/categoria/${cat.slug}` ? 'page' : undefined}
+                        >
+                          <span className="mega-dept__menu-ico"><DepartmentIcon slug={cat.slug} /></span>
+                          {cat.name}
+                        </a>
+                      ))}
+                    </div>
+                    <a href="/catalogo" className="mega-dept__menu-all">
+                      Ver todos os produtos →
                     </a>
-                  ))}
-                  <a href="/catalogo" className="mega-dept__menu-all">
-                    Ver todos os produtos →
+                  </div>
+                  <a href="/enviar-receita" className="mega-dept__menu-promo">
+                    <span className="mega-dept__menu-promo-ico">{Icon.rx}</span>
+                    <strong>Manipule sua receita</strong>
+                    <span>Envie a foto ou o PDF e receba o orçamento pelo WhatsApp.</span>
+                    <em>Enviar receita →</em>
                   </a>
                 </div>
               ) : null}
             </div>
-            <nav className="mega-dept__links" aria-label="Departamentos">
-              {EXTRA_LINKS.slice(0, 1).map((l) => (
-                <a key={l.href} href={l.href} className="is-highlight">
+            <nav className="mega-dept__links" aria-label="Atalhos da loja">
+              {QUICK_LINKS.map((l) => (
+                <a key={l.href} href={l.href} aria-current={currentPath === l.href ? 'page' : undefined}>
                   {l.label}
                 </a>
               ))}
-              {categories.slice(0, 6).map((cat) => (
-                <a
-                  key={cat.slug}
-                  href={`/categoria/${encodeURIComponent(cat.slug)}`}
-                  aria-current={currentPath === `/categoria/${cat.slug}` ? 'page' : undefined}
-                >
-                  {cat.name.split(' & ')[0]}
-                </a>
-              ))}
-              {EXTRA_LINKS.slice(3).map((l) => (
-                <a key={l.href} href={l.href} className={l.href === '/plantao' && duty.state === 'active' ? 'is-duty' : undefined}>
-                  {l.label}
-                </a>
-              ))}
+              <a href="/plantao" className={`mega-dept__duty ${duty.state === 'active' ? 'is-on' : ''}`} aria-current={currentPath === '/plantao' ? 'page' : undefined}>
+                <span className="mega-dept__duty-dot" aria-hidden="true" />
+                {duty.state === 'active' ? 'De plantão agora' : 'Plantão'}
+              </a>
             </nav>
+            <p className="mega-dept__note">
+              {Icon.pin}
+              Entrega e retirada em {brand.address.city}
+            </p>
           </div>
         </div>
 
