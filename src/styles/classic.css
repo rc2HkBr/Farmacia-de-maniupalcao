@@ -442,6 +442,16 @@ html[data-client='colatto'] .footer-brand {
   letter-spacing: -0.02em;
 }
 
+/* O rodapé é sempre escuro, inclusive no tema claro. */
+html[data-client='colatto'] .site-footer .footer-brand-text.t-shimmer {
+  --shimmer-base: var(--band-paper);
+  --shimmer-highlight: #ffffff;
+}
+
+html[data-client='colatto'] .site-footer .footer-brand span {
+  color: #d6b77c;
+}
+
 /* Plantão ---------------------------------------------------------------- */
 html[data-client='colatto'] .duty-pill {
   font-family: var(--font-body);
@@ -981,6 +991,17 @@ html[data-client='colatto'] .product-card-badge .chip__label {
   color: var(--accent-electric-ink) !important;
 }
 
+html[data-client='colatto'] .product-discount-pill {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+.product-discount-pill--inline {
+  padding: 0.1rem 0.38rem;
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+
 /* ==========================================================================
    Refino de presença — Colatto no mesmo nível visual da Pharma Flora,
    mantendo a identidade sépia/dourada e os vídeos de preparo.
@@ -1150,15 +1171,15 @@ html[data-client='colatto'] .colatto-hero .button--primary {
   color: #1f1a14 !important;
 }
 
-html[data-client='colatto'] .colatto-hero .btn-outline,
-html[data-client='colatto'] .colatto-hero .button--outline {
+html[data-client='colatto'] .colatto-hero:not(.colatto-hero--editorial) .btn-outline,
+html[data-client='colatto'] .colatto-hero:not(.colatto-hero--editorial) .button--outline {
   border-color: rgba(247, 242, 232, 0.42) !important;
   background: rgba(247, 242, 232, 0.06) !important;
   color: #f7f2e8 !important;
 }
 
-html[data-client='colatto'] .colatto-hero .btn-outline:hover,
-html[data-client='colatto'] .colatto-hero .button--outline:hover {
+html[data-client='colatto'] .colatto-hero:not(.colatto-hero--editorial) .btn-outline:hover,
+html[data-client='colatto'] .colatto-hero:not(.colatto-hero--editorial) .button--outline:hover {
   border-color: #f7f2e8 !important;
   background: #f7f2e8 !important;
   color: #1f3b2e !important;
@@ -1756,6 +1777,26 @@ html[data-client='colatto'] .colatto-step span {
   color: rgba(244, 236, 223, 0.66);
 }
 
+/* Os mesmos passos também aparecem dentro do card claro da página de receita. */
+html[data-client='colatto'] .rx-side .colatto-step {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+html[data-client='colatto'] .rx-side .colatto-step:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-primary);
+}
+
+html[data-client='colatto'] .rx-side .colatto-step strong {
+  color: var(--text-primary);
+}
+
+html[data-client='colatto'] .rx-side .colatto-step span {
+  color: var(--text-secondary);
+}
+
 html[data-client='colatto'] .colatto-rx-band .button--primary {
   border: 1px solid rgba(31, 26, 20, 0.18);
   border-radius: 12px;
@@ -1801,4 +1842,1041 @@ html[data-client='colatto'] .colatto-rx-band .button--outline:hover {
   html[data-client='colatto'] .colatto-step:hover {
     transform: none;
   }
+}
+
+/* Conteúdo institucional da Colatto */
+.colatto-institutional {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.colatto-institutional p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.colatto-institutional .colatto-actions {
+  margin: 0;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+html[data-client='colatto'] .pharma-video-rail {
+  grid-auto-columns: clamp(230px, 75vw, 320px);
+}
+
+html[data-client='colatto'] .pharma-video-frame {
+  background: var(--band-ink);
+}
+
+.pharma-video-load {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--band-paper);
+  font: 600 0.95rem var(--font-body);
+  cursor: pointer;
+}
+
+.pharma-video-load svg {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.pharma-video-load:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+
+html[data-client='colatto'] .pharma-video-body a,
+html[data-client='colatto'] .prep-copy > p a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+html[data-client='colatto'] .pharma-about-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.65rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+html[data-client='colatto'] :is(.pharma-about-hero, .colatto-institutional, .pharma-videos) p {
+  font-family: var(--font-body);
+  line-height: 1.65;
+}
+
+/* Primeira dobra da Colatto */
+html[data-client='colatto'] .colatto-hero--editorial {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+html[data-client='colatto'] .colatto-hero--editorial::before {
+  background: radial-gradient(ellipse at 90% 40%, var(--accent-soft), transparent 58%);
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .colatto-hero-inner {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(1.7rem, 4vw, 4rem);
+  min-height: 0;
+  padding-block: clamp(2.5rem, 5.25vw, 5rem);
+}
+
+.colatto-hero--editorial .colatto-hero-copy {
+  min-width: 0;
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .colatto-kicker,
+html[data-client='colatto'] .colatto-hero--editorial .colatto-title em {
+  color: var(--accent-electric-text);
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .colatto-title {
+  max-width: none;
+  color: var(--text-primary);
+  font-size: clamp(3.05rem, 5.3vw, 5.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.043em;
+}
+
+.colatto-hero--editorial .colatto-title em {
+  display: block;
+  margin-top: 0.08em;
+  text-wrap: balance;
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .colatto-sub {
+  max-width: 42ch;
+  color: var(--text-secondary);
+}
+
+.colatto-hero--editorial .colatto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .button--outline {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-client='colatto'] .colatto-hero--editorial .button--outline:hover {
+  border-color: var(--accent-electric);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.colatto-hero-links {
+  margin-top: 0.85rem;
+}
+
+.colatto-hero-note,
+.colatto-hero-local__inner > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.colatto-hero-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 500 0.8rem/1.5 var(--font-body);
+}
+
+.colatto-hero-note svg,
+.colatto-hero-video-link svg,
+.colatto-hero-local svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.colatto-hero-note svg {
+  color: var(--accent-electric-text);
+}
+
+.colatto-hero-scene {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem 0.55rem 1.15rem 1.15rem;
+  background: #172d23;
+  box-shadow: 0 1.65rem 3.1rem -2.35rem #142d20b8;
+}
+
+.colatto-hero-scene img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.55;
+  height: auto;
+  object-fit: cover;
+  object-position: 61% center;
+}
+
+.colatto-hero-scene__caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1.2rem;
+  padding: 0.55rem clamp(1rem, 2.1vw, 1.55rem);
+  padding-inline-end: 2.75rem;
+  color: #f7f2e8;
+}
+
+.colatto-hero-scene__caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem 0.5rem;
+  flex-wrap: wrap;
+  min-height: 44px;
+  color: #f7f2e8;
+  font: 600 0.82rem/1.4 var(--font-body);
+}
+
+.colatto-hero-scene__caption a span,
+.colatto-hero-scene__caption .colatto-hero-video-link {
+  color: #ecd1a0;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.colatto-hero-local {
+  position: relative;
+  z-index: 1;
+  background: #172d23;
+}
+
+.colatto-hero-local__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  padding-block: 0.5rem;
+  color: #f0e8db;
+  font: 500 0.86rem/1.5 var(--font-body);
+}
+
+.colatto-hero-local svg,
+.colatto-hero-local a {
+  color: #ecd1a0;
+}
+
+.colatto-hero-local a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 900px) {
+  html[data-client='colatto'] .colatto-hero--editorial .colatto-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 2rem 1.5rem;
+  }
+
+  html[data-client='colatto'] .colatto-hero--editorial .colatto-title {
+    font-size: clamp(3rem, 10vw, 5rem);
+  }
+}
+
+/* Sobre: hero editorial e fatos institucionais --------------------------- */
+html[data-client='colatto'] .pharma-about-hero.colatto-about-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+  width: 100%;
+  max-width: none;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+html[data-client='colatto'] .colatto-about-hero h1 {
+  max-width: 13ch;
+  margin-bottom: 1rem;
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+}
+
+html[data-client='colatto'] .colatto-about-hero p {
+  max-width: 52ch;
+}
+
+html[data-client='colatto'] .colatto-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+html[data-client='colatto'] .colatto-about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+html[data-client='colatto'] .colatto-about-facts dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent-electric-text);
+}
+
+html[data-client='colatto'] .colatto-about-facts dd {
+  margin: 0.3rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+html[data-client='colatto'] .colatto-about-hero__media {
+  position: relative;
+  margin: 0;
+}
+
+html[data-client='colatto'] .colatto-about-hero__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 62% center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.75);
+}
+
+html[data-client='colatto'] .colatto-about-hero__media figcaption {
+  margin-top: 0.7rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+/* Link de apresentação dentro do preparo -------------------------------- */
+html[data-client='colatto'] .prep-copy .prep-about-link {
+  margin: 0.9rem 0 0;
+  line-height: 1.4;
+}
+
+html[data-client='colatto'] .prep-copy .prep-about-link a {
+  color: #f1d6a0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+html[data-client='colatto'] .prep-copy .prep-about-link a:hover {
+  color: #fff3d8;
+}
+
+/* Plantão --------------------------------------------------------------- */
+html[data-client='colatto'] .colatto-duty {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.85fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+html[data-client='colatto'] .colatto-duty::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 70% at 4% 0%, rgba(176, 141, 87, 0.16), transparent 70%),
+    radial-gradient(45% 60% at 96% 100%, rgba(47, 93, 70, 0.18), transparent 70%);
+}
+
+html[data-client='colatto'] .colatto-duty > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-client='colatto'] .colatto-duty__copy .section-title {
+  margin: 0.55rem 0 0.85rem;
+}
+
+html[data-client='colatto'] .colatto-duty__copy p {
+  max-width: 48ch;
+  margin: 0 0 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+html[data-client='colatto'] .colatto-duty__card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.35rem 1.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+}
+
+html[data-client='colatto'] .colatto-duty__card.is-active {
+  border-color: var(--accent-electric);
+}
+
+html[data-client='colatto'] .colatto-duty__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent-electric-text);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-client='colatto'] .colatto-duty__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-electric);
+}
+
+html[data-client='colatto'] .colatto-duty__card strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+}
+
+html[data-client='colatto'] .colatto-duty__note {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+html[data-client='colatto'] .colatto-duty__card > a {
+  justify-self: start;
+  margin-top: 0.2rem;
+  color: var(--accent-electric-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+/* Publicação do Instagram no catálogo ----------------------------------- */
+.catalog-hero__insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.95rem;
+  width: fit-content;
+  max-width: 480px;
+  margin-top: 0.95rem;
+  padding: 0.6rem 1rem 0.6rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-electric);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+
+.catalog-hero__insta:hover {
+  border-color: var(--accent-electric);
+  transform: translateY(-1px);
+}
+
+.catalog-hero__insta img {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 115px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.catalog-hero__insta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.catalog-hero__insta-copy span:first-child {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.catalog-hero__insta-copy span:last-child {
+  color: var(--accent-electric-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pharma-video-fallback {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  height: 100%;
+  background: var(--band-ink);
+  color: var(--band-paper);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pharma-video-fallback svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Capa de vídeo local e cartão de Reel ---------------------------------- */
+.pharma-video-play {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(244, 236, 223, 0.28);
+  border-radius: 999px;
+  background: rgba(12, 20, 16, 0.62);
+  color: #f4ecdf;
+  font: 600 0.76rem var(--font-body);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(8px);
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.pharma-video-play svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--accent-electric);
+}
+
+.pharma-video-play:hover {
+  border-color: var(--accent-electric);
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+}
+
+.pharma-video-play:hover svg {
+  color: var(--accent-electric-ink);
+}
+
+html[data-client='colatto'] .pharma-video-card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0b120e;
+}
+
+.pharma-reel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 1rem;
+  background:
+    radial-gradient(70% 55% at 50% 20%, rgba(214, 183, 124, 0.26), transparent 64%),
+    linear-gradient(160deg, #1d362b 0%, #12231b 56%, #0b120e 100%);
+  color: #f4ecdf;
+  text-decoration: none;
+}
+
+.pharma-reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(244, 236, 223, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 236, 223, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(80% 60% at 50% 40%, #000 20%, transparent 100%);
+}
+
+.pharma-reel__glow {
+  position: absolute;
+  right: -35%;
+  bottom: -30%;
+  width: 90%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(176, 141, 87, 0.38), transparent 72%);
+  pointer-events: none;
+}
+
+.pharma-reel__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pharma-reel__badge {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pharma-reel__account {
+  overflow: hidden;
+  color: rgba(244, 236, 223, 0.7);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pharma-reel__play {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  align-self: center;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border: 1px solid rgba(244, 236, 223, 0.4);
+  border-radius: 50%;
+  background: rgba(244, 236, 223, 0.1);
+  color: var(--accent-electric);
+  backdrop-filter: blur(4px);
+  transition: background 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.pharma-reel:hover .pharma-reel__play {
+  background: var(--accent-electric);
+  color: var(--accent-electric-ink);
+  transform: scale(1.05);
+}
+
+.pharma-reel__play svg {
+  width: 26px;
+  height: 26px;
+  margin-left: 3px;
+}
+
+.pharma-reel__hint {
+  position: relative;
+  z-index: 1;
+  color: rgba(244, 236, 223, 0.72);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 768px) {
+  /* A sacola já está na barra inferior do celular; o FAB cobria os botões do hero. */
+  html[data-client='colatto'] .floating-cart-fab {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-client='colatto'] .pharma-about-hero.colatto-about-hero,
+  html[data-client='colatto'] .colatto-duty {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='colatto'] .colatto-about-hero__media {
+    order: -1;
+  }
+
+  html[data-client='colatto'] .colatto-about-hero h1 {
+    max-width: 16ch;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='colatto'] .colatto-about-facts {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  html[data-client='colatto'] .colatto-about-hero__media img {
+    aspect-ratio: 16 / 10;
+  }
+
+  html[data-client='colatto'] .colatto-duty {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+}
+
+/* Conteúdo do Instagram ------------------------------------------------- */
+html[data-client='colatto'] .colatto-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+html[data-client='colatto'] .colatto-social-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+html[data-client='colatto'] .colatto-social-card:hover {
+  border-color: var(--accent-electric);
+  transform: translateY(-3px);
+  box-shadow: 0 24px 44px -32px rgba(31, 59, 46, 0.5);
+}
+
+html[data-client='colatto'] .colatto-social-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--bg-surface);
+}
+
+html[data-client='colatto'] .colatto-social-media.is-contain {
+  background: var(--bg-surface);
+}
+
+html[data-client='colatto'] .colatto-social-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-client='colatto'] .colatto-social-media.is-contain img {
+  object-fit: contain;
+}
+
+html[data-client='colatto'] .colatto-social-card:hover .colatto-social-media img {
+  transform: scale(1.025);
+}
+
+html[data-client='colatto'] .colatto-social-tag {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(12, 20, 16, 0.74);
+  color: #f4ecdf;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+html[data-client='colatto'] .colatto-social-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.15rem;
+}
+
+html[data-client='colatto'] .colatto-social-body strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+html[data-client='colatto'] .colatto-social-body > span {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+html[data-client='colatto'] .colatto-social-link {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--accent-electric-text) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  html[data-client='colatto'] .colatto-social-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(250px, 74vw);
+    gap: 0.9rem;
+    overflow-x: auto;
+    padding: 0.15rem 0.15rem 0.7rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  html[data-client='colatto'] .colatto-social-card {
+    scroll-snap-align: start;
+  }
+}
+
+/* Imagem dentro da resposta da FAQ -------------------------------------- */
+html[data-client='colatto'] .faq-answer--media {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+html[data-client='colatto'] .faq-answer--media img {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  html[data-client='colatto'] .faq-answer--media {
+    gap: 0.75rem;
+  }
+
+  html[data-client='colatto'] .faq-answer--media img {
+    flex-basis: 72px;
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* História e linha do tempo -------------------------------------------- */
+html[data-client='colatto'] .colatto-history__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+html[data-client='colatto'] .colatto-history__copy .section-title {
+  margin: 0.55rem 0 1rem;
+}
+
+html[data-client='colatto'] .colatto-history__copy p {
+  max-width: 52ch;
+  margin: 0 0 1.4rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+html[data-client='colatto'] .colatto-history__award {
+  margin: 0;
+}
+
+html[data-client='colatto'] .colatto-history__award img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  box-shadow: 0 30px 60px -44px rgba(0, 0, 0, 0.7);
+}
+
+html[data-client='colatto'] .colatto-history__award figcaption {
+  margin-top: 0.7rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+html[data-client='colatto'] .colatto-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 2.5rem 0 0;
+  padding: 1.4rem 0 0;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+}
+
+html[data-client='colatto'] .colatto-timeline li {
+  position: relative;
+  padding-right: 0.5rem;
+}
+
+html[data-client='colatto'] .colatto-timeline li::before {
+  content: '';
+  position: absolute;
+  top: -1.56rem;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-electric);
+  box-shadow: 0 0 0 4px var(--bg-primary);
+}
+
+html[data-client='colatto'] .colatto-timeline__year {
+  display: block;
+  color: var(--accent-electric-text);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+html[data-client='colatto'] .colatto-timeline strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+html[data-client='colatto'] .colatto-timeline p {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+html[data-client='colatto'] .colatto-timeline a {
+  color: var(--accent-electric-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 900px) {
+  html[data-client='colatto'] .colatto-history__top {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-client='colatto'] .colatto-history__award {
+    max-width: 420px;
+  }
+
+  html[data-client='colatto'] .colatto-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.8rem;
+  }
+
+  html[data-client='colatto'] .colatto-timeline li:nth-child(3)::before {
+    top: -1.56rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-client='colatto'] .colatto-timeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  html[data-client='colatto'] .colatto-timeline li {
+    padding: 0 0 1.3rem 1.2rem;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  html[data-client='colatto'] .colatto-timeline li:last-child {
+    padding-bottom: 0;
+  }
+
+  html[data-client='colatto'] .colatto-timeline li::before,
+  html[data-client='colatto'] .colatto-timeline li:nth-child(3)::before {
+    top: 0.55rem;
+    left: -5px;
+    box-shadow: 0 0 0 3px var(--bg-primary);
+  }
+}
+
+.colatto-recognition {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.colatto-recognition svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent-electric-text);
+}
+
+.colatto-recognition h2,
+.colatto-recognition p {
+  margin: 0;
+}
+
+.colatto-recognition h2 {
+  font: 600 clamp(1.3rem, 2.4vw, 1.85rem)/1.15 var(--font-display);
+}
+
+.colatto-recognition p {
+  margin-top: 0.2rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.colatto-recognition a {
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 620px) {
+  .colatto-recognition {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .colatto-recognition a {
+    grid-column: 2;
+    padding-block: 0.35rem;
+  }
+}
+
+
+html[data-client='colatto'] .colatto-protocol > summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font: 600 clamp(1.35rem, 2.4vw, 1.85rem)/1.2 var(--font-display);
 }

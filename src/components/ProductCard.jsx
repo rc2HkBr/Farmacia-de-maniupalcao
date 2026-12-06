@@ -148,9 +148,6 @@ export function ProductCard({
         </Chip>
 
         <div className="product-card-top-right">
-          {discountPct > 0 ? (
-            <span className="product-discount-pill">-{discountPct}%</span>
-          ) : null}
           <button
             type="button"
             className={`product-fav-btn ${isFav ? 'is-fav' : ''}`}
@@ -223,6 +220,9 @@ export function ProductCard({
           <div className="price-anchor-row">
             {compareAt > 0 ? <span className="price-compare">{formatBRL(compareAt)}</span> : null}
             <span className="product-price">{formatBRL(product.min_price_cents)}</span>
+            {discountPct > 0 ? (
+              <span className="product-discount-pill product-discount-pill--inline">-{discountPct}%</span>
+            ) : null}
           </div>
           <div className="product-installment-hint">
             ou {maxNoInterest}x de {formatBRL(installmentPrice)} sem juros

@@ -18,6 +18,7 @@ function readFileAsBase64(file) {
 export function ReturnsPage() {
   const [feedback, setFeedback] = useState({ message: '', ok: false });
   const [submitting, setSubmitting] = useState(false);
+  const [photoCount, setPhotoCount] = useState(0);
   const feedbackRef = useRef(null);
   const photosRef = useRef(null);
 
@@ -44,6 +45,7 @@ export function ReturnsPage() {
       });
       setFeedback({ message: res.message, ok: true });
       formEl.reset();
+      setPhotoCount(0);
     } catch (err) {
       setFeedback({ message: err.message, ok: false });
     } finally {
@@ -125,17 +127,22 @@ export function ReturnsPage() {
           </div>
 
           <div>
-            <label htmlFor="ret-photos" className="field-label">
-              Anexar fotos do frasco / lacre / rótulo (até 3 fotos JPG/PNG/WebP, máx 4 MB cada)
+            <label className="rx-upload" htmlFor="ret-photos">
+              <strong>
+                {photoCount
+                  ? `${photoCount} foto${photoCount > 1 ? 's' : ''} selecionada${photoCount > 1 ? 's' : ''}`
+                  : 'Anexar fotos do frasco / lacre / rótulo'}
+              </strong>
+              <span>JPG, PNG ou WebP · até 3 fotos, máx. 4 MB cada.</span>
+              <input
+                ref={photosRef}
+                id="ret-photos"
+                type="file"
+                accept="image/webp,image/jpeg,image/png"
+                multiple
+                onChange={(event) => setPhotoCount(event.target.files?.length || 0)}
+              />
             </label>
-            <input
-              ref={photosRef}
-              id="ret-photos"
-              type="file"
-              accept="image/webp,image/jpeg,image/png"
-              multiple
-              className="field-control"
-            />
           </div>
 
           <Button type="submit" variant="primary" isDisabled={submitting} className="justify-self-start rounded-sm font-semibold">

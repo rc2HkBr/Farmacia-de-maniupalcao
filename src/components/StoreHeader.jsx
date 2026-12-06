@@ -71,8 +71,11 @@ export function StoreHeader({ currentPath = '/', cartCount = 0, settings = {}, o
   const dutyBarActive = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
 
   const announcementText =
-    settings?.announcement_text ||
-    `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em ${brand.address.city} • ${brandHelpers.streetLine}`;
+    settings?.announcement_text?.replace(
+      `Entrega hoje em ${brand.address.city}`,
+      `Entrega local em ${brand.address.city}`,
+    ) ||
+    `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega local em ${brand.address.city} • ${brandHelpers.streetLine}`;
 
   useEffect(() => {
     setMobileNavOpen(false);

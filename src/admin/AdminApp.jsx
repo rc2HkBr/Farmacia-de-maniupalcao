@@ -2087,6 +2087,21 @@ export function AdminApp() {
                   Término
                   <input type="time" name="ends_at" required defaultValue="22:00" className="admin-input tabular-nums" />
                 </label>
+                <label style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', fontSize: '0.82rem', minHeight: '2.4rem' }}>
+                  <input
+                    type="checkbox"
+                    name="full_day"
+                    onChange={(e) => {
+                      const form = e.currentTarget.form;
+                      if (!form) return;
+                      form.starts_at.value = e.currentTarget.checked ? '00:00' : '07:00';
+                      form.ends_at.value = e.currentTarget.checked ? '23:59' : '22:00';
+                      form.starts_at.readOnly = e.currentTarget.checked;
+                      form.ends_at.readOnly = e.currentTarget.checked;
+                    }}
+                  />
+                  Plantão 24 horas
+                </label>
                 <label style={{ display: 'grid', gap: '0.25rem', fontSize: '0.82rem' }}>
                   Observação
                   <input
@@ -2133,7 +2148,7 @@ export function AdminApp() {
                               ) : null}
                             </td>
                             <td className="tabular-nums">
-                              {String(s.starts_at).slice(0, 5)}–{String(s.ends_at).slice(0, 5)}
+                              {String(s.starts_at).slice(0, 5) === '00:00' && String(s.ends_at).slice(0, 5) === '23:59' ? '24 horas' : `${String(s.starts_at).slice(0, 5)}–${String(s.ends_at).slice(0, 5)}`}
                             </td>
                             <td>{s.note || '—'}</td>
                             <td>

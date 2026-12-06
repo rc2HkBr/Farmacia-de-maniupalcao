@@ -74,7 +74,7 @@ export function createInitialLocalState() {
     support_hours: brand.hours.full,
     announcement_text:
       brand.copy.announcement ||
-      `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega hoje em ${a.city} • Retirada na ${brandHelpers.streetLine}`,
+      `Envie sua receita e receba o orçamento pelo WhatsApp • Entrega local em ${a.city} • Retirada na ${brandHelpers.streetLine}`,
     pix_discount_bps: 0,
     max_installments: 3,
     no_interest_installments: 3,

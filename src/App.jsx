@@ -5,11 +5,13 @@ import { bindSpaLinks, navigate } from './router.js';
 import { cartStore } from './store/cart.js';
 import { applySeo } from './utils/seo.js';
 import { StoreHeader } from './components/StoreHeader.jsx';
+import { MegaHeader } from './components/MegaHeader.jsx';
 import { StoreFooter } from './components/StoreFooter.jsx';
 import { CartDrawer } from './components/CartDrawer.jsx';
 import { PageTransition } from './components/PageTransition.jsx';
 import { WhatsAppSupportWidget } from './components/WhatsAppSupportWidget.jsx';
 import { HomePage } from './pages/HomePage.jsx';
+import { MegaHome } from './pages/MegaHome.jsx';
 import { MatrixLoader } from './components/PageLoaders.jsx';
 import { brand } from './config/brand.js';
 
@@ -24,6 +26,7 @@ const ReturnsPage = lazyPage(() => import('./pages/ReturnsPage.jsx'), 'ReturnsPa
 const LegalPage = lazyPage(() => import('./pages/LegalPage.jsx'), 'LegalPage');
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePage');
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
+const DutyPage = lazyPage(() => import('./pages/DutyPage.jsx'), 'DutyPage');
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
 
 function PageFallback() {
@@ -42,6 +45,9 @@ function readLocationState() {
     fullPath: `${window.location.pathname}${window.location.search}`,
   };
 }
+
+const isMegaStore = brand.layout === 'megastore';
+const ActiveHeader = isMegaStore ? MegaHeader : StoreHeader;
 
 export function App() {
   const [loc, setLoc] = useState(readLocationState);
@@ -110,6 +116,8 @@ export function App() {
       applySeo({ title: `Catálogo de Fórmulas — ${brand.name}`, settings });
     } else if (pathname === '/enviar-receita') {
       applySeo({ title: `Enviar Receita para Orçamento — ${brand.name}`, settings });
+    } else if (pathname === '/plantao') {
+      applySeo({ title: `Plantão da farmácia em ${brand.address.city} — ${brand.name}`, settings });
     } else if (pathname === '/sobre') {
       applySeo({
         title: `Sobre nós — ${brand.name}`,
@@ -152,13 +160,17 @@ export function App() {
 
   let pageNode = null;
   if (pathname === '/' || pathname === '') {
-    pageNode = <HomePage onOpenCart={() => setCartOpen(true)} />;
+    pageNode = isMegaStore
+      ? <MegaHome onOpenCart={() => setCartOpen(true)} />
+      : <HomePage onOpenCart={() => setCartOpen(true)} />;
   } else if (pathname === '/catalogo' || pathname === '/moletons') {
     pageNode = (
       <CategoryPage currentUrl={fullPath} settings={settings} onOpenCart={() => setCartOpen(true)} />
     );
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
+  } else if (pathname === '/plantao') {
+    pageNode = <DutyPage settings={settings} />;
   } else if (pathname === '/sobre') {
     pageNode = <AboutPage />;
   } else if (pathname === '/enviar-receita' || pathname === '/receita') {
@@ -216,8 +228,11 @@ export function App() {
   }
 
   return (
-    <div id="app-shell" className={pathname === '/checkout' ? 'is-checkout-page' : undefined}>
-      <StoreHeader
+    <div
+      id="app-shell"
+      className={[pathname === '/checkout' ? 'is-checkout-page' : '', isMegaStore ? 'is-megastore' : ''].filter(Boolean).join(' ') || undefined}
+    >
+      <ActiveHeader
         currentPath={fullPath}
         cartCount={cartCount}
         settings={settings}

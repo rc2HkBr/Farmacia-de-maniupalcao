@@ -146,6 +146,9 @@ export async function getDutyStatus(now = new Date()) {
   const upcoming = await listDutyShifts({ fromDate: date, limit: 2 });
   const today = upcoming.find((s) => s.duty_date === date) || null;
   const next = upcoming.find((s) => s.duty_date > date) || null;
-  const active_now = Boolean(today && time >= today.starts_at && time < today.ends_at);
+  // 23:59 conta como "até o fim do dia" (plantão 24 horas = 00:00 às 23:59).
+  const active_now = Boolean(
+    today && time >= today.starts_at && (time < today.ends_at || today.ends_at === '23:59'),
+  );
   return { today, active_now, next };
 }

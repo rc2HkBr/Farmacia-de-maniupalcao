@@ -295,6 +295,29 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
         <div className="catalog-hero__copy">
           <span className="eyebrow">Catálogo</span>
           <h1 className="display-heading">{title}</h1>
+          {categorySlug === 'dermocosmeticos' && brand.copy.winterSkinPost ? (
+            <a
+              className="catalog-hero__insta"
+              href={brand.copy.winterSkinPost}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {brand.copy.winterSkinImage ? (
+                <img
+                  src={brand.copy.winterSkinImage}
+                  alt=""
+                  width="96"
+                  height="120"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : null}
+              <span className="catalog-hero__insta-copy">
+                <span>Cuidados com a pele no inverno</span>
+                <span>5 cuidados essenciais · Ver publicação ↗</span>
+              </span>
+            </a>
+          ) : null}
           <p role="status">
             {isFetching
               ? 'Atualizando catálogo…'

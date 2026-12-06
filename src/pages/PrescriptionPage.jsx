@@ -344,6 +344,7 @@ export function PrescriptionPage({ defaultView = 'submit' }) {
         <p>
           Fotografe a receita ou envie o PDF. Nossa farmacêutica confere a prescrição, monta o
           orçamento e responde pelo WhatsApp em até 1 dia útil. Você só paga se aprovar.
+          O prazo para retirada ou entrega é informado no orçamento.
         </p>
         {productHint ? (
           <p className="rx-warning" style={{ marginTop: '0.6rem' }}>

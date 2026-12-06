@@ -1,3 +1,5 @@
+import { brand } from '../config/brand.js';
+
 const THEME_STORAGE_KEY = 'store_theme';
 const PALETTE_STORAGE_KEY = 'store_palette';
 
@@ -115,7 +117,8 @@ export function toggleTheme() {
 let mediaBound = false;
 
 export function initTheme() {
-  const initial = getSavedTheme() || getSystemTheme();
+  const brandDefault = brand?.defaultTheme === 'light' || brand?.defaultTheme === 'dark' ? brand.defaultTheme : null;
+  const initial = getSavedTheme() || brandDefault || getSystemTheme();
   applyTheme(initial, { persist: false });
   applyPalette(getSavedPalette() || 'botanico', { persist: false });
 
@@ -123,7 +126,7 @@ export function initTheme() {
     mediaBound = true;
     const mql = window.matchMedia('(prefers-color-scheme: dark)');
     mql.addEventListener?.('change', (e) => {
-      if (!getSavedTheme()) {
+      if (!getSavedTheme() && !brandDefault) {
         applyTheme(e.matches ? 'dark' : 'light', { persist: false });
       }
     });

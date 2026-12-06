@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
 import { brand, brandHelpers } from '../config/brand.js';
@@ -226,6 +226,131 @@ export function FeaturedProducts({ content }) {
   );
 }
 
+export function SocialHighlights({ content }) {
+  if (!content?.items?.length) return null;
+
+  return (
+    <section className="section-block container colatto-social" aria-labelledby="colatto-social-title">
+      <div className="section-head">
+        <div>
+          <span className="eyebrow">{content.eyebrow}</span>
+          <h2 id="colatto-social-title" className="section-title" style={{ marginTop: '0.6rem' }}>
+            {content.title}
+          </h2>
+          <p>{content.text}</p>
+        </div>
+        {content.profile ? (
+          <a
+            href={content.profile}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="section-link"
+          >
+            {content.profileLabel || 'Seguir no Instagram'}
+          </a>
+        ) : null}
+      </div>
+
+      <div className="colatto-social-grid">
+        {content.items.map((item) => (
+          <a
+            key={item.title}
+            className="colatto-social-card"
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className={`colatto-social-media${item.fit === 'contain' ? ' is-contain' : ''}`}>
+              <img
+                src={item.image}
+                alt=""
+                width="640"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="colatto-social-tag">{item.tag}</span>
+            </span>
+            <span className="colatto-social-body">
+              <strong>{item.title}</strong>
+              <span>{item.text}</span>
+              <span className="colatto-social-link">Ver no Instagram ↗</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function LocalVideo({ item, onPlay }) {
+  const videoRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  const start = () => {
+    setPlaying(true);
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.play?.().catch(() => {});
+  };
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        src={item.video}
+        poster={item.poster}
+        controls={playing}
+        playsInline
+        preload="none"
+        aria-label={item.title}
+        onPlay={onPlay}
+      />
+      {!playing ? (
+        <button
+          type="button"
+          className="pharma-video-play"
+          onClick={start}
+          aria-label={`Assistir: ${item.title}`}
+        >
+          <PlayIcon />
+          <span>Assistir</span>
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function InstagramReel({ item }) {
+  let account = '';
+  try {
+    account = new URL(item.source).pathname.split('/').filter(Boolean)[0] || '';
+  } catch {
+    account = '';
+  }
+
+  return (
+    <a
+      className="pharma-reel"
+      href={item.source}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${item.title} — abrir no Instagram`}
+    >
+      <span className="pharma-reel__glow" aria-hidden="true" />
+      <span className="pharma-reel__top">
+        <span className="pharma-reel__badge">Reel</span>
+        {account ? <span className="pharma-reel__account">@{account}</span> : null}
+      </span>
+      <span className="pharma-reel__play" aria-hidden="true">
+        <PlayIcon />
+      </span>
+      <span className="pharma-reel__hint">Assistir no Instagram</span>
+    </a>
+  );
+}
+
 export function BehindTheScenes({ content }) {
   const sectionId = content?.sectionId || 'pharma-videos';
   const items = content?.items?.length
@@ -282,15 +407,9 @@ export function BehindTheScenes({ content }) {
           <article className="pharma-video-card" key={item.title}>
             <div className="pharma-video-frame">
               {item.video ? (
-                <video
-                  src={item.video}
-                  poster={item.poster}
-                  controls
-                  playsInline
-                  preload="none"
-                  aria-label={item.title}
-                  onPlay={pauseOtherVideos}
-                />
+                <LocalVideo item={item} onPlay={pauseOtherVideos} />
+              ) : item.source ? (
+                <InstagramReel item={item} />
               ) : (
                 <iframe
                   src={item.embed}
@@ -301,7 +420,7 @@ export function BehindTheScenes({ content }) {
                 />
               )}
             </div>
-            {item.tag || item.text ? (
+            {item.tag || item.text || item.source ? (
               <div className="pharma-video-body">
                 <div className="pharma-video-meta">
                   {item.tag ? (
@@ -315,6 +434,11 @@ export function BehindTheScenes({ content }) {
                 </div>
                 <h3>{item.title}</h3>
                 {item.text ? <p>{item.text}</p> : null}
+                {item.source ? (
+                  <a href={item.source} target="_blank" rel="noopener noreferrer">
+                    Abrir no Instagram
+                  </a>
+                ) : null}
               </div>
             ) : null}
           </article>

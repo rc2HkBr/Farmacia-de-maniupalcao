@@ -270,6 +270,7 @@ export async function getHomeData() {
     categories,
     totalProducts: allProducts.length,
     sections: {
+      catalog: allProducts,
       unaiReady,
       launches,
       featured,

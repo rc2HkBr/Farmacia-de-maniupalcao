@@ -6,9 +6,9 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-lc",
-        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=colatto npx vite --port 5230"
+        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=colatto npx vite --port 5241"
       ],
-      "port": 5230
+      "port": 5241
     }
   ]
 }

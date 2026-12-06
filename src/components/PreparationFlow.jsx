@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from '@heroui/react';
 import { navigate } from '../router.js';
+import { Link } from './Link.jsx';
 import { MutedVideo } from './MutedVideo.jsx';
 
-export function PreparationFlow({ preparation, compact = false }) {
+export function PreparationFlow({ preparation, compact = false, aboutHref }) {
   const [active, setActive] = useState(0);
   const steps = preparation?.steps || [];
   const current = steps[active];
@@ -54,6 +55,11 @@ export function PreparationFlow({ preparation, compact = false }) {
               <span className="prep-actions__note">Sem compromisso. Resposta em até 1 dia útil.</span>
             </div>
           ) : null}
+          {aboutHref ? (
+            <p className="prep-about-link">
+              <Link href={aboutHref}>Veja a apresentação da farmácia</Link>
+            </p>
+          ) : null}
         </div>
 
         <div className="prep-media">
@@ -63,6 +69,7 @@ export function PreparationFlow({ preparation, compact = false }) {
             poster={current.poster}
             frameClassName="prep-video-frame"
             preload="none"
+            autoPlay={preparation.autoplay === true}
             soundToggle={preparation.sound === true}
             ariaLabel={`${current.number}. ${current.title}`}
           />

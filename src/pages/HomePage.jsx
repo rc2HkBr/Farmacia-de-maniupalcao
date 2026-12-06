@@ -12,6 +12,7 @@ import {
   EditorialFeature,
   FeaturedProducts,
   QualityDelivery,
+  SocialHighlights,
 } from '../components/PharmaSections.jsx';
 import { AnimatedAccordion } from '../components/AnimatedAccordion.jsx';
 import { HomePageSkeleton } from '../components/PageLoaders.jsx';
@@ -101,11 +102,18 @@ const FAQ_ITEMS = [
     content:
       `Sim. A manipulação é feita na ${brand.name}, na ${brandHelpers.streetLine}, ${brand.address.district}, com controle de qualidade e registro de lote. Fórmulas prontas do catálogo também podem ser retiradas ou entregues em ${brand.address.city}.`,
   },
+  ...(brand.copy.capsuleFaq ? [brand.copy.capsuleFaq] : []),
   {
     id: 'faq-pagamento',
     title: 'Quais formas de pagamento vocês aceitam?',
     content:
       'Pix, cartão de crédito, débito e dinheiro na retirada. O orçamento da receita é enviado pelo WhatsApp com as opções e a validade. Não cobramos nada antes da sua aprovação.',
+  },
+  {
+    id: 'faq-retirada',
+    title: 'Quando posso retirar ou receber meu pedido?',
+    content:
+      `A equipe informa o prazo de preparo e as opções de retirada ou entrega no orçamento. Se escolher retirar, aguarde a confirmação pelo WhatsApp e vá à farmácia na ${brandHelpers.streetLine}.`,
   },
   {
     id: 'faq-entrega',
@@ -147,7 +155,7 @@ function pickAvailableVariant(product) {
 
 export function HomePage({ onOpenCart }) {
   const compactHome = brand.slug === 'pharmaflora';
-  const ProtocolPanel = compactHome ? 'details' : 'div';
+  const ProtocolPanel = compactHome || brand.copy.editorialHero ? 'details' : 'div';
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [protocolSlots, setProtocolSlots] = useState([null, null, null]);
@@ -272,6 +280,8 @@ export function HomePage({ onOpenCart }) {
   };
 
   const heroMedia = brand.copy.heroMedia;
+  const editorialHero = brand.copy.editorialHero;
+  const institutional = brand.copy.institutional;
   const dutyMessage = getDutyMessage(data?.settings?.duty);
   const dutyPillVisible = dutyMessage?.tone === 'active' || dutyMessage?.tone === 'today';
 
@@ -289,17 +299,20 @@ export function HomePage({ onOpenCart }) {
 
   return (
     <div className="page-reveal">
-      {/* Hero editorial */}
-      <section className={compactHome ? 'colatto-hero pharma-home-hero' : 'colatto-hero'} aria-label={`${brand.name} — manipulação em ${brand.address.city}`}>
+      <section className={`colatto-hero${compactHome ? ' pharma-home-hero' : ''}${editorialHero ? ' colatto-hero--editorial' : ''}`} aria-label={`${brand.name} — manipulação em ${brand.address.city}`}>
         <div className="container colatto-hero-inner">
-          <div>
+          <div className="colatto-hero-copy">
             {dutyPillVisible && (
               <p className="duty-pill" role="status">
                 <span className="duty-pill__dot" aria-hidden="true" />
                 {dutyMessage.text}
               </p>
             )}
-            <p className="colatto-kicker">{brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}</p>
+            <p className="colatto-kicker">
+              {editorialHero
+                ? `Farmácia Colatto · Desde ${brand.foundedYear}`
+                : brand.copy.kicker || `Farmácia de manipulação · ${brandHelpers.cityUfDash}`}
+            </p>
             {!compactHome && brand.copy.story?.badge && (
               <Link href="/sobre" className="pharma-hero-award">
                 {brand.copy.story.badge}
@@ -337,10 +350,14 @@ export function HomePage({ onOpenCart }) {
                 className="font-semibold"
                 onPress={() => navigate('/catalogo', { transitionTypes: ['push', 'nav-forward'] })}
               >
-                {compactHome ? 'Ver catálogo' : 'Ver fórmulas prontas'}
+                {compactHome || editorialHero ? 'Ver catálogo' : 'Ver fórmulas prontas'}
               </Button>
             </div>
-            {compactHome ? (
+            {editorialHero ? (
+              <div className="colatto-hero-links">
+                <p className="colatto-hero-note"><IconCheck /> Orçamento sem compromisso</p>
+              </div>
+            ) : compactHome ? (
               <p className="colatto-proof pharma-home-note">
                 Orçamento sem compromisso · Retirada ou entrega em {brand.address.city}
               </p>
@@ -359,7 +376,29 @@ export function HomePage({ onOpenCart }) {
             )}
           </div>
 
-          {heroMedia ? (
+          {editorialHero ? (
+            <figure className="colatto-hero-scene">
+              <img
+                src={institutional.storefrontPhoto}
+                alt="Fachada da Farmácia Colatto na Rua São José, em Unaí"
+                width="1280"
+                height="620"
+                fetchPriority="high"
+              />
+              <figcaption className="colatto-hero-scene__caption">
+                <a href={institutional.maps} target="_blank" rel="noopener noreferrer">
+                  {brandHelpers.streetLine}, {brand.address.district}
+                  <span>Ver no mapa</span>
+                </a>
+                <a href={institutional.video} className="colatto-hero-video-link" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" fill="currentColor" />
+                  </svg>
+                  Conheça a loja em vídeo
+                </a>
+              </figcaption>
+            </figure>
+          ) : heroMedia ? (
             <figure className={heroMedia.package ? 'colatto-hero-media pharma-hero-feature pharma-hero-feature--pack' : 'colatto-hero-media pharma-hero-feature'}>
               {heroMedia.package ? (
                 <HeroPackaging />
@@ -408,7 +447,91 @@ export function HomePage({ onOpenCart }) {
             </div>
           )}
         </div>
+        {editorialHero ? (
+          <div className="colatto-hero-local">
+            <div className="container colatto-hero-local__inner">
+              <span><IconShield /> Manipulação feita em Unaí</span>
+              <span><IconTruck /> Retirada ou entrega em Unaí</span>
+              <a href="#footer-slot">{brandHelpers.streetLine}, {brand.address.district}</a>
+            </div>
+          </div>
+        ) : null}
       </section>
+
+      {institutional?.recognition ? (
+        <section className="container colatto-recognition" aria-labelledby="colatto-recognition-title">
+          <IconShield />
+          <div>
+            <h2 id="colatto-recognition-title">{institutional.recognition.title}</h2>
+            <p>{institutional.recognition.categories}</p>
+          </div>
+          <a href={institutional.recognition.source} target="_blank" rel="noopener noreferrer">
+            Consultar lista oficial
+          </a>
+        </section>
+      ) : null}
+
+      {error ? (
+        <section className="section-block container" aria-label="Vitrine">
+          <Alert status="danger">
+            <Alert.Indicator />
+            <Alert.Content>
+              <Alert.Title>A vitrine está temporariamente indisponível</Alert.Title>
+              <Alert.Description>
+                <Button variant="outline" onPress={() => {
+                  setError('');
+                  setCatalogAttempt((attempt) => attempt + 1);
+                }}>
+                  Tentar novamente
+                </Button>
+              </Alert.Description>
+            </Alert.Content>
+          </Alert>
+        </section>
+      ) : !data ? <HomePageSkeleton statusNode={<ShimmeringText text="Carregando fórmulas…" wave />} /> : null}
+
+      {/* Mais vendidos */}
+      {bestsellers.length > 0 ? (
+        <section className="section-block section-block--tight container">
+          <div className="section-head">
+            <div>
+              {!compactHome && <span className="eyebrow">Favoritos da farmácia</span>}
+              <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
+                Mais vendidos
+              </h2>
+              {!compactHome && <p>Fórmulas prontas que mais saem em {brand.address.city}, com retirada ou entrega após a manipulação.</p>}
+            </div>
+            <Link href={compactHome ? '/catalogo' : '/catalogo?ordenar=mais_vendidos'} className="section-link">
+              {compactHome ? 'Ver todos' : 'Ver ranking'}
+            </Link>
+          </div>
+          {compactHome && (
+            <nav className="pharma-home-categories" aria-label="Categorias do catálogo">
+              {GOALS.map(({ href, hint }) => <Link href={href} key={href}>{hint}</Link>)}
+            </nav>
+          )}
+          <div className="product-grid" id="grid-bestsellers">
+            {bestsellers.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                pixDiscountBps={pixBps}
+                maxNoInterest={maxNoInterest}
+                onQuickAdd={quickAddToCart}
+                sharedTransitionName={claimSharedName(p.slug)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {brand.copy.preparation?.steps?.length ? (
+        <PreparationFlow
+          preparation={brand.copy.preparation}
+          compact={Boolean(editorialHero)}
+          aboutHref={brand.copy.institutional ? '/sobre#sobre-videos' : undefined}
+        />
+      ) : null}
 
       {!compactHome && (
         <>
@@ -519,65 +642,11 @@ export function HomePage({ onOpenCart }) {
         </>
       )}
 
-      {error ? (
-        <section className="section-block container" aria-label="Vitrine">
-          <Alert status="danger">
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Title>A vitrine está temporariamente indisponível</Alert.Title>
-              <Alert.Description>
-                <Button variant="outline" onPress={() => {
-                  setError('');
-                  setCatalogAttempt((attempt) => attempt + 1);
-                }}>
-                  Tentar novamente
-                </Button>
-              </Alert.Description>
-            </Alert.Content>
-          </Alert>
-        </section>
-      ) : !data ? <HomePageSkeleton statusNode={<ShimmeringText text="Carregando fórmulas…" wave />} /> : null}
-
-      {/* Mais vendidos */}
-      {bestsellers.length > 0 ? (
-        <section className="section-block section-block--tight container">
-          <div className="section-head">
-            <div>
-              {!compactHome && <span className="eyebrow">Favoritos da farmácia</span>}
-              <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
-                Mais vendidos
-              </h2>
-              {!compactHome && <p>Fórmulas prontas que mais saem em {brand.address.city}, com retirada ou entrega após a manipulação.</p>}
-            </div>
-            <Link href={compactHome ? '/catalogo' : '/catalogo?ordenar=mais_vendidos'} className="section-link">
-              {compactHome ? 'Ver todos' : 'Ver ranking'}
-            </Link>
-          </div>
-          {compactHome && (
-            <nav className="pharma-home-categories" aria-label="Categorias do catálogo">
-              {GOALS.map(({ href, hint }) => <Link href={href} key={href}>{hint}</Link>)}
-            </nav>
-          )}
-          <div className="product-grid" id="grid-bestsellers">
-            {bestsellers.map((p) => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                pixDiscountBps={pixBps}
-                maxNoInterest={maxNoInterest}
-                onQuickAdd={quickAddToCart}
-                sharedTransitionName={claimSharedName(p.slug)}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
       {/* Protocolo 3 fórmulas */}
       {protocolFormulas.length >= 3 ? (
         <section id="monte-seu-protocolo" className="section-block container" aria-label="Monte seu protocolo">
-          <ProtocolPanel className={compactHome ? 'colatto-protocol pharma-home-protocol' : 'colatto-protocol'}>
-            {compactHome ? (
+          <ProtocolPanel className={compactHome || editorialHero ? 'colatto-protocol pharma-home-protocol' : 'colatto-protocol'}>
+            {compactHome || editorialHero ? (
               <summary>Monte seu protocolo com 3 fórmulas</summary>
             ) : (
               <>
@@ -739,6 +808,44 @@ export function HomePage({ onOpenCart }) {
       </section>}
 
 
+      {brand.copy.institutional ? (
+        <section className="section-block section-block--tight container" aria-labelledby="duty-title">
+          <div className="colatto-duty">
+            <div className="colatto-duty__copy">
+              <span className="eyebrow">Plantão</span>
+              <h2 id="duty-title" className="section-title">Plantão em {brand.address.city}</h2>
+              <p>
+                A escala é atualizada pela equipe. Confirme a data e o horário antes de sair de casa
+                — o atendimento de plantão pode mudar em feriados.
+              </p>
+              <a
+                className="btn btn-outline"
+                href={brandHelpers.whatsappLink('Olá! Quero confirmar o plantão da Farmácia Colatto.')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Consultar plantão no WhatsApp
+              </a>
+            </div>
+
+            <div className={`colatto-duty__card${dutyMessage?.tone === 'active' ? ' is-active' : ''}`}>
+              <span className="colatto-duty__status" aria-hidden="true">
+                <span className="colatto-duty__dot" />
+                {dutyMessage?.tone === 'active' ? 'Aberto agora' : 'Escala de plantão'}
+              </span>
+              <strong>
+                {dutyMessage?.text || `Consulte a equipe para confirmar o próximo plantão da ${brand.shortName}.`}
+              </strong>
+              <span className="colatto-duty__note">
+                Fora do horário de plantão, deixe sua mensagem no WhatsApp. A equipe responde no
+                próximo período de atendimento.
+              </span>
+              <a href="#footer-slot">Ver endereço e horários</a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Sobre a farmácia */}
       {!brand.copy.story && brand.copy.about ? (
         <section className="section-block container about-block" aria-labelledby="about-title">
@@ -753,6 +860,22 @@ export function HomePage({ onOpenCart }) {
               {(brand.copy.about.paragraphs || []).map((paragraph) => (
                 <p key={paragraph.slice(0, 32)}>{paragraph}</p>
               ))}
+              {brand.copy.institutional?.awardTitle ? (
+                <p>
+                  {brand.copy.institutional.awardTitle} no segmento Farmácia de Manipulação.{' '}
+                  <a href={brand.copy.institutional.award} target="_blank" rel="noopener noreferrer">
+                    Ver publicação
+                  </a>
+                  {brand.copy.institutional.awardSource ? (
+                    <>
+                      {' · '}
+                      <a href={brand.copy.institutional.awardSource} target="_blank" rel="noopener noreferrer">
+                        Jornal Noroeste de Minas
+                      </a>
+                    </>
+                  ) : null}
+                </p>
+              ) : null}
               {brand.copy.about.highlights?.length ? (
                 <ul className="about-highlights" aria-label="Diferenciais">
                   {brand.copy.about.highlights.map((item) => (
@@ -767,9 +890,7 @@ export function HomePage({ onOpenCart }) {
         </section>
       ) : null}
 
-      {brand.copy.preparation?.steps?.length ? (
-        <PreparationFlow preparation={brand.copy.preparation} />
-      ) : null}
+      {brand.copy.social ? <SocialHighlights content={brand.copy.social} /> : null}
 
       {/* Prova social */}
       {testimonials.length ? (
@@ -904,9 +1025,24 @@ export function HomePage({ onOpenCart }) {
               id: item.id,
               title: item.title,
               content: (
-                <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                  {item.content}
-                </p>
+                <div className={item.image ? 'faq-answer faq-answer--media' : undefined}>
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt=""
+                      width="120"
+                      height="120"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : null}
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                    {item.content}
+                    {item.source ? (
+                      <> <a href={item.source} target="_blank" rel="noopener noreferrer">Ver a publicação da Colatto</a></>
+                    ) : null}
+                  </p>
+                </div>
               ),
             }))}
           />

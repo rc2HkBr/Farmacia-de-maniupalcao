@@ -9,6 +9,11 @@
 export default {
   slug: 'colatto',
 
+  // Layout da vitrine: 'megastore' = cabeçalho com busca e departamentos,
+  // home em prateleiras (estilo grande rede de farmácias). Tema claro por padrão.
+  layout: 'megastore',
+  defaultTheme: 'light',
+
   // Identidade
   name: 'Farmácia Colatto',
   shortName: 'Colatto',
@@ -45,13 +50,28 @@ export default {
     schema: ['Mo-Fr 07:00-19:00', 'Sa 07:00-12:00'], // formato schema.org (SEO)
   },
 
+  // Reputação pública (Google Maps e Instagram, consultados em 05/12/2026).
+  // Textos copiados das avaliações públicas, com o nome abreviado.
+  reputation: {
+    googleRating: 4.4,
+    googleReviewsCount: 27,
+    googleUrl: 'https://www.google.com/maps/place/FARM%C3%81CIA+COLATTO/@-16.3661396,-46.8992241,17z/data=!4m8!3m7!1s0x9357aa2ac3995899:0xbb79caeb9d870496!8m2!3d-16.3661396!4d-46.8992241!9m1!1b1',
+    instagramFollowers: '2,6 mil',
+    reviews: [
+      { author: 'Leila A.', stars: 5, when: 'há 4 meses', text: 'A melhor farmácia!!! Ótimo atendimento e excelentes profissionais 👏👏👏' },
+      { author: 'Josilane B.', stars: 4, when: 'há 3 meses', text: 'Atendimento ótimo e lá você encontra todos os medicamentos manipulados e com preço super acessível.' },
+      { author: 'Daniella M.', stars: 5, when: 'Local Guide', text: 'Ambiente muito organizado e atendentes gentis. Preços bons.' },
+      { author: 'Alan', stars: 5, when: 'há 1 mês', text: 'Floriano é o cara, gente boa. Super recomendado.' },
+    ],
+  },
+
   // Responsável técnico
   pharmacist: { name: 'Farmacêutica Responsável', crf: 'CRF-MG 00000' },
 
   // Textos de marketing
   copy: {
     tagline: 'Fórmulas feitas para o seu corpo.',
-    heroTitle: { lead: 'Fórmulas feitas', emphasis: 'para o seu corpo.' }, // h1 da home
+    heroTitle: { lead: 'Sua farmácia de', emphasis: 'manipulação em Unaí.' },
     metaTitle: 'Farmácia Colatto — Manipulação em Unaí-MG',
     metaDescription:
       'Farmácia Colatto: qualidade, respeito e segurança em manipulação, homeopatia e drogaria em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
@@ -62,7 +82,7 @@ export default {
     kicker: 'Manipulação, homeopatia e drogaria · Unaí-MG',
     // Parágrafo do hero da home
     heroIntro:
-      'Manipulação sob medida em Unaí, com acompanhamento farmacêutico do pedido à entrega. Envie sua receita ou escolha uma fórmula pronta.',
+      'Envie uma foto ou PDF da receita. A equipe farmacêutica confere seu pedido e envia o orçamento pelo WhatsApp para você aprovar.',
     // Texto curto do rodapé
     footerBlurb:
       'Qualidade, respeito e segurança em manipulação, homeopatia e drogaria em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
@@ -79,6 +99,66 @@ export default {
         'Acessibilidade',
         'Entrega (delivery)',
         'Atendimento especializado',
+      ],
+    },
+    editorialHero: true,
+    institutional: {
+      title: 'Uma farmácia de Unaí, feita de cuidado.',
+      video: 'https://www.instagram.com/anunciaunai/reel/C3YYHCfxlko/',
+      storefrontPhoto: '/assets/banners/colatto-fachada.webp',
+      maps: 'https://www.google.com/maps/search/?api=1&query=Farm%C3%A1cia%20Colatto%20Rua%20S%C3%A3o%20Jos%C3%A9%20768%20Una%C3%AD',
+      recognition: {
+        title: 'Mérito Empresarial ACE/CDL Unaí 2025',
+        categories: 'Farmácia de Manipulação e Farmácia Homeopática',
+        source: 'https://www.acecdlunai.com.br/site/conteudo/1627-MeRITO_EMPRESARIAL_ACE_CDL_UNAI_2025_PARTICIPANTES',
+      },
+      award: 'https://www.instagram.com/farmaciacolatto/p/Czw-BDRxD4A/',
+      awardSource: 'https://www.jnminas.com.br/wp-content/uploads/2023/10/Jnminas_234internet-1.pdf#page=7',
+      awardTitle: 'Mérito Empresarial ACE/CDL Unaí 2023',
+      awardImage: '/assets/instagram/premio-2023.webp',
+      campaigns: [
+        { title: 'Outubro Rosa', date: '2025-10-23', label: '23 de outubro de 2025', url: 'https://www.instagram.com/leoclubemarinagoes/reel/DQJhT24AFQ0/' },
+        { title: 'Novembro Azul', date: '2025-11-22', label: '22 de novembro de 2025', url: 'https://www.instagram.com/leoclubemarinagoes/reel/DRYHxCGCUeR/' },
+      ],
+    },
+    winterSkinPost: 'https://www.instagram.com/farmaciacolatto/p/DMdOf71xwlc/',
+    winterSkinImage: '/assets/products/serum-vitamina-c-card.webp',
+    capsuleFaq: {
+      id: 'faq-cor-capsula',
+      title: 'Minha cápsula veio de outra cor. O que faço?',
+      content: 'A cor da cápsula pode variar. Se a aparência estiver diferente da esperada ou houver dúvida sobre o rótulo, fale com a farmacêutica antes de tomar o produto. Tenha a embalagem e o número do lote em mãos.',
+      source: 'https://www.instagram.com/farmaciacolatto/p/DTz9FNvjrzI/',
+      image: '/assets/instagram/capsula.jpg',
+    },
+    social: {
+      eyebrow: 'Do Instagram',
+      title: 'Conversas que viram cuidado.',
+      text: 'Dicas da farmacêutica, bastidores da manipulação e novidades da Colatto em Unaí.',
+      profile: 'https://www.instagram.com/farmaciacolatto/',
+      profileLabel: 'Seguir @farmaciacolatto',
+      items: [
+        {
+          tag: 'Pele',
+          title: 'Cuidados com a pele no inverno',
+          text: 'Uma rotina gentil para quem sente a pele ressecar nos dias mais frios.',
+          image: '/assets/instagram/pele-inverno.jpg',
+          href: 'https://www.instagram.com/farmaciacolatto/p/DMdOf71xwlc/',
+        },
+        {
+          tag: 'Manipulação',
+          title: 'A cápsula mudou de cor. E agora?',
+          text: 'Entenda por que a cor pode variar e quando vale falar com a farmacêutica.',
+          image: '/assets/instagram/capsula.jpg',
+          href: 'https://www.instagram.com/farmaciacolatto/p/DTz9FNvjrzI/',
+        },
+        {
+          tag: 'Conquista',
+          title: 'Mérito Empresarial ACE/CDL Unaí 2023',
+          text: 'Reconhecimento no segmento Farmácia de Manipulação, feito em Unaí.',
+          image: '/assets/instagram/premio-2023.webp',
+          fit: 'contain',
+          href: 'https://www.instagram.com/farmaciacolatto/p/Czw-BDRxD4A/',
+        },
       ],
     },
     heroSubtitle:
@@ -102,10 +182,11 @@ export default {
     // Seção exclusiva da Colatto: do pedido à entrega (opcional por cliente).
     preparation: {
       eyebrow: 'Como preparamos',
+      autoplay: true,
       title: 'Do seu pedido até a sua casa',
       intro:
         'Acompanhe o caminho da sua fórmula: conferência da receita, manipulação, controle de qualidade e entrega. Cada etapa é feita pela nossa equipe, aqui em Unaí.',
-      note: 'Vídeo sem áudio: o passo a passo está nas legendas.',
+      note: 'Vídeos ilustrativos sem áudio. O passo a passo está nas legendas.',
       cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
       steps: [
         {

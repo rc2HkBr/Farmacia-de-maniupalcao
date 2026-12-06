@@ -10,6 +10,10 @@ export function StoreFooter({ settings = {} }) {
   const email = settings.email || brand.email;
   const whatsappRaw = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
   const instagram = settings.instagram || brand.instagram;
+  const instagramHandle = String(instagram || '').trim().replace(/^@/, '');
+  const instagramUrl = /^[a-z0-9_.]+$/i.test(instagramHandle)
+    ? `https://www.instagram.com/${instagramHandle}/`
+    : null;
   const hours = settings.support_hours || brand.hours.short;
   const phonePrimary = settings.phone_primary || brand.phones[0];
   const phoneSecondary = settings.phone_secondary || brand.phones[1];
@@ -21,7 +25,7 @@ export function StoreFooter({ settings = {} }) {
     if (/a confirmar/i.test(text)) return true;
     return marker ? text.includes(marker) : false;
   };
-  const showPharmacist = !isPlaceholder(pharmacist) && !isPlaceholder(crf);
+  const showPharmacist = !isPlaceholder(pharmacist) && !isPlaceholder(crf, '00000');
   const showLegalName = !isPlaceholder(legalName);
   const showCnpj = !isPlaceholder(cnpj, '00.000.000/0000-00');
   const showEmail =
@@ -49,7 +53,13 @@ export function StoreFooter({ settings = {} }) {
                   <strong>{pharmacist}</strong> · {crf}
                 </p>
               ) : null}
-              <p style={{ marginTop: '0.4rem' }}>Instagram: <strong>{instagram}</strong></p>
+              {instagramUrl ? (
+                <p style={{ marginTop: '0.4rem' }}>
+                  <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+                    Instagram @{instagramHandle}
+                  </a>
+                </p>
+              ) : null}
             </div>
 
             <div className="footer-col">
