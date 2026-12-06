@@ -1,0 +1,19 @@
+1
+00:00:00,300 --> 00:00:02,200
+Já tem uma receita?
+
+2
+00:00:02,200 --> 00:00:05,800
+Pelo site, você pode enviá-la para a equipe conferir
+
+3
+00:00:05,800 --> 00:00:08,800
+e receber um orçamento pelo WhatsApp.
+
+4
+00:00:09,300 --> 00:00:11,600
+Farmácia Colatto, em Unaí.
+
+5
+00:00:11,600 --> 00:00:14,600
+Acesse o site ou fale com nossa equipe.

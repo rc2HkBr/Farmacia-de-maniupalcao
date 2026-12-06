@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Farmácia Colatto · 60s · 9x16</title>
+<!-- Gerado por tools/build.mjs a partir de tools/script-data.mjs. Não edite à mão. -->
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;src:url(assets/fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;src:url(assets/fonts/inter-latin-800-normal.woff2) format('woff2')}
+:root{--green:#00704f;--deep:#003d2c;--gold:#f6b400;--gold-soft:#fff4d1;--bg:#f3f6f4;--soft:#e6f3ee;--ink:#15201b;--muted:#5a6862;--line:#e2e8e5}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.clip{position:absolute;inset:0}
+.scene{overflow:hidden}
+.kicker{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:16px}
+.kicker::before{content:"";width:44px;height:3px;background:var(--gold);border-radius:2px}
+.title{font-weight:800;letter-spacing:-.025em;line-height:1.04;color:var(--deep)}
+/* telefone */
+.phone{position:absolute;width:410.91px;height:852px;border-radius:66px;background:#0f1713;padding:16px;box-shadow:0 40px 80px rgb(0 61 44 / .28),0 8px 20px rgb(0 0 0 / .18),inset 0 0 0 2px #2a3a33}
+.screen{position:relative;width:378.91px;height:820px;border-radius:50px;overflow:hidden;background:#fff}
+.sv{position:absolute;object-fit:cover;border-radius:50px;overflow:hidden}
+.ring{position:absolute;border:5px solid var(--gold);border-radius:999px;box-shadow:0 0 0 8px rgb(246 180 0 / .25)}
+.tag{display:inline-flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 22px;box-shadow:0 4px 14px rgb(16 40 30 / .08)}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green)}
+/* legendas */
+.cap{position:absolute;display:flex;pointer-events:none;z-index:100}
+.cap span{display:inline-block;font-weight:700;color:#fff;background:rgb(0 61 44 / .93);border-radius:20px;box-shadow:0 10px 30px rgb(0 0 0 / .18)}
+#root .cap{inset:auto}
+#root .cap--center{left:0;right:0;justify-content:center;text-align:center}
+#root .cap{left:120px;right:auto;width:660px;bottom:680px;justify-content:flex-start;text-align:left}.cap span{font-size:44px;line-height:1.2;padding:16px 26px;max-width:660px}
+.preview{position:absolute;top:48px;right:48px;font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a5a00;background:var(--gold-soft);border:1px solid #f1d98a;border-radius:999px;padding:8px 18px;z-index:101}
+/* abertura */
+.ab-photo{position:absolute;background:url(assets/brand/colatto-fachada.webp) center/cover no-repeat}
+.ab-shade{position:absolute;inset:0}
+.brand-row{display:flex;align-items:center;gap:30px}
+.logo-chip{flex:none;width:170px;height:170px;border-radius:40px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px rgb(0 0 0 / .22)}
+.logo-chip img{width:76%;height:auto}
+.brand-name{color:#fff;font-weight:800;letter-spacing:-.03em;line-height:.96}
+.brand-name small{display:block;font-size:.34em;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.city{color:#fff;font-weight:600;opacity:.92}
+.credit{position:absolute;font-size:22px;font-weight:600;color:#fff;opacity:.8}
+/* apresentação */
+.cards{position:absolute;display:flex;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:32px;box-shadow:0 14px 40px rgb(16 40 30 / .08);display:flex;align-items:center}
+.card .ic{flex:none;width:84px;height:84px;border-radius:28px;background:var(--soft);color:var(--green);display:grid;place-items:center}
+.card .ic svg{width:56%;height:56%}
+.card b{font-weight:800;color:var(--deep);letter-spacing:-.02em;line-height:1.1}
+.strip{position:absolute;display:flex;align-items:center;gap:24px;background:var(--deep);color:#fff;border-radius:999px}
+.strip .ic{flex:none;width:72px;height:72px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center}
+.strip .ic svg{width:58%;height:58%}
+.strip b{font-weight:700;letter-spacing:-.01em}
+/* encerramento */
+.end{background:radial-gradient(120% 90% at 50% 0%,#0b5a41 0%,var(--deep) 60%,#002a1e 100%);color:#fff}
+.end-in{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.end .logo-chip{width:140px;height:140px}
+.end-title{color:#fff;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.url{display:inline-flex;align-items:center;gap:16px;background:var(--gold);color:var(--deep);font-weight:800;border-radius:999px}
+.url svg{width:1em;height:1em}
+.contacts{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.contacts div{display:flex;align-items:center;gap:14px;font-weight:600;color:#e8f3ee}
+.contacts svg{width:1.15em;height:1.15em;color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1080" data-height="1920" data-fps="30">
+<div id="s-abertura" class="clip scene" data-start="0" data-duration="6.5" data-track-index="1" data-z="10" style="z-index:10;background:var(--deep)"><div style="position:absolute;left:100px;top:580px;width:880px;height:426px;border-radius:36px;overflow:hidden;box-shadow:0 30px 70px rgb(0 0 0 / .35)"><div class="ab-photo" id="s-abertura-photo" style="inset:0"></div></div>
+         <div class="credit" style="left:124px;top:960px;font-size:20px;background:rgb(0 42 30 / .7);padding:6px 14px;border-radius:999px;opacity:1">Fachada da Farmácia Colatto · Rua São José</div><div style="position:absolute;left:120px;top:300px;display:flex;flex-direction:column;gap:28px">
+           <div class="brand-row"><div class="logo-chip" id="s-abertura-logo" style="width:150px;height:150px;border-radius:36px"><img src="assets/brand/logo.svg" alt=""></div>
+           <div class="brand-name" id="s-abertura-name" style="font-size:96px"><small>Farmácia</small>Colatto</div></div>
+           <div class="city" id="s-abertura-city" style="font-size:36px">Unaí · Minas Gerais</div>
+         </div></div>
+<div id="s-apresentacao" class="clip scene" data-start="6" data-duration="9.5" data-track-index="1" data-z="20" style="z-index:20;background:var(--bg)"><div style="position:absolute;left:120px;width:768px;top:300px"><div class="kicker" id="s-apresentacao-k">Colatto · Unaí-MG</div><div class="title" id="s-apresentacao-t" style="font-size:56px;margin-top:18px">Cuidado em três frentes</div></div><div class="cards" style="left:120px;top:440px;flex-direction:column"><div class="card" id="s-apresentacao-c0" style="width:660px;padding:20px 26px;gap:24px"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h32c0 9-7 16-16 16S8 31 8 22z"/><path d="M26 22 38 8"/><path d="M18 38v4h12v-4"/></svg></div><b style="font-size:38px">Farmácia de manipulação</b></div><div class="card" id="s-apresentacao-c1" style="width:660px;padding:20px 26px;gap:24px"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6h12M20 6v8l-7 8v16a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4V22l-7-8V6"/><circle cx="21" cy="31" r="2.5"/><circle cx="28" cy="28" r="2.5"/><circle cx="26" cy="35" r="2.5"/></svg></div><b style="font-size:38px">Homeopatia</b></div><div class="card" id="s-apresentacao-c2" style="width:660px;padding:20px 26px;gap:24px"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="32" height="32" rx="8"/><path d="M24 16v16M16 24h16"/></svg></div><b style="font-size:38px">Drogaria</b></div></div><div class="strip" id="s-apresentacao-strip" style="left:120px;width:660px;top:874px;padding:12px 24px 12px 12px;border-radius:32px"><div class="ic" style="width:64px;height:64px"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H20l-8 7v-7a4 4 0 0 1-4-4z"/><path d="M17 18h14M17 24h9"/></svg></div><b style="font-size:29px;line-height:1.15">Atendimento e orientação farmacêutica</b></div></div>
+<div id="s-site" class="clip scene" data-start="15" data-duration="11.5" data-track-index="1" data-z="30" style="background:radial-gradient(90% 60% at 50% 55%,#ffffff 0%,var(--bg) 60%,#e3eee9 100%);z-index:30"><div style="position:absolute;left:120px;width:768px;top:296px"><div class="kicker" id="s-site-k" style="font-size:26px">No celular</div><div class="title" id="s-site-t" style="font-size:44px;margin-top:12px">O catálogo da Colatto na palma da mão</div>
+         <div style="margin-top:14px"><div class="tag" id="s-site-tag" style="font-size:20px;padding:7px 18px">Navegação real no site</div></div></div><div class="phone" id="s-site-phone" style="left:334.545px;top:540px"><div class="screen"></div></div></div>
+<video id="s-site-v0" class="clip sv" src="assets/site/01-home.mp4" muted playsinline data-start="15" data-duration="6.04" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:31"></video>
+<video id="s-site-v1" class="clip sv" src="assets/site/02-catalogo.mp4" muted playsinline data-start="21" data-duration="5.5" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:31"></video>
+
+<div id="s-receita" class="clip scene" data-start="26" data-duration="13.5" data-track-index="1" data-z="40" style="background:radial-gradient(90% 60% at 50% 55%,#ffffff 0%,var(--bg) 60%,#e3eee9 100%);z-index:40"><div style="position:absolute;left:120px;width:768px;top:296px"><div class="kicker" id="s-receita-k" style="font-size:26px">Enviar receita</div><div class="title" id="s-receita-t" style="font-size:44px;margin-top:12px">Envie sua receita e receba o orçamento pelo WhatsApp</div>
+         <div style="margin-top:14px"><div class="tag" id="s-receita-tag" style="font-size:20px;padding:7px 18px">Navegação real no site · sem dados de clientes</div></div></div><div class="phone" id="s-receita-phone" style="left:334.545px;top:540px"><div class="screen"></div></div></div>
+<video id="s-receita-v0" class="clip sv" src="assets/site/03-botao-receita.mp4" muted playsinline data-start="26" data-duration="4.04" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:41"></video>
+<video id="s-receita-v1" class="clip sv" src="assets/site/04-enviar-receita.mp4" muted playsinline data-start="30" data-duration="9.5" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:41"></video>
+<div id="s-receita-ring0" class="clip ring" data-start="26.7" data-duration="3.3" data-track-index="3" style="inset:auto;z-index:42;left:379.408px;top:1096.573px;width:193.713px;height:60.411px"></div>
+<div id="s-preparo" class="clip scene" data-start="39" data-duration="12.5" data-track-index="1" data-z="50" style="background:radial-gradient(90% 60% at 50% 55%,#ffffff 0%,var(--bg) 60%,#e3eee9 100%);z-index:50"><div style="position:absolute;left:120px;width:768px;top:296px"><div class="kicker" id="s-preparo-k" style="font-size:26px">Como preparamos</div><div class="title" id="s-preparo-t" style="font-size:44px;margin-top:12px">Da conferência ao preparo, com retirada ou entrega em Unaí</div>
+         <div style="margin-top:14px"><div class="tag" id="s-preparo-tag" style="font-size:20px;padding:7px 18px">Imagens do site · vídeos de preparo ilustrativos</div></div></div><div class="phone" id="s-preparo-phone" style="left:334.545px;top:540px"><div class="screen"></div></div></div>
+<video id="s-preparo-v0" class="clip sv" src="assets/site/05-preparo.mp4" muted playsinline data-start="39" data-duration="6.64" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:51"></video>
+<video id="s-preparo-v1" class="clip sv" src="assets/site/06-loja.mp4" muted playsinline data-start="45.6" data-duration="5.9" data-media-start="0" data-track-index="2" style="inset:auto;left:350.545px;top:556px;width:378.91px;height:820px;z-index:51"></video>
+
+<div id="s-encerramento" class="clip scene" data-start="51" data-duration="9" data-track-index="1" data-z="60" style="z-index:60;"><div class="end" style="position:absolute;inset:0"></div>
+    <div class="end-in" style="top:300px;left:120px;right:auto;width:660px;align-items:flex-start;text-align:left;gap:30px">
+      <div class="logo-chip" id="s-encerramento-logo"><img src="assets/brand/logo.svg" alt=""></div>
+      <div class="end-title" id="s-encerramento-t" style="font-size:60px;max-width:660px">Conheça o site da<br>Farmácia Colatto</div>
+      <div class="url" id="s-encerramento-url" style="font-size:36px;padding:16px 30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 3.8 6 3.8 9.5S14.6 18.9 12 21.5M12 2.5C9.4 5.1 8.2 8.5 8.2 12s1.2 6.9 3.8 9.5"/></svg>farmaciacolatto.com.br</div>
+      <div class="contacts" id="s-encerramento-ct" style="font-size:28px">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Rua São José, 768, Centro · Unaí-MG</div>
+        <div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp (38) 99826-9950</div>
+      </div>
+    </div></div>
+<div id="cap0" class="clip cap cap--center" data-start="0.4" data-duration="2.6" data-track-index="5"><span>Conheça a Farmácia Colatto, em Unaí.</span></div>
+<div id="cap1" class="clip cap cap--center" data-start="3" data-duration="2.8" data-track-index="5"><span>Agora você também pode acessar a farmácia pelo celular.</span></div>
+<div id="cap2" class="clip cap cap--center" data-start="6.3" data-duration="4.1" data-track-index="5"><span>A Colatto reúne farmácia de manipulação, homeopatia e drogaria,</span></div>
+<div id="cap3" class="clip cap cap--center" data-start="10.4" data-duration="4.2" data-track-index="5"><span>com atendimento e orientação farmacêutica.</span></div>
+<div id="cap4" class="clip cap cap--center" data-start="15.3" data-duration="4.7" data-track-index="5"><span>No site da Colatto, você pode navegar pelo catálogo,</span></div>
+<div id="cap5" class="clip cap cap--center" data-start="20" data-duration="5.6" data-track-index="5"><span>conhecer as opções e encontrar os canais de atendimento.</span></div>
+<div id="cap6" class="clip cap cap--center" data-start="26.4" data-duration="2.4" data-track-index="5"><span>Já tem uma receita?</span></div>
+<div id="cap7" class="clip cap cap--center" data-start="28.8" data-duration="5" data-track-index="5"><span>Pelo site, você pode enviá-la para a equipe conferir</span></div>
+<div id="cap8" class="clip cap cap--center" data-start="33.8" data-duration="4.8" data-track-index="5"><span>e receber um orçamento pelo WhatsApp.</span></div>
+<div id="cap9" class="clip cap cap--center" data-start="39.4" data-duration="5.4" data-track-index="5"><span>Você também pode conhecer as etapas da conferência ao preparo</span></div>
+<div id="cap10" class="clip cap cap--center" data-start="44.8" data-duration="5.8" data-track-index="5"><span>e consultar as opções de retirada ou entrega em Unaí.</span></div>
+<div id="cap11" class="clip cap cap--center" data-start="51.4" data-duration="3" data-track-index="5"><span>Farmácia Colatto, em Unaí.</span></div>
+<div id="cap12" class="clip cap cap--center" data-start="54.4" data-duration="4.4" data-track-index="5"><span>Acesse o site ou fale com nossa equipe.</span></div>
+<div id="preview" class="clip preview" style="inset:auto;top:48px;right:48px" data-start="0" data-duration="60" data-track-index="6">Prévia para aprovação</div>
+<audio id="music" src="assets/audio/trilha-60s.wav" data-start="0" data-duration="60" data-volume="0.32" data-track-index="9"></audio>
+<audio id="vo-abertura" src="assets/audio/vo/abertura.wav" data-start="0.15" data-duration="6.05" data-volume="1" data-track-index="8"></audio>
+<audio id="vo-apresentacao" src="assets/audio/vo/apresentacao.wav" data-start="6.05" data-duration="9.15" data-volume="1" data-track-index="8"></audio>
+<audio id="vo-site" src="assets/audio/vo/site.wav" data-start="15.05" data-duration="11.15" data-volume="1" data-track-index="8"></audio>
+<audio id="vo-receita" src="assets/audio/vo/receita.wav" data-start="26.15" data-duration="13.05" data-volume="1" data-track-index="8"></audio>
+<audio id="vo-preparo" src="assets/audio/vo/preparo.wav" data-start="39.15" data-duration="12.05" data-volume="1" data-track-index="8"></audio>
+<audio id="vo-encerramento" src="assets/audio/vo/encerramento.wav" data-start="51.15" data-duration="9.05" data-volume="1" data-track-index="8"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo('#s-abertura-photo',{scale:1.02},{scale:1.1,duration:6.5,ease:'none'},0);
+tl.from('#s-abertura-logo',{opacity:0,scale:.8,duration:.7,ease:'back.out(1.6)'},0.2);
+tl.from('#s-abertura-name',{opacity:0,y:30,duration:.7,ease:'power3.out'},0.45);
+tl.from('#s-abertura-city',{opacity:0,y:20,duration:.6,ease:'power3.out'},0.8);
+tl.from(['#s-apresentacao-k','#s-apresentacao-t'],{opacity:0,y:24,duration:.6,stagger:.12,ease:'power3.out'},6.15);
+tl.from('#s-apresentacao-c0',{opacity:0,y:40,duration:.6,ease:'power3.out'},6.5);
+tl.from('#s-apresentacao-c1',{opacity:0,y:40,duration:.6,ease:'power3.out'},6.95);
+tl.from('#s-apresentacao-c2',{opacity:0,y:40,duration:.6,ease:'power3.out'},7.4);
+tl.from('#s-apresentacao-strip',{opacity:0,x:-40,duration:.7,ease:'power3.out'},10.3);
+tl.fromTo('#s-apresentacao',{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut'},6);
+tl.from(['#s-site-phone','#s-site-v0','#s-site-v1'],{opacity:0,y:70,duration:.8,ease:'power3.out'},15.05);
+tl.fromTo(['#s-site-v0','#s-site-v1'],{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut',immediateRender:false},15);
+tl.from(['#s-site-k','#s-site-t'],{opacity:0,x:0,y:20,duration:.6,stagger:.12,ease:'power3.out'},15.2);
+tl.from('#s-site-tag',{opacity:0,y:14,duration:.5,ease:'power2.out'},15.7);
+tl.fromTo('#s-site',{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut'},15);
+tl.fromTo('#s-receita-ring0',{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.45,ease:'back.out(2)'},26.7);
+tl.to('#s-receita-ring0',{scale:1.06,duration:.5,yoyo:true,repeat:4,ease:'sine.inOut'},27.15);
+tl.from(['#s-receita-phone','#s-receita-v0','#s-receita-v1'],{opacity:0,y:70,duration:.8,ease:'power3.out'},26.05);
+tl.fromTo(['#s-receita-v0','#s-receita-v1'],{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut',immediateRender:false},26);
+tl.from(['#s-receita-k','#s-receita-t'],{opacity:0,x:0,y:20,duration:.6,stagger:.12,ease:'power3.out'},26.2);
+tl.from('#s-receita-tag',{opacity:0,y:14,duration:.5,ease:'power2.out'},26.7);
+tl.fromTo('#s-receita',{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut'},26);
+tl.from(['#s-preparo-phone','#s-preparo-v0','#s-preparo-v1'],{opacity:0,y:70,duration:.8,ease:'power3.out'},39.05);
+tl.fromTo(['#s-preparo-v0','#s-preparo-v1'],{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut',immediateRender:false},39);
+tl.from(['#s-preparo-k','#s-preparo-t'],{opacity:0,x:0,y:20,duration:.6,stagger:.12,ease:'power3.out'},39.2);
+tl.from('#s-preparo-tag',{opacity:0,y:14,duration:.5,ease:'power2.out'},39.7);
+tl.fromTo('#s-preparo',{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut'},39);
+tl.from('#s-encerramento-logo',{opacity:0,scale:.8,duration:.7,ease:'back.out(1.6)'},51.15);
+tl.from('#s-encerramento-t',{opacity:0,y:30,duration:.7,ease:'power3.out'},51.4);
+tl.from('#s-encerramento-url',{opacity:0,scale:.9,duration:.6,ease:'back.out(1.8)'},51.8);
+tl.from('#s-encerramento-ct',{opacity:0,y:20,duration:.6,ease:'power3.out'},52.1);
+tl.fromTo('#s-encerramento',{opacity:0},{opacity:1,duration:0.5,ease:'power1.inOut'},51);
+tl.from('#cap0 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},0.4);
+tl.from('#cap1 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},3);
+tl.from('#cap2 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},6.3);
+tl.from('#cap3 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},10.4);
+tl.from('#cap4 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},15.3);
+tl.from('#cap5 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},20);
+tl.from('#cap6 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},26.4);
+tl.from('#cap7 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},28.8);
+tl.from('#cap8 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},33.8);
+tl.from('#cap9 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},39.4);
+tl.from('#cap10 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},44.8);
+tl.from('#cap11 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},51.4);
+tl.from('#cap12 span',{opacity:0,y:12,duration:.25,ease:'power2.out'},54.4);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

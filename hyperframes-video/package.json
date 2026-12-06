@@ -1,0 +1,21 @@
+{
+  "name": "colatto-video-institucional",
+  "version": "1.0.0",
+  "description": "Vídeo institucional da Farmácia Colatto (HyperFrames)",
+  "scripts": {
+    "record": "node tools/record-site.mjs",
+    "music": "python3 tools/make-music.py",
+    "voice": "bash tools/make-voice.sh",
+    "build": "node tools/build.mjs",
+    "check": "hyperframes check",
+    "preview": "hyperframes preview --background",
+    "render": "bash tools/render-all.sh"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "gsap": "^3.15.1",
+    "hyperframes": "^0.10.15"
+  },
+  "private": true,
+  "type": "module"
+}
