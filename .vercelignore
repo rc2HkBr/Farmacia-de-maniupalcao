@@ -1,0 +1,9 @@
+# Só o site vai para a Vercel: material de produção e ferramentas ficam de fora.
+hyperframes-video
+tools
+sites
+docs
+tests
+.claude
+.agents
+*.log

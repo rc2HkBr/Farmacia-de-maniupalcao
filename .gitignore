@@ -13,3 +13,6 @@ transitions/
 .env*
 # O modelo sem valores é versionado
 !.env.example
+
+# skills instaladas pelo `npx skills` (restaurar com `npx skills install`, via skills-lock.json)
+.claude/skills/
