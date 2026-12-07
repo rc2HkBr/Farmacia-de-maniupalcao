@@ -16,6 +16,9 @@ import {
   swapTextState,
   triggerErrorShake,
 } from '../utils/format.js';
+import { Product3DViewer } from '../components/Product3DViewer.jsx';
+import { hasPackaging } from '../three/packagingCatalog.js';
+import '../styles/product-3d.css';
 
 const IconRx = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -30,6 +33,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const [selectedVariantId, setSelectedVariantId] = useState(0);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [view3d, setView3d] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
 
   const [cepInputVal, setCepInputVal] = useState(() => cartStore.getSavedCep() || '');
@@ -42,6 +46,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const cepLabelRef = useRef(null);
   const cepWrapRef = useRef(null);
   const cepFieldRef = useRef(null);
+  const toggle3dRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +55,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
     setLastQuote(null);
     setActiveImageIdx(0);
     setIsZoomed(false);
+    setView3d(false);
 
     apiClient
       .getProduct(slug)
@@ -125,6 +131,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const activeImg = product.images[activeImageIdx] || product.images[0] || {};
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
   const prescriptionRequired = Boolean(product.prescription_required);
+  const has3d = hasPackaging(product.slug);
 
   const handleSelectVariant = (vid) => setSelectedVariantId(Number(vid));
 
@@ -221,33 +228,63 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             <Breadcrumbs.Item>{product.name}</Breadcrumbs.Item>
           </Breadcrumbs>
 
-          <PageTransitionShared name={`cover-${product.slug}`}>
-            <div
-              className={`colatto-gallery-main ${isZoomed ? 'is-zoomed' : ''}`}
-              title="Clique para ampliar"
-              onClick={() => setIsZoomed((z) => !z)}
-              onTouchStart={(e) => {
-                touchStartX.current = e.changedTouches[0]?.clientX || 0;
+          {view3d ? (
+            <Product3DViewer
+              slug={product.slug}
+              name={product.name}
+              onClose={() => {
+                setView3d(false);
+                requestAnimationFrame(() => toggle3dRef.current?.focus({ preventScroll: true }));
               }}
-              onTouchEnd={(e) => {
-                const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX.current;
-                if (Math.abs(dx) > 40 && product.images.length > 1) {
-                  setActiveImageIdx((prev) =>
-                    dx < 0
-                      ? (prev + 1) % product.images.length
-                      : (prev - 1 + product.images.length) % product.images.length
-                  );
-                }
-              }}
-            >
-              <img
-                src={activeImg.url_full || activeImg.url_card || ''}
-                alt={activeImg.alt_text || product.name}
-                width="1000"
-                height="1333"
-              />
+            />
+          ) : (
+            <div className="colatto-gallery-stage">
+            <PageTransitionShared name={`cover-${product.slug}`}>
+              <div
+                className={`colatto-gallery-main ${isZoomed ? 'is-zoomed' : ''}`}
+                title="Clique para ampliar"
+                onClick={() => setIsZoomed((z) => !z)}
+                onTouchStart={(e) => {
+                  touchStartX.current = e.changedTouches[0]?.clientX || 0;
+                }}
+                onTouchEnd={(e) => {
+                  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX.current;
+                  if (Math.abs(dx) > 40 && product.images.length > 1) {
+                    setActiveImageIdx((prev) =>
+                      dx < 0
+                        ? (prev + 1) % product.images.length
+                        : (prev - 1 + product.images.length) % product.images.length
+                    );
+                  }
+                }}
+              >
+                <img
+                  src={activeImg.url_full || activeImg.url_card || ''}
+                  alt={activeImg.alt_text || product.name}
+                  width="1000"
+                  height="1333"
+                />
+              </div>
+            </PageTransitionShared>
+              {has3d ? (
+                <button
+                  type="button"
+                  ref={toggle3dRef}
+                  className="colatto-3d-toggle"
+                  onClick={() => {
+                    setIsZoomed(false);
+                    setView3d(true);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 4 7.5v9L12 21l8-4.5v-9z" />
+                    <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+                  </svg>
+                  Ver em 3D
+                </button>
+              ) : null}
             </div>
-          </PageTransitionShared>
+          )}
 
           {product.images.length > 1 ? (
             <div className="colatto-gallery-thumbs">
@@ -257,7 +294,10 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                   type="button"
                   className={idx === activeImageIdx ? 'is-active' : ''}
                   aria-label={`Ver ${img.view_type}`}
-                  onClick={() => setActiveImageIdx(idx)}
+                  onClick={() => {
+                    setView3d(false);
+                    setActiveImageIdx(idx);
+                  }}
                 >
                   <img src={img.url_thumb} alt={img.alt_text} width="180" height="240" loading="lazy" />
                 </button>
