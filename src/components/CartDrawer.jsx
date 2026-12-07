@@ -1,11 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Button, Card, Drawer } from '@heroui/react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Modal } from '@heroui/react';
 import { Shine } from '@animate-ui/react/primitives/effects/shine';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
 import { formatBRL, showToast } from '../utils/format.js';
 import { brand, brandHelpers } from '../config/brand.js';
+import '../styles/cart-modal.css';
+
+// Mesmas chaves do CheckoutPage: o que a pessoa preenche aqui já chega
+// preenchido no pagamento online.
+const DRAFT_KEY = 'store_checkout_draft_v1';
+const REMEMBER_KEY = 'store_remember_customer_v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 let cachedBumps = null;
 
@@ -19,6 +26,46 @@ async function fetchOrderBumps() {
   }
   return cachedBumps;
 }
+
+function loadRemembered() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(REMEMBER_KEY) || 'null');
+    if (!parsed || (parsed._ts && Date.now() - parsed._ts > 30 * DAY_MS)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveRemembered(data, enabled) {
+  try {
+    if (!enabled) {
+      window.localStorage.removeItem(REMEMBER_KEY);
+      return;
+    }
+    const prev = loadRemembered() || {};
+    window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ ...prev, ...data, _ts: Date.now() }));
+  } catch {
+    // armazenamento indisponível: segue sem lembrar
+  }
+}
+
+function saveCheckoutDraft(data) {
+  try {
+    const prev = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) || '{}') || {};
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...prev, ...data, _ts: Date.now() }));
+  } catch {
+    // ignore
+  }
+}
+
+const formatPhone = (value) => {
+  const d = String(value || '').replace(/\D+/g, '').slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
 
 export function calcLocalKitDiscount(items) {
   const byProduct = new Map();
@@ -46,18 +93,105 @@ export function calcLocalKitDiscount(items) {
   return discount;
 }
 
+const STEPS = ['Você', 'Entrega', 'Pagamento'];
+
+const Ico = {
+  close: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="m6 6 12 12M18 6 6 18" />
+    </svg>
+  ),
+  arrow: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  ),
+  back: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5m6 6-6-6 6-6" />
+    </svg>
+  ),
+  shield: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  ),
+  bag: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="7" width="16" height="14" rx="3" />
+      <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+    </svg>
+  ),
+  chevron: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ),
+  store: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-6h6v6" />
+    </svg>
+  ),
+  moto: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="6" cy="17" r="3" />
+      <circle cx="18" cy="17" r="3" />
+      <path d="M9 17h6l-3-7H8m4 0h3l3 7M15 6h3" />
+    </svg>
+  ),
+  box: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10" />
+    </svg>
+  ),
+  card: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M3 10h18M7 15h4" />
+    </svg>
+  ),
+  whats: (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z" />
+    </svg>
+  ),
+};
+
+function Choice({ name, value, checked, onChange, icon, title, text, aside }) {
+  return (
+    <label className={`ck-choice${checked ? ' is-selected' : ''}`}>
+      <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)} />
+      <span className="ck-choice__icon">{icon}</span>
+      <span className="ck-choice__body">
+        <strong>{title}</strong>
+        {text ? <small>{text}</small> : null}
+      </span>
+      {aside ? <span className="ck-choice__aside">{aside}</span> : null}
+    </label>
+  );
+}
+
 export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
+  const remembered = useMemo(() => (typeof window === 'undefined' ? null : loadRemembered()), []);
   const [items, setItems] = useState(() => cartStore.getItems());
   const [bumps, setBumps] = useState([]);
   const [issues, setIssues] = useState([]);
-  const [waMode, setWaMode] = useState(false);
-  const [waName, setWaName] = useState('');
-  const [waPhone, setWaPhone] = useState('');
-  const [waDelivery, setWaDelivery] = useState('unai_retirada');
-  const [waNeighborhood, setWaNeighborhood] = useState('Centro');
-  const [waAddress, setWaAddress] = useState('');
-  const [waSubmitting, setWaSubmitting] = useState(false);
-  const [waError, setWaError] = useState('');
+  // 0 = revisar sacola; 1..3 = Você, Entrega, Pagamento
+  const [step, setStep] = useState(0);
+  const [showItems, setShowItems] = useState(false);
+  const [name, setName] = useState(remembered?.name || '');
+  const [phone, setPhone] = useState(formatPhone(remembered?.phone || ''));
+  const [rememberMe, setRememberMe] = useState(Boolean(remembered));
+  const [delivery, setDelivery] = useState('unai_retirada');
+  const [street, setStreet] = useState(remembered?.street || '');
+  const [number, setNumber] = useState(remembered?.number || '');
+  const [neighborhood, setNeighborhood] = useState(remembered?.neighborhood || 'Centro');
+  const [quote, setQuote] = useState(null);
+  const [payment, setPayment] = useState('whatsapp');
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const refresh = () => setItems(cartStore.getItems());
@@ -67,6 +201,10 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
 
   useEffect(() => {
     if (!isOpen) return;
+    setStep(0);
+    setShowItems(false);
+    setSubmitError('');
+    setErrors({});
     setItems(cartStore.getItems());
     fetchOrderBumps().then(setBumps);
     cartStore
@@ -75,10 +213,26 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         setItems(cartStore.getItems());
         setIssues(res.issues || []);
       })
-      .catch(() => {
-        setIssues([]);
-      });
+      .catch(() => setIssues([]));
   }, [isOpen]);
+
+  // Cotação local (motoboy por bairro e retirada), feita com o CEP da cidade.
+  const localCep = String(brand.address.cep || '').replace(/\D+/g, '');
+  useEffect(() => {
+    if (!isOpen || step !== 2 || !items.length || localCep.length !== 8) return;
+    let alive = true;
+    apiClient
+      .quoteShipping({
+        cep: localCep,
+        neighborhood,
+        items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
+      })
+      .then((q) => alive && setQuote(q))
+      .catch(() => alive && setQuote(null));
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, step, neighborhood, items, localCep]);
 
   const rawSubtotalCents = items.reduce(
     (sum, item) => sum + Number(item.price_cents || 0) * Number(item.quantity || 1),
@@ -87,54 +241,23 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   const kitDiscountCents = calcLocalKitDiscount(items);
   const subtotalAfterKit = Math.max(0, rawSubtotalCents - kitDiscountCents);
   const totalQty = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const maxManipulationDays = items.reduce((max, i) => Math.max(max, Number(i.manipulation_days || 0)), 0);
 
-  const cepDigits = String(cartStore.getSavedCep() || '').replace(/\D+/g, '');
-  const isUnai =
-    cepDigits.length === 8 &&
-    Number(cepDigits) >= Number(brand.localDelivery.cepStart) &&
-    Number(cepDigits) <= Number(brand.localDelivery.cepEnd);
+  const motoboy = quote?.options?.find((o) => o.code === 'unai_motoboy');
+  const neighborhoods = quote?.neighborhoods || [];
+  const deliveryFee = delivery === 'unai_motoboy' ? Number(motoboy?.price_cents ?? 0) : 0;
+  const totalCents = subtotalAfterKit + (step >= 2 ? deliveryFee : 0);
 
-  const freeThreshold = isUnai
-    ? Number(settings.free_shipping_unai_cents || 19900)
-    : Number(settings.free_shipping_national_cents || 39900);
-  const regionLabel = isUnai ? brandHelpers.cityUfDash : 'todo o Brasil';
-  const remaining = Math.max(0, freeThreshold - subtotalAfterKit);
-  const pct = Math.min(100, Math.round((subtotalAfterKit / Math.max(1, freeThreshold)) * 100));
-
-  const hasDropshipping = items.some((i) => i.stock_mode === 'dropshipping');
-  const hasUnai = items.some((i) => i.stock_mode === 'pronta_entrega_unai');
-  const maxManipulationDays = items.reduce(
-    (max, i) => Math.max(max, Number(i.manipulation_days || 0)),
-    0
-  );
+  const freeThreshold = Number(settings.free_shipping_unai_cents || 19900);
+  const missingForFree = Math.max(0, freeThreshold - subtotalAfterKit);
 
   const itemProdIds = new Set(items.map((i) => Number(i.product_id)));
   const bumpProduct = bumps.find(
-    (b) =>
-      !itemProdIds.has(Number(b.id)) &&
-      b.variants?.some((v) => v.status === 'disponivel' && v.stock_qty > 0)
+    (b) => !itemProdIds.has(Number(b.id)) && b.variants?.some((v) => v.status === 'disponivel' && v.stock_qty > 0)
   );
-  const bumpVariant = bumpProduct?.variants?.find(
-    (v) => v.status === 'disponivel' && v.stock_qty > 0
-  );
+  const bumpVariant = bumpProduct?.variants?.find((v) => v.status === 'disponivel' && v.stock_qty > 0);
 
   const whatsappDigits = String(settings.whatsapp || brand.whatsapp).replace(/\D+/g, '');
-  const waText = encodeURIComponent(
-    [
-      `Olá ${brand.name}! Gostaria de fechar este pedido pelo WhatsApp:`,
-      ...items.map(
-        (i) =>
-          `• ${i.quantity}x ${i.name} (${i.size}) — ${formatBRL(
-            i.price_cents * i.quantity
-          )}`
-      ),
-      kitDiscountCents > 0 ? `Desconto Protocolo 3 fórmulas: -${formatBRL(kitDiscountCents)}` : '',
-      `Subtotal: ${formatBRL(subtotalAfterKit)}`,
-    ]
-      .filter(Boolean)
-      .join('\n')
-  );
-
   const close = () => onOpenChange?.(false);
 
   const handleAddBump = () => {
@@ -157,30 +280,52 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
       lead_time_max_days: bumpVariant.lead_time_max_days,
       thumb_url: bumpProduct.images?.[0]?.url_thumb || '',
     });
-    showToast(`${bumpProduct.name} (${bumpVariant.size}) adicionado à sacola`, {
-      variant: 'success',
-    });
+    showToast(`${bumpProduct.name} (${bumpVariant.size}) adicionado à sacola`, { variant: 'success' });
   };
 
-  const handleGenerateWhatsAppOrder = async (e) => {
-    e.preventDefault();
-    setWaError('');
-    if (waName.trim().length < 2) {
-      setWaError('Informe seu nome.');
-      return;
+  const validateStep = (s) => {
+    const next = {};
+    if (s === 1) {
+      if (name.trim().length < 2) next.name = 'Informe seu nome.';
+      if (phone.replace(/\D+/g, '').length < 10) next.phone = 'Informe o WhatsApp com DDD.';
     }
-    const phoneDigits = waPhone.replace(/\D+/g, '');
-    if (phoneDigits.length < 10) {
-      setWaError('Informe seu WhatsApp com DDD.');
-      return;
+    if (s === 2 && delivery === 'unai_motoboy') {
+      if (street.trim().length < 3) next.street = 'Informe a rua.';
+      if (!number.trim()) next.number = 'Informe o número.';
     }
-    if (waDelivery === 'unai_motoboy' && waAddress.trim().length < 5) {
-      setWaError('Informe a rua e número para entrega.');
-      return;
-    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
-    setWaSubmitting(true);
+  const persistCustomer = () => {
+    const data = {
+      name: name.trim(),
+      phone: phone.replace(/\D+/g, ''),
+      ...(delivery === 'unai_motoboy' ? { street: street.trim(), number: number.trim(), neighborhood } : {}),
+    };
+    saveRemembered(data, rememberMe);
+    return data;
+  };
+
+  const goOnlineCheckout = () => {
+    const data = persistCustomer();
+    const local = delivery !== 'outra_cidade';
+    saveCheckoutDraft({
+      name: data.name,
+      phone: data.phone,
+      ...(local ? { cep: localCep, shipping_method: delivery, city: brand.address.city, state: brand.address.uf } : {}),
+      ...(delivery === 'unai_motoboy' ? { street: data.street, number: data.number, neighborhood } : {}),
+    });
+    if (local) cartStore.saveCep(localCep);
+    close();
+    navigate('/checkout', { transitionTypes: ['push', 'nav-forward'] });
+  };
+
+  const sendWhatsAppOrder = async () => {
+    setSubmitError('');
+    setSubmitting(true);
     try {
+      const data = persistCustomer();
       const randHex = Array.from(
         window.crypto?.getRandomValues?.(new Uint8Array(4)) || [16, 32, 48, 64],
         (b) => b.toString(16).padStart(2, '0')
@@ -192,17 +337,17 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         order_number: `CS-${randHex}`,
         items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
         customer: {
-          name: waName.trim(),
+          name: data.name,
           cpf: '52998224725',
           email: `whatsapp@${brand.domain}`,
-          phone: phoneDigits,
+          phone: data.phone,
         },
         shipping: {
           cep: brand.address.cep,
-          street: waDelivery === 'unai_retirada' ? 'Retirada na Loja' : waAddress.trim(),
-          number: waDelivery === 'unai_retirada' ? 'S/N' : '1',
-          neighborhood: waNeighborhood.trim() || 'Centro',
-          method: waDelivery,
+          street: delivery === 'unai_retirada' ? 'Retirada na Loja' : data.street,
+          number: delivery === 'unai_retirada' ? 'S/N' : data.number,
+          neighborhood: delivery === 'unai_retirada' ? brand.address.district : neighborhood,
+          method: delivery,
         },
         payment: { method: 'whatsapp_arrange' },
       });
@@ -211,8 +356,8 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
       const msg = [
         `*Pedido ${order.order_number}* — ${brand.name}`,
         '',
-        `*Cliente:* ${waName.trim()}`,
-        `*WhatsApp:* ${waPhone.trim()}`,
+        `*Cliente:* ${data.name}`,
+        `*WhatsApp:* ${phone}`,
         '',
         '*Itens:*',
         ...(order.items || items).map(
@@ -222,372 +367,428 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
             )}`
         ),
         '',
-        `*Total:* ${formatBRL(order.total_cents || subtotalAfterKit)}`,
-        `*Entrega:* ${waDelivery === 'unai_retirada' ? `Retirada na Loja (${brandHelpers.cityUfDash})` : `Motoboy ${brand.address.city} — ${waAddress.trim()}, ${waNeighborhood}`}`,
-        `*Pagamento:* Combinar com a loja (WhatsApp)`,
+        `*Total:* ${formatBRL(order.total_cents || totalCents)}`,
+        `*Entrega:* ${
+          delivery === 'unai_retirada'
+            ? `Retirada na loja (${brandHelpers.streetLine}, ${brand.address.district})`
+            : `Motoboy ${brand.address.city} — ${data.street}, ${data.number}, ${neighborhood}`
+        }`,
+        '*Pagamento:* Combinar com a farmácia (Pix, cartão ou dinheiro)',
       ].join('\n');
 
       cartStore.clear();
-      setWaMode(false);
       close();
       showToast(`Pedido ${order.order_number} registrado!`, { variant: 'success' });
       window.open(`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     } catch (err) {
-      setWaError(err.message || 'Erro ao registrar pedido.');
+      setSubmitError(err.message || 'Não foi possível registrar o pedido. Tente de novo.');
     } finally {
-      setWaSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  return (
-    <Drawer isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Drawer.Backdrop>
-        <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="Sacola de compras">
-          <Drawer.Header className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-            <Drawer.Heading className="display-heading" style={{ fontSize: '1.5rem' }}>
-              Sua Sacola ({totalQty})
-            </Drawer.Heading>
-            <Drawer.CloseTrigger aria-label="Fechar sacola" />
-          </Drawer.Header>
+  const next = () => {
+    if (step === 0) return setStep(1);
+    if (!validateStep(step)) return undefined;
+    if (step === 2 && delivery === 'outra_cidade') setPayment('online');
+    if (step < 3) return setStep(step + 1);
+    return payment === 'online' || delivery === 'outra_cidade' ? goOnlineCheckout() : sendWhatsAppOrder();
+  };
 
-          <Drawer.Body className="flex flex-col gap-3.5 py-4">
-            <div className="free-shipping-bar">
-              {remaining === 0 && subtotalAfterKit > 0 ? (
-                <strong style={{ color: 'var(--color-success)' }}>
-                  Você ganhou Frete Grátis para {regionLabel}!
-                </strong>
-              ) : (
-                <>
-                  Faltam <strong>{formatBRL(remaining)}</strong> para você ganhar Frete Grátis (
-                  {regionLabel})!
-                </>
-              )}
-              <div className="progress-track">
-                <div className="progress-fill" style={{ width: `${pct}%` }} />
-              </div>
+  const ctaLabel =
+    step === 0
+      ? 'Finalizar pedido'
+      : step === 1
+      ? 'Continuar para entrega'
+      : step === 2
+      ? 'Continuar para pagamento'
+      : payment === 'online' || delivery === 'outra_cidade'
+      ? 'Ir para o pagamento'
+      : submitting
+      ? 'Registrando pedido…'
+      : 'Enviar pedido no WhatsApp';
+
+  const footNote =
+    step === 0
+      ? 'Entrega e pagamento na próxima etapa'
+      : step === 1
+      ? 'Sem cadastro: só para falarmos com você'
+      : delivery === 'unai_motoboy'
+      ? motoboy
+        ? motoboy.free_applied
+          ? `Entrega grátis no bairro ${motoboy.neighborhood}`
+          : `Inclui entrega de ${formatBRL(motoboy.price_cents)} (${motoboy.neighborhood})`
+        : 'Taxa de entrega calculada pelo bairro'
+      : delivery === 'unai_retirada'
+      ? 'Retirada na loja, sem taxa'
+      : 'Frete calculado no pagamento';
+
+  const itemsList = (
+    <div className="ck-items">
+      {items.map((item) => (
+        <article key={item.variant_id} className="ck-item">
+          <img src={item.thumb_url} alt="" width="64" height="80" loading="lazy" decoding="async" />
+          <div className="ck-item__info">
+            <a href={`/produto/${encodeURIComponent(item.slug)}`} onClick={close} className="ck-item__name">
+              {item.name}
+            </a>
+            <span className="ck-item__meta">
+              {item.size}
+              {item.color_name ? ` · ${item.color_name}` : ''}
+            </span>
+            <div className="ck-qty" role="group" aria-label={`Quantidade de ${item.name}`}>
+              <button
+                type="button"
+                className="qty-dec"
+                aria-label={`Diminuir quantidade de ${item.name}`}
+                onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
+              >
+                −
+              </button>
+              <span className="tabular-nums">{item.quantity}</span>
+              <button
+                type="button"
+                className="qty-inc"
+                aria-label={`Aumentar quantidade de ${item.name}`}
+                onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity + 1)}
+              >
+                +
+              </button>
             </div>
+          </div>
+          <div className="ck-item__side">
+            <strong className="tabular-nums">{formatBRL(item.price_cents * item.quantity)}</strong>
+            <button
+              type="button"
+              className="ck-link remove-item"
+              aria-label={`Remover ${item.name}`}
+              onClick={() => cartStore.removeItem(item.variant_id)}
+            >
+              Remover
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
 
-            {maxManipulationDays > 0 ? (
-              <div className="lead-time-box is-unai" style={{ fontSize: '0.8rem' }}>
-                <strong>Prazo de manipulação:</strong> fórmulas manipuladas ficam prontas em até{' '}
-                <strong>{maxManipulationDays} dia(s) útil(eis)</strong> após a confirmação do pedido,
-                antes do envio ou retirada na {brandHelpers.streetLine}.
+  return (
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Modal.Backdrop className="ck-backdrop">
+        <Modal.Container placement="center" size="lg" className="ck-container">
+          <Modal.Dialog className="ck" aria-label="Sacola de compras">
+            <header className="ck-head">
+              <div className="ck-head__text">
+                <p className="ck-kicker">{step === 0 ? 'Sua sacola' : `Etapa ${step} de 3`}</p>
+                <Modal.Heading className="ck-title">
+                  {step === 0 ? (items.length ? 'Revise seus itens' : 'Sua sacola está vazia') : step === 1 ? 'Seus dados' : step === 2 ? 'Como receber' : 'Pagamento'}
+                </Modal.Heading>
               </div>
+              <button type="button" className="ck-close" aria-label="Fechar sacola" onClick={close}>
+                {Ico.close}
+              </button>
+            </header>
+
+            {step > 0 ? (
+              <ol className="ck-steps" aria-label="Etapas do pedido">
+                {STEPS.map((label, i) => {
+                  const n = i + 1;
+                  return (
+                    <li
+                      key={label}
+                      className={n === step ? 'is-current' : n < step ? 'is-done' : undefined}
+                      aria-current={n === step ? 'step' : undefined}
+                    >
+                      <span className="ck-steps__n">{n < step ? '✓' : n}</span>
+                      {label}
+                    </li>
+                  );
+                })}
+              </ol>
             ) : null}
 
-            {hasUnai && hasDropshipping ? (
-              <div className="lead-time-box is-drop" style={{ fontSize: '0.8rem' }}>
-                <strong>Prazos transparentes:</strong> sua sacola combina itens manipulados em {brand.address.city}
-                e itens sob encomenda. No checkout você escolhe envio único ou entregas separadas.
-              </div>
-            ) : null}
-
-            {issues.length > 0 ? (
-              <Alert status="warning">
-                <Alert.Indicator />
-                <Alert.Content>
-                  <Alert.Title>Ajuste na sacola</Alert.Title>
-                  <Alert.Description>{issues.join(' • ')}</Alert.Description>
-                </Alert.Content>
-              </Alert>
-            ) : null}
-
-            {items.length === 0 ? (
-              <div style={{ paddingBlock: '2.5rem', textAlign: 'center' }}>
-                <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-                  Sua sacola ainda está vazia.
-                </p>
-                <Button
-                  type="button"
-                  variant="primary"
-                  onPress={() => {
-                    close();
-                    navigate('/catalogo?modalidade=pronta_entrega_unai');
-                  }}
-                >
-                  Ver Pronta Entrega {brand.address.city}
-                </Button>
-              </div>
-            ) : (
-              items.map((item) => (
-                <div key={item.variant_id} className="cart-item-row">
-                  <img src={item.thumb_url} alt={item.name} width="72" height="96" loading="lazy" decoding="async" />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                    <a
-                      href={`/produto/${encodeURIComponent(item.slug)}`}
-                      style={{ fontWeight: 600, fontSize: '0.9rem' }}
-                      onClick={close}
-                    >
-                      {item.name}
-                    </a>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Emb.: {item.color_name} • Apres.: {item.size}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.74rem',
-                        color:
-                          item.stock_mode === 'pronta_entrega_unai'
-                            ? 'var(--color-success)'
-                            : 'var(--text-secondary)',
-                      }}
-                    >
-                      {Number(item.manipulation_days || 0) > 0
-                        ? `Manipulado em ${brand.address.city} (${item.manipulation_days} dia(s) útil(eis))`
-                        : item.stock_mode === 'pronta_entrega_unai'
-                        ? `Disponível em ${brand.address.city} (0–1 dia útil)`
-                        : `Envio em ${item.lead_time_min_days}–${item.lead_time_max_days} dias úteis`}
-                    </div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginTop: '0.25rem',
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          border: '1px solid var(--border-subtle)',
+            <div className="ck-body">
+              {step === 0 ? (
+                items.length === 0 ? (
+                  <div className="ck-empty">
+                    <span className="ck-empty__icon">{Ico.bag}</span>
+                    <p>Escolha suas fórmulas no catálogo ou envie sua receita para orçamento.</p>
+                    <div className="ck-empty__actions">
+                      <button
+                        type="button"
+                        className="ck-cta"
+                        onClick={() => {
+                          close();
+                          navigate('/catalogo');
                         }}
                       >
-                        <button
-                          type="button"
-                          className="qty-dec"
-                          aria-label="Diminuir quantidade"
-                          style={{ width: 30, height: 30, border: 0, background: 'transparent' }}
-                          onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity - 1)}
-                        >
-                          −
-                        </button>
-                        <span className="tabular-nums" style={{ padding: '0 0.5rem', fontSize: '0.85rem' }}>
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          className="qty-inc"
-                          aria-label="Aumentar quantidade"
-                          style={{ width: 30, height: 30, border: 0, background: 'transparent' }}
-                          onClick={() => cartStore.updateQuantity(item.variant_id, item.quantity + 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <strong className="tabular-nums" style={{ fontSize: '0.9rem' }}>
-                          {formatBRL(item.price_cents * item.quantity)}
-                        </strong>
-                        <button
-                          type="button"
-                          className="remove-item"
-                          aria-label="Remover item"
-                          style={{
-                            border: 0,
-                            background: 'transparent',
-                            color: 'var(--text-secondary)',
-                            fontSize: '0.78rem',
-                            textDecoration: 'underline',
-                          }}
-                          onClick={() => cartStore.removeItem(item.variant_id)}
-                        >
-                          Remover
-                        </button>
-                      </div>
+                        Ver produtos {Ico.arrow}
+                      </button>
+                      <button
+                        type="button"
+                        className="ck-ghost"
+                        onClick={() => {
+                          close();
+                          navigate('/enviar-receita');
+                        }}
+                      >
+                        Enviar receita
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))
-            )}
-
-            {items.length > 0 && bumpProduct && bumpVariant ? (
-              <Card variant="secondary" className="p-3 rounded-sm border border-[var(--border-subtle)]">
-                <div
-                  style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: 'var(--accent-primary-hover)',
-                    marginBottom: '0.45rem',
-                  }}
-                >
-                  Complete sua rotina de cuidado
-                </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '48px 1fr auto',
-                    gap: '0.65rem',
-                    alignItems: 'center',
-                  }}
-                >
-                  <img
-                    src={bumpProduct.images?.[0]?.url_thumb || ''}
-                    alt={`Imagem de ${bumpProduct.name}`}
-                    width="48"
-                    height="64"
-                    loading="lazy"
-                    style={{ objectFit: 'cover' }}
-                  />
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{bumpProduct.name}</div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      {bumpVariant.color_name} • {formatBRL(bumpVariant.price_cents)}
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    id="add-order-bump-btn"
-                    onPress={handleAddBump}
-                  >
-                    + Adicionar
-                  </Button>
-                </div>
-              </Card>
-            ) : null}
-          </Drawer.Body>
-
-          {items.length > 0 ? (
-            <Drawer.Footer className="flex flex-col gap-2.5 border-t border-[var(--border-subtle)] pt-3">
-              {kitDiscountCents > 0 ? (
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    width: '100%',
-                    fontSize: '0.85rem',
-                    color: 'var(--color-success)',
-                  }}
-                >
-                  <span>Desconto Protocolo 3 fórmulas (10%)</span>
-                  <strong className="tabular-nums">- {formatBRL(kitDiscountCents)}</strong>
-                </div>
-              ) : null}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  width: '100%',
-                  fontSize: '0.98rem',
-                }}
-              >
-                <span>Subtotal</span>
-                <strong className="tabular-nums">{formatBRL(subtotalAfterKit)}</strong>
-              </div>
-              <Shine asChild enableOnHover loop loopDelay={900} color="#FFFFFF" opacity={0.26}>
-                <Button
-                  type="button"
-                  variant="primary"
-                  fullWidth
-                  id="go-checkout-btn"
-                  style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}
-                  onPress={() => {
-                    close();
-                    navigate('/checkout', { transitionTypes: ['push', 'nav-forward'] });
-                  }}
-                >
-                  <span className="t-shimmer t-shimmer-light" data-text="Pagar Online (Mercado Pago)">
-                    Pagar Online (Mercado Pago)
-                  </span>
-                </Button>
-              </Shine>
-
-              {!waMode ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  fullWidth
-                  id="cart-whatsapp-toggle"
-                  onPress={() => setWaMode(true)}
-                >
-                  <span className="t-shimmer" data-text="Gerar Pedido no WhatsApp">
-                    Gerar Pedido no WhatsApp
-                  </span>
-                </Button>
+                ) : (
+                  <>
+                    {issues.length > 0 ? (
+                      <p className="ck-alert" role="status">
+                        <strong>Ajustamos sua sacola:</strong> {issues.join(' • ')}
+                      </p>
+                    ) : null}
+                    {itemsList}
+                    {bumpProduct && bumpVariant ? (
+                      <div className="ck-bump">
+                        <img src={bumpProduct.images?.[0]?.url_thumb || ''} alt="" width="44" height="56" loading="lazy" />
+                        <div>
+                          <span className="ck-bump__kicker">Combina com seu pedido</span>
+                          <strong>{bumpProduct.name}</strong>
+                          <small>{formatBRL(bumpVariant.price_cents)}</small>
+                        </div>
+                        <button type="button" id="add-order-bump-btn" className="ck-ghost ck-ghost--sm" onClick={handleAddBump}>
+                          + Adicionar
+                        </button>
+                      </div>
+                    ) : null}
+                  </>
+                )
               ) : (
-                <form
-                  id="cart-whatsapp-form"
-                  onSubmit={handleGenerateWhatsAppOrder}
-                  style={{
-                    width: '100%',
-                    display: 'grid',
-                    gap: '0.5rem',
-                    padding: '0.75rem',
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ fontSize: '0.82rem' }}>Pedido rápido via WhatsApp</strong>
+                <>
+                  <button
+                    type="button"
+                    className={`ck-summary${showItems ? ' is-open' : ''}`}
+                    aria-expanded={showItems}
+                    onClick={() => setShowItems((v) => !v)}
+                  >
+                    <span className="ck-summary__icon">{Ico.bag}</span>
+                    <span>
+                      <strong>
+                        {totalQty} {totalQty === 1 ? 'item' : 'itens'}
+                      </strong>{' '}
+                      · {showItems ? 'ocultar' : 'ver itens'}
+                    </span>
+                    <strong className="tabular-nums ck-summary__total">{formatBRL(subtotalAfterKit)}</strong>
+                    <span className="ck-summary__chev">{Ico.chevron}</span>
+                  </button>
+                  {showItems ? itemsList : null}
+
+                  {step === 1 ? (
+                    <div className="ck-form">
+                      <p className="ck-help">Usamos estes dados só para falar com você sobre este pedido.</p>
+                      <label className="ck-field">
+                        <span>Nome completo</span>
+                        <input
+                          type="text"
+                          autoComplete="name"
+                          placeholder="Ex.: Maria Souza"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          aria-invalid={errors.name ? 'true' : undefined}
+                        />
+                        {errors.name ? <em className="ck-error">{errors.name}</em> : null}
+                      </label>
+                      <label className="ck-field">
+                        <span>WhatsApp com DDD</span>
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel-national"
+                          placeholder="(38) 99999-9999"
+                          value={phone}
+                          onChange={(e) => setPhone(formatPhone(e.target.value))}
+                          aria-invalid={errors.phone ? 'true' : undefined}
+                        />
+                        {errors.phone ? <em className="ck-error">{errors.phone}</em> : null}
+                      </label>
+                      <label className="ck-check">
+                        <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                        Lembrar meus dados neste aparelho (30 dias)
+                      </label>
+                    </div>
+                  ) : null}
+
+                  {step === 2 ? (
+                    <div className="ck-form">
+                      <div className="ck-choices" role="radiogroup" aria-label="Forma de entrega">
+                        <Choice
+                          name="ck-delivery"
+                          value="unai_retirada"
+                          checked={delivery === 'unai_retirada'}
+                          onChange={setDelivery}
+                          icon={Ico.store}
+                          title="Retirar na farmácia"
+                          text={`${brandHelpers.streetLine}, ${brand.address.district}`}
+                          aside="Grátis"
+                        />
+                        <Choice
+                          name="ck-delivery"
+                          value="unai_motoboy"
+                          checked={delivery === 'unai_motoboy'}
+                          onChange={setDelivery}
+                          icon={Ico.moto}
+                          title={`Entrega em ${brand.address.city}`}
+                          text="Motoboy até a sua casa"
+                          aside={
+                            motoboy
+                              ? motoboy.free_applied
+                                ? 'Grátis'
+                                : formatBRL(motoboy.price_cents)
+                              : 'Por bairro'
+                          }
+                        />
+                        <Choice
+                          name="ck-delivery"
+                          value="outra_cidade"
+                          checked={delivery === 'outra_cidade'}
+                          onChange={setDelivery}
+                          icon={Ico.box}
+                          title="Outra cidade"
+                          text="Frete pelo CEP na etapa de pagamento"
+                        />
+                      </div>
+
+                      {delivery === 'unai_motoboy' ? (
+                        <div className="ck-grid">
+                          <label className="ck-field ck-field--wide">
+                            <span>Bairro</span>
+                            {neighborhoods.length ? (
+                              <select value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)}>
+                                {neighborhoods.map((n) => (
+                                  <option key={n.id || n.name} value={n.name}>
+                                    {n.name}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                type="text"
+                                value={neighborhood}
+                                onChange={(e) => setNeighborhood(e.target.value)}
+                                placeholder="Ex.: Centro"
+                              />
+                            )}
+                          </label>
+                          <label className="ck-field">
+                            <span>Rua</span>
+                            <input
+                              type="text"
+                              autoComplete="address-line1"
+                              value={street}
+                              onChange={(e) => setStreet(e.target.value)}
+                              aria-invalid={errors.street ? 'true' : undefined}
+                            />
+                            {errors.street ? <em className="ck-error">{errors.street}</em> : null}
+                          </label>
+                          <label className="ck-field ck-field--short">
+                            <span>Número</span>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={number}
+                              onChange={(e) => setNumber(e.target.value)}
+                              aria-invalid={errors.number ? 'true' : undefined}
+                            />
+                            {errors.number ? <em className="ck-error">{errors.number}</em> : null}
+                          </label>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {step === 3 ? (
+                    <div className="ck-form">
+                      <div className="ck-choices" role="radiogroup" aria-label="Forma de pagamento">
+                        {delivery !== 'outra_cidade' ? (
+                          <Choice
+                            name="ck-payment"
+                            value="whatsapp"
+                            checked={payment === 'whatsapp'}
+                            onChange={setPayment}
+                            icon={Ico.whats}
+                            title="Combinar pelo WhatsApp"
+                            text={
+                              delivery === 'unai_retirada'
+                                ? 'Pix, cartão ou dinheiro na retirada'
+                                : 'Pix, cartão ou dinheiro na entrega'
+                            }
+                          />
+                        ) : null}
+                        <Choice
+                          name="ck-payment"
+                          value="online"
+                          checked={payment === 'online' || delivery === 'outra_cidade'}
+                          onChange={setPayment}
+                          icon={Ico.card}
+                          title="Pagar agora pelo site"
+                          text="Pix ou cartão, com Mercado Pago"
+                        />
+                      </div>
+                      {submitError ? (
+                        <p className="ck-alert ck-alert--error" role="alert">
+                          {submitError}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </div>
+
+            {items.length > 0 ? (
+              <footer className="ck-foot">
+                <div className="ck-foot__row">
+                  <div className="ck-total">
+                    <span>{step >= 2 ? 'Total' : 'Subtotal'}</span>
+                    <strong className="tabular-nums">{formatBRL(totalCents)}</strong>
+                    <small>
+                      {kitDiscountCents > 0 ? `Inclui desconto de ${formatBRL(kitDiscountCents)} no protocolo · ` : ''}
+                      {footNote}
+                    </small>
+                  </div>
+                  <Shine asChild enableOnHover loop loopDelay={1600} color="#FFFFFF" opacity={0.22}>
                     <button
                       type="button"
-                      onClick={() => setWaMode(false)}
-                      style={{ background: 'none', border: 0, cursor: 'pointer', fontSize: '0.85rem' }}
+                      id={step === 0 ? 'go-checkout-btn' : 'ck-next-btn'}
+                      className="ck-cta"
+                      disabled={submitting}
+                      onClick={next}
                     >
-                      ✕
+                      {step === 3 && payment === 'whatsapp' && delivery !== 'outra_cidade' ? Ico.whats : null}
+                      {ctaLabel}
+                      {step < 3 ? Ico.arrow : null}
                     </button>
-                  </div>
-                  {waError ? (
-                    <div style={{ color: 'var(--color-danger)', fontSize: '0.76rem' }}>{waError}</div>
+                  </Shine>
+                </div>
+                <div className="ck-foot__meta">
+                  {step > 0 ? (
+                    <button type="button" className="ck-link ck-back" onClick={() => setStep(step - 1)}>
+                      {Ico.back} Voltar
+                    </button>
                   ) : null}
-                  <input
-                    type="text"
-                    required
-                    className="field-control"
-                    placeholder="Seu nome *"
-                    value={waName}
-                    onChange={(e) => setWaName(e.target.value)}
-                  />
-                  <input
-                    type="tel"
-                    required
-                    className="field-control tabular-nums"
-                    placeholder="WhatsApp com DDD *"
-                    value={waPhone}
-                    onChange={(e) => setWaPhone(e.target.value)}
-                  />
-                  <select
-                    className="field-control"
-                    value={waDelivery}
-                    onChange={(e) => setWaDelivery(e.target.value)}
-                  >
-                    <option value="unai_retirada">Retirada na loja ({brandHelpers.cityUfDash}) — Grátis</option>
-                    <option value="unai_motoboy">Entrega Motoboy ({brandHelpers.cityUfDash})</option>
-                  </select>
-                  {waDelivery === 'unai_motoboy' ? (
-                    <>
-                      <input
-                        type="text"
-                        required
-                        className="field-control"
-                        placeholder="Rua e número *"
-                        value={waAddress}
-                        onChange={(e) => setWaAddress(e.target.value)}
-                      />
-                      <input
-                        type="text"
-                        className="field-control"
-                        placeholder="Bairro (ex.: Centro)"
-                        value={waNeighborhood}
-                        onChange={(e) => setWaNeighborhood(e.target.value)}
-                      />
-                    </>
-                  ) : null}
-                  <Button type="submit" variant="primary" size="sm" fullWidth isDisabled={waSubmitting}>
-                    {waSubmitting ? 'Registrando pedido…' : 'Registrar e Abrir WhatsApp ↗'}
-                  </Button>
-                </form>
-              )}
-            </Drawer.Footer>
-          ) : null}
-        </Drawer.Dialog>
-      </Drawer.Content>
-      </Drawer.Backdrop>
-    </Drawer>
+                  <p className="ck-trust">
+                    {Ico.shield}
+                    {step === 0
+                      ? missingForFree > 0
+                        ? `Faltam ${formatBRL(missingForFree)} para entrega grátis em ${brand.address.city}`
+                        : `Entrega grátis em ${brand.address.city} liberada`
+                      : 'Sem cadastro · pedido em 3 passos'}
+                  </p>
+                </div>
+                {step === 0 && maxManipulationDays > 0 ? (
+                  <p className="ck-note">Fórmulas manipuladas são preparadas após a confirmação do pedido.</p>
+                ) : null}
+              </footer>
+            ) : null}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 }

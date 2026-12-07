@@ -37,7 +37,7 @@ test('HeroUI v3 — componentes da loja e admin utilizam @heroui/react', () => {
   assert.match(headerJsx, /from '@heroui\/react'/);
   assert.match(headerJsx, /<Dropdown>/);
   assert.match(headerJsx, /<SearchField/);
-  assert.match(drawerJsx, /<Drawer\s+isOpen=/);
+  assert.match(drawerJsx, /<Modal\s+isOpen=/);
   assert.match(productJsx, /<Modal\s+isOpen=/);
   assert.match(productJsx, /<Accordion/);
   assert.match(adminJsx, /from '@heroui\/react'/);
