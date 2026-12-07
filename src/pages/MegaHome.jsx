@@ -208,7 +208,6 @@ function HeroCarousel({ slides }) {
             {s.video && i === index ? (
               <>
                 <video src={s.video} poster={s.image} autoPlay={!prefersReducedMotion} muted playsInline />
-                <span className="mega-slide__video-label">Vídeo ilustrativo</span>
               </>
             ) : (
               <img src={s.image} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} />
@@ -309,7 +308,7 @@ export function MegaHome({ onOpenCart }) {
       cta: { label: 'Enviar receita agora', href: '/enviar-receita' },
       image: '/assets/video/colatto-hero-preparo.webp',
       video: '/assets/video/colatto-hero-preparo.mp4',
-      alt: 'Ilustração do preparo farmacêutico',
+      alt: `Preparo de fórmula na ${brand.name}`,
     },
     {
       id: 'cupom',

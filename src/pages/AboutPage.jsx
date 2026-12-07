@@ -83,7 +83,7 @@ export function AboutPage() {
           sectionId: 'sobre-videos',
           eyebrow: 'Colatto em vídeo',
           title: 'A farmácia, os bastidores e a comunidade',
-          text: 'Veja a fachada da loja, os vídeos ilustrativos de preparo e as ações com o LEO Clube de Unaí.',
+          text: 'Veja a fachada da loja, os bastidores do preparo e as ações com o LEO Clube de Unaí.',
           link: 'https://www.instagram.com/farmaciacolatto/',
           linkLabel: 'Seguir no Instagram',
           items: [
@@ -96,14 +96,14 @@ export function AboutPage() {
             }] : []),
             {
               title: 'Como funciona a manipulação',
-              tag: 'Vídeo ilustrativo',
+              tag: 'Bastidores',
               text: 'Veja como funciona a pesagem e o preparo de uma fórmula.',
               video: '/assets/video/preparo-02-manipulacao.mp4',
               poster: '/assets/video/preparo-02-manipulacao.jpg',
             },
             {
               title: 'Controle de qualidade',
-              tag: 'Vídeo ilustrativo',
+              tag: 'Bastidores',
               text: 'Conferência, encapsulamento e rotulagem antes de chegar até você.',
               video: '/assets/video/preparo-03-qualidade.mp4',
               poster: '/assets/video/preparo-03-qualidade.jpg',

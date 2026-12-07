@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, Chip } from '@heroui/react';
 import { navigate } from '../router.js';
 import { brand, brandHelpers } from '../config/brand.js';
@@ -283,71 +283,74 @@ export function SocialHighlights({ content }) {
   );
 }
 
+// Vídeo da própria loja: começa sozinho (mudo, em loop) quando aparece na
+// tela e pausa quando sai. Os controles ficam visíveis para ligar o som.
 function LocalVideo({ item, onPlay }) {
   const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
 
-  const start = () => {
-    setPlaying(true);
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) return undefined;
     video.muted = true;
-    video.play?.().catch(() => {});
-  };
+    const play = () => video.play?.().catch(() => {});
+    if (typeof IntersectionObserver === 'undefined') {
+      play();
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) play();
+        else video.pause?.();
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [item.video]);
 
   return (
-    <>
-      <video
-        ref={videoRef}
-        src={item.video}
-        poster={item.poster}
-        controls={playing}
-        playsInline
-        preload="none"
-        aria-label={item.title}
-        onPlay={onPlay}
-      />
-      {!playing ? (
-        <button
-          type="button"
-          className="pharma-video-play"
-          onClick={start}
-          aria-label={`Assistir: ${item.title}`}
-        >
-          <PlayIcon />
-          <span>Assistir</span>
-        </button>
-      ) : null}
-    </>
+    <video
+      ref={videoRef}
+      src={item.video}
+      poster={item.poster}
+      controls
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={item.title}
+      onPlay={onPlay}
+      onVolumeChange={onPlay}
+    />
   );
 }
 
-function InstagramReel({ item }) {
-  let account = '';
+// Reel do Instagram tocado dentro do site, pelo player oficial de
+// incorporação (o Instagram não permite autoplay nesse player).
+function reelEmbedUrl(source) {
   try {
-    account = new URL(item.source).pathname.split('/').filter(Boolean)[0] || '';
+    const parts = new URL(source).pathname.split('/').filter(Boolean);
+    const i = parts.findIndex((p) => p === 'reel' || p === 'p');
+    if (i === -1 || !parts[i + 1]) return '';
+    return `https://www.instagram.com/${parts[i]}/${parts[i + 1]}/embed/`;
   } catch {
-    account = '';
+    return '';
   }
+}
 
+function InstagramReel({ item }) {
+  const embed = reelEmbedUrl(item.source);
+  if (!embed) return null;
   return (
-    <a
-      className="pharma-reel"
-      href={item.source}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${item.title} — abrir no Instagram`}
-    >
-      <span className="pharma-reel__glow" aria-hidden="true" />
-      <span className="pharma-reel__top">
-        <span className="pharma-reel__badge">Reel</span>
-        {account ? <span className="pharma-reel__account">@{account}</span> : null}
-      </span>
-      <span className="pharma-reel__play" aria-hidden="true">
-        <PlayIcon />
-      </span>
-      <span className="pharma-reel__hint">Assistir no Instagram</span>
-    </a>
+    <iframe
+      className="pharma-reel-embed"
+      src={embed}
+      title={item.title}
+      loading="lazy"
+      scrolling="no"
+      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      allowFullScreen
+    />
   );
 }
 
@@ -368,11 +371,15 @@ export function BehindTheScenes({ content }) {
 
   if (!items.length) return null;
 
+  // Os vídeos tocam juntos e mudos. Quando alguém liga o som de um,
+  // os outros pausam para não misturar áudio.
   const pauseOtherVideos = (event) => {
-    const rail = event.currentTarget.closest('.pharma-video-rail');
+    const current = event.currentTarget;
+    if (current.muted) return;
+    const rail = current.closest('.pharma-video-rail');
     if (!rail) return;
     rail.querySelectorAll('video').forEach((video) => {
-      if (video !== event.currentTarget) video.pause();
+      if (video !== current) video.pause();
     });
   };
 
@@ -434,11 +441,6 @@ export function BehindTheScenes({ content }) {
                 </div>
                 <h3>{item.title}</h3>
                 {item.text ? <p>{item.text}</p> : null}
-                {item.source ? (
-                  <a href={item.source} target="_blank" rel="noopener noreferrer">
-                    Abrir no Instagram
-                  </a>
-                ) : null}
               </div>
             ) : null}
           </article>

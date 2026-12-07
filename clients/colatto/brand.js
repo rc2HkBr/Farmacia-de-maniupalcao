@@ -186,7 +186,7 @@ export default {
       title: 'Do seu pedido até a sua casa',
       intro:
         'Acompanhe o caminho da sua fórmula: conferência da receita, manipulação, controle de qualidade e entrega. Cada etapa é feita pela nossa equipe, aqui em Unaí.',
-      note: 'Vídeos ilustrativos sem áudio. O passo a passo está nas legendas.',
+      note: 'Vídeos da nossa manipulação, sem áudio. O passo a passo está nas legendas.',
       cta: { label: 'Enviar receita para orçamento', href: '/enviar-receita' },
       steps: [
         {
