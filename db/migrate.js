@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
+import { buildPgSslConfig } from '../server/db/ssl.js';
 
 const { Pool } = pg;
 
@@ -21,10 +22,9 @@ async function runMigrations() {
     process.exit(1);
   }
 
-  const isLocalhost = /localhost|127\.0\.0\.1/i.test(databaseUrl);
   const pool = new Pool({
     connectionString: databaseUrl,
-    ssl: isLocalhost ? false : { rejectUnauthorized: false },
+    ssl: buildPgSslConfig(databaseUrl),
   });
   const sql = async (text, params = []) => {
     const res = await pool.query(text, params);

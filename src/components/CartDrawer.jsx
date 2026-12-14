@@ -338,8 +338,6 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
         items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
         customer: {
           name: data.name,
-          cpf: '52998224725',
-          email: `whatsapp@${brand.domain}`,
           phone: data.phone,
         },
         shipping: {
@@ -473,8 +471,8 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
   );
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Modal.Backdrop className="ck-backdrop">
+    // Aberto por estado: o Backdrop controla a janela (o <Modal> raiz exige um botão-gatilho interno).
+    <Modal.Backdrop className="ck-backdrop" isOpen={isOpen} onOpenChange={onOpenChange}>
         <Modal.Container placement="center" size="lg" className="ck-container">
           <Modal.Dialog className="ck" aria-label="Sacola de compras">
             <header className="ck-head">
@@ -788,7 +786,6 @@ export function CartDrawer({ isOpen, onOpenChange, settings = {} }) {
             ) : null}
           </Modal.Dialog>
         </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+    </Modal.Backdrop>
   );
 }

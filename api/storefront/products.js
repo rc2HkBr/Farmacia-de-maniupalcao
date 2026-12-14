@@ -15,6 +15,7 @@ export default async function handler(req, res) {
       size: q.tamanho || q.size || undefined,
       color: q.cor || q.color || undefined,
       stockMode: q.modalidade || q.stock_mode || undefined,
+      area: q.area || undefined,
       minPriceCents: Number.isFinite(minPrice) ? minPrice : undefined,
       maxPriceCents: Number.isFinite(maxPrice) ? maxPrice : undefined,
       q: q.q || undefined,

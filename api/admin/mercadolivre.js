@@ -1,3 +1,4 @@
+import { canAccess } from '../../server/services/adminPermissions.js';
 import { authenticateAdminRequest } from '../../server/services/adminAuth.js';
 import { readIntegrationSecret } from '../../server/services/integrationSecrets.js';
 import { buildAuthorizationUrl, createOAuthState, getConnectionStatus } from '../../server/services/mercadoLivre.js';
@@ -7,6 +8,7 @@ import { sendJson, methodNotAllowed, getQuery, readJsonBody } from '../../server
 export default async function handler(req, res) {
   const admin = await authenticateAdminRequest(req);
   if (!admin) return sendJson(res, 401, { error: 'Não autorizado.' });
+  if (!canAccess(admin, 'integrations')) return sendJson(res, 403, { error: 'Sem permissão para esta área.' });
 
   try {
     if (req.method === 'GET') {

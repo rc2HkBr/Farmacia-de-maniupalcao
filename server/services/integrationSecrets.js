@@ -16,6 +16,14 @@ export const PROVIDER_KEYS = {
     { key: 'oauth_state', label: '', secret: true, hidden: true },
     { key: 'oauth_state_at', label: '', secret: false, hidden: true },
   ],
+  mercadopago: [
+    { key: 'access_token', label: 'Access Token (produção APP_USR- ou teste TEST-)', secret: true },
+    { key: 'public_key', label: 'Public Key (opcional)', secret: false },
+    { key: 'webhook_secret', label: 'Assinatura secreta do webhook', secret: true },
+  ],
+  melhorenvio: [
+    { key: 'token', label: 'Token de acesso (Melhor Envio)', secret: true },
+  ],
 };
 
 const last4 = (v) => String(v || '').slice(-4);

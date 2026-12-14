@@ -1,12 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, TextField } from '@heroui/react';
-import { PhotoBulkUpload } from './PhotoBulkUpload.jsx';
-import { FiscalPanel } from './FiscalPanel.jsx';
-import { IntegrationsPanel } from './IntegrationsPanel.jsx';
-import { PdvPanel } from './erp/PdvPanel.jsx';
-import { AbcPanel } from './erp/AbcPanel.jsx';
-import { HelpPanel } from './HelpPanel.jsx';
-import { PrescriptionPanel } from './PrescriptionPanel.jsx';
+import { AdminPageHero } from './AdminPageHero.jsx';
+import { STORE_AREAS, resolveStoreArea, storeAreaLabel } from '../config/storeAreas.js';
 import {
   bindErrorClearOnInput,
   formatBRL,
@@ -19,6 +14,24 @@ import {
 import { ThemeToggleButton } from '../components/ThemeToggleButton.jsx';
 import { AdminAuthSkeleton, AdminModuleSkeleton } from '../components/PageLoaders.jsx';
 import { brand, brandHelpers } from '../config/brand.js';
+
+// Painéis pesados só são baixados quando a aba é aberta (o dashboard carrega rápido).
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+const PhotoBulkUpload = lazyNamed(() => import('./PhotoBulkUpload.jsx'), 'PhotoBulkUpload');
+const HomeFeaturedPicker = lazyNamed(() => import('./HomeFeaturedPicker.jsx'), 'HomeFeaturedPicker');
+const ProductCatalogBrowser = lazyNamed(() => import('./ProductCatalogBrowser.jsx'), 'ProductCatalogBrowser');
+const ShippingPanel = lazyNamed(() => import('./ShippingPanel.jsx'), 'ShippingPanel');
+const ProductsWorkspace = lazyNamed(() => import('./ProductsWorkspace.jsx'), 'ProductsWorkspace');
+const ProductRegisterForm = lazyNamed(() => import('./ProductRegisterForm.jsx'), 'ProductRegisterForm');
+const ProductModelsPanel = lazyNamed(() => import('./ProductModelsPanel.jsx'), 'ProductModelsPanel');
+const FiscalPanel = lazyNamed(() => import('./FiscalPanel.jsx'), 'FiscalPanel');
+const IntegrationsPanel = lazyNamed(() => import('./IntegrationsPanel.jsx'), 'IntegrationsPanel');
+const StaffPanel = lazyNamed(() => import('./StaffPanel.jsx'), 'StaffPanel');
+const SalesDetail = lazyNamed(() => import('./SalesDetail.jsx'), 'SalesDetail');
+const PdvPanel = lazyNamed(() => import('./erp/PdvPanel.jsx'), 'PdvPanel');
+const AbcPanel = lazyNamed(() => import('./erp/AbcPanel.jsx'), 'AbcPanel');
+const HelpPanel = lazyNamed(() => import('./HelpPanel.jsx'), 'HelpPanel');
+const PrescriptionPanel = lazyNamed(() => import('./PrescriptionPanel.jsx'), 'PrescriptionPanel');
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -83,14 +96,29 @@ function AdminSelect({ name, label, defaultSelectedKey, children }) {
   );
 }
 
+/** Abas que o perfil farmacêutico enxerga (espelha server/services/adminPermissions.js). */
+/** Abas visíveis por papel restrito (espelha server/services/adminPermissions.js). Dono e mantenedor veem tudo. */
+const RESTRICTED_TAB_IDS_BY_ROLE = {
+  gerente: ['dashboard', 'prescriptions', 'orders', 'logistics', 'products', 'import', 'fiscal', 'pdv', 'abc', 'shipping', 'duty', 'marketing', 'ajuda'],
+  vendedor: ['dashboard', 'orders', 'logistics', 'pdv', 'duty', 'ajuda'],
+  farmaceutico: ['prescriptions', 'orders'],
+};
+/** Abas que não carregam dados do dashboard (têm tela própria ou são só informativas). */
+const NO_DATA_TABS = ['import', 'fiscal', 'integrations', 'staff', 'pdv', 'abc', 'ajuda', 'prescriptions'];
+
+/** Abas guardadas no código mas escondidas do menu. Tire o id daqui para reativar. */
+const HIDDEN_ADMIN_TAB_IDS = ['marketing', 'abc', 'fiscal', 'pdv', 'import'];
+
 const ADMIN_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'prescriptions', label: 'Receitas & Orçamentos' },
-  { id: 'orders', label: 'Pedidos & Logística' },
+  { id: 'prescriptions', label: 'Receitas' },
+  { id: 'orders', label: 'Pedidos' },
+  { id: 'logistics', label: 'Logística & Entregas' },
   { id: 'products', label: 'Produtos & Estoque' },
-  { id: 'import', label: 'Importação CSV / Sync' },
+  { id: 'import', label: 'Importar planilha' },
   { id: 'fiscal', label: 'Nota Fiscal (NF-e)' },
   { id: 'integrations', label: 'Integrações' },
+  { id: 'staff', label: 'Equipe & Acessos' },
   { id: 'pdv', label: 'PDV (Caixa)' },
   { id: 'abc', label: 'Curva ABC & Margem' },
   { id: 'shipping', label: `Bairros ${brand.address.city} & Frete` },
@@ -135,16 +163,6 @@ const ORDER_STATUS_META = {
   entregue: { label: 'Entregue', tone: 'done', next: null, cta: '' },
   cancelado: { label: 'Cancelado', tone: 'cancelled', next: null, cta: '' },
 };
-
-const ORDER_FILTERS = [
-  { id: '', label: 'Todos' },
-  { id: 'fila', label: 'Na fila' },
-  { id: 'producao', label: 'Em produção' },
-  { id: 'prontos', label: 'Prontos' },
-  { id: 'entrega', label: 'Em entrega' },
-  { id: 'concluidos', label: 'Concluídos' },
-  { id: 'cancelados', label: 'Cancelados' },
-];
 
 const ORDER_STEPS = ['Recebido', 'Conferência', 'Manipulação', 'Qualidade', 'Pronto', 'Entrega', 'Entregue'];
 
@@ -204,6 +222,22 @@ function nextActionLabelFor(order) {
   }
   return meta.cta || 'Avançar etapa';
 }
+
+/** Pedidos: da entrada até a manipulação. Logística: do pronto para despacho até a entrega. */
+const ORDERS_TAB_FILTERS = [
+  { id: '', label: 'Todos' },
+  { id: 'fila', label: 'Na fila' },
+  { id: 'producao', label: 'Em produção' },
+  { id: 'cancelados', label: 'Cancelados' },
+];
+const LOGISTICS_TAB_FILTERS = [
+  { id: '', label: 'Todos' },
+  { id: 'prontos', label: 'Prontos para despacho' },
+  { id: 'entrega', label: 'Em entrega' },
+  { id: 'concluidos', label: 'Concluídos' },
+];
+const ORDERS_TAB_GROUPS = ['fila', 'producao', 'cancelados'];
+const LOGISTICS_TAB_GROUPS = ['prontos', 'entrega', 'concluidos'];
 
 function orderGroup(status) {
   if (['recebido', 'pagamento_confirmado', 'aprovado', 'pedido_fornecedor'].includes(status)) return 'fila';
@@ -387,6 +421,7 @@ export function AdminApp() {
   const [tabError, setTabError] = useState('');
   const [orderStageFilter, setOrderStageFilter] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
+  const [productsView, setProductsView] = useState('catalogo');
   const [orderActionId, setOrderActionId] = useState(null);
 
   // Import CSV state
@@ -399,6 +434,8 @@ export function AdminApp() {
 
   const totpWrapRef = useRef(null);
   const auditStreamRef = useRef(null);
+  // Só a resposta da aba mais recente pode preencher tabData (evita dados de uma aba anterior).
+  const tabRequestRef = useRef(0);
 
   useEffect(() => {
     adminFetch('/api/admin/auth')
@@ -416,14 +453,30 @@ export function AdminApp() {
     }
   }, [loginError, admin]);
 
+  // Farmacêutico só enxerga Receitas e Pedidos; o servidor também bloqueia o resto.
+  const restrictedTabs = RESTRICTED_TAB_IDS_BY_ROLE[admin?.role] || null;
+  const isPharmacist = Boolean(restrictedTabs);
+  /** Vendedor não vê margem nem custo (o servidor também zera o dado). */
+  const canSeeMargin = ['owner', 'mantenedor', 'gerente'].includes(admin?.role) || !admin?.role;
+  const visibleTabs = ADMIN_TABS.filter(
+    (t) => !HIDDEN_ADMIN_TAB_IDS.includes(t.id) && (!isPharmacist || restrictedTabs.includes(t.id))
+  );
+
+  useEffect(() => {
+    if (isPharmacist && !restrictedTabs.includes(currentTab)) setCurrentTab(restrictedTabs[0]);
+  }, [isPharmacist, currentTab]);
+
   const loadTabData = async (tab = currentTab) => {
+    const requestId = ++tabRequestRef.current;
     setTabError('');
     setTabData(null);
-    if (tab === 'import' || tab === 'fiscal' || tab === 'integrations' || tab === 'pdv' || tab === 'abc' || tab === 'ajuda' || tab === 'prescriptions') return;
+    if (isPharmacist && !restrictedTabs.includes(tab)) return;
+    if (NO_DATA_TABS.includes(tab)) return;
     try {
       const endpointMap = {
         dashboard: '/api/admin/dashboard',
         orders: '/api/admin/orders',
+        logistics: '/api/admin/orders',
         products: '/api/admin/products',
         shipping: '/api/admin/settings',
         duty: '/api/admin/duty',
@@ -431,8 +484,10 @@ export function AdminApp() {
         audit: '/api/admin/audit',
       };
       const res = await adminFetch(endpointMap[tab]);
+      if (requestId !== tabRequestRef.current) return;
       setTabData(res);
     } catch (err) {
+      if (requestId !== tabRequestRef.current) return;
       if (err.status === 401) {
         setAdmin(null);
         setLoginError('Sessão expirada. Faça login novamente.');
@@ -689,16 +744,53 @@ export function AdminApp() {
     }
   };
 
-  const handleCreateProduct = async (e) => {
-    e.preventDefault();
-    const formEl = e.target;
-    const fd = new FormData(formEl);
+  /** Lê o arquivo e envia para o storage. Devolve a URL pública. */
+  const uploadMedia = async (file, kind) => {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+      reader.readAsDataURL(file);
+    });
+    const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    const res = await adminFetch('/api/admin/upload', {
+      method: 'POST',
+      body: JSON.stringify({
+        data_base64: base64,
+        mime_type: kind === 'model' ? 'model/gltf-binary' : file.type,
+        filename: file.name,
+        kind,
+      }),
+    });
+    return res.url;
+  };
+
+  /** Cadastro de produto (vem do formulário já com as URLs de foto e de modelo 3D). */
+  const handleCreateProduct = async (payload) => {
     await adminFetch('/api/admin/products', {
       method: 'POST',
-      body: JSON.stringify(Object.fromEntries(fd.entries())),
+      body: JSON.stringify(payload),
     });
-    showToast('Fórmula/produto cadastrado no catálogo!', { variant: 'success' });
-    formEl.reset();
+    showToast('Produto cadastrado no catálogo!', { variant: 'success' });
+    loadTabData('products');
+  };
+
+  const handleUploadModel3d = async (prod, file) => {
+    const url = await uploadMedia(file, 'model');
+    await adminFetch('/api/admin/products', {
+      method: 'PATCH',
+      body: JSON.stringify({ id: Number(prod.id), model_3d_url: url }),
+    });
+    showToast(`${prod.name}: modelo 3D salvo`, { variant: 'success' });
+    loadTabData('products');
+  };
+
+  const handleRemoveModel3d = async (prod) => {
+    await adminFetch('/api/admin/products', {
+      method: 'PATCH',
+      body: JSON.stringify({ id: Number(prod.id), model_3d_url: '' }),
+    });
+    showToast(`${prod.name}: modelo 3D removido`, { variant: 'success' });
     loadTabData('products');
   };
 
@@ -738,6 +830,46 @@ export function AdminApp() {
     });
     showToast(prod.active ? 'Produto desativado' : 'Produto reativado', { variant: 'success' });
     loadTabData('products');
+  };
+
+  /** Saldo de uma apresentação (variante), salvo na própria linha do Estoque. */
+  const handleSetVariantStock = async (prod, variant, qty) => {
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: Number(prod.id), variants: [{ id: Number(variant.id), stock_qty: qty }] }),
+      });
+      showToast(`${prod.name}: saldo ${qty} un.`, { variant: 'success' });
+      loadTabData('products');
+    } catch (err) {
+      showToast(err.message || 'Não foi possível salvar o saldo.', { variant: 'danger' });
+    }
+  };
+
+  const handleSetProductModel = async (prod, model) => {
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: Number(prod.id), model }),
+      });
+      showToast(model ? `${prod.name}: modelo ${model}` : `${prod.name}: modelo removido`, { variant: 'success' });
+      loadTabData('products');
+    } catch (err) {
+      showToast(err.message || 'Não foi possível salvar o modelo.', { variant: 'danger' });
+    }
+  };
+
+  const handleSetProductArea = async (prod, area) => {
+    try {
+      await adminFetch('/api/admin/products', {
+        method: 'PATCH',
+        body: JSON.stringify({ id: Number(prod.id), store_area: area }),
+      });
+      showToast(`${prod.name}: área alterada para ${storeAreaLabel(area)}`, { variant: 'success' });
+      loadTabData('products');
+    } catch (err) {
+      showToast(err.message || 'Não foi possível alterar a área.', { variant: 'danger' });
+    }
   };
 
   const handleCsvPreview = async () => {
@@ -881,7 +1013,7 @@ export function AdminApp() {
   }
 
   const ordersForBoard =
-    currentTab === 'orders' && tabData?.orders
+    (currentTab === 'orders' || currentTab === 'logistics') && tabData?.orders
       ? [...tabData.orders].sort((a, b) => {
           const pa = ORDER_PRIORITY[a.order_status] ?? 9;
           const pb = ORDER_PRIORITY[b.order_status] ?? 9;
@@ -899,7 +1031,9 @@ export function AdminApp() {
     (o) => !['entregue', 'cancelado'].includes(o.order_status) && orderAgeHours(o.created_at) >= 24
   ).length;
   const orderSearchTerm = orderSearch.trim().toLowerCase();
+  const tabGroups = currentTab === 'logistics' ? LOGISTICS_TAB_GROUPS : ORDERS_TAB_GROUPS;
   const visibleOrders = ordersForBoard.filter((o) => {
+    if (!tabGroups.includes(orderGroup(o.order_status))) return false;
     if (orderStageFilter && orderGroup(o.order_status) !== orderStageFilter) return false;
     if (!orderSearchTerm) return true;
     return [o.order_number, o.customer_name, o.customer_phone, o.shipping_neighborhood, o.shipping_city]
@@ -919,7 +1053,7 @@ export function AdminApp() {
         <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', marginBottom: '1rem' }}>
           {admin.email}
         </div>
-        {ADMIN_TABS.map((t) => (
+        {visibleTabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -931,6 +1065,7 @@ export function AdminApp() {
               setTabData(null);
               setTabError('');
               setCurrentTab(t.id);
+              setOrderStageFilter('');
             }}
           >
             {t.label}
@@ -951,7 +1086,12 @@ export function AdminApp() {
             Ver Loja
           </a>
           {admin.open_access ? (
-            <div className="admin-test-badge">Modo teste · sem senha</div>
+            <>
+              <div className="admin-test-badge">Modo teste · sem senha</div>
+              <button type="button" id="adm-login-other" className="admin-nav-btn" onClick={handleLogout}>
+                Entrar com outro login
+              </button>
+            </>
           ) : (
             <>
               <button type="button" id="adm-revoke-all" className="admin-nav-btn" style={{ color: '#FCA5A5' }} onClick={handleRevokeAll}>
@@ -966,6 +1106,7 @@ export function AdminApp() {
       </aside>
 
       <main className="admin-main" id="admin-content">
+        <Suspense fallback={<AdminModuleSkeleton />}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
           <span className="admin-env-label">{admin.open_access ? 'Modo teste · sem senha' : 'Painel operacional'}</span>
         </div>
@@ -1041,82 +1182,97 @@ export function AdminApp() {
               <Alert.Description>Erro: {tabError}</Alert.Description>
             </Alert.Content>
           </Alert>
-        ) : currentTab !== 'import' && currentTab !== 'fiscal' && currentTab !== 'integrations' && currentTab !== 'pdv' && currentTab !== 'abc' && currentTab !== 'ajuda' && currentTab !== 'prescriptions' && !tabData ? (
+        ) : !NO_DATA_TABS.includes(currentTab) && !tabData ? (
           <AdminModuleSkeleton />
         ) : null}
 
         {/* DASHBOARD */}
         {currentTab === 'dashboard' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Visão Geral {brand.name}
-            </h1>
-            <div className="kpi-grid">
-              <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Hoje</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_today_cents)}</div>
-              </Card>
-              <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Vendas Mês</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.sales_month_cents)}</div>
-              </Card>
-              <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Ticket Médio</div>
-                <div className="kpi-value">{formatBRL(tabData.metrics.ticket_avg_cents)}</div>
-              </Card>
-              <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Margem Bruta Est.</div>
-                <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
-                  {formatBRL(tabData.metrics.gross_margin_cents)}
-                </div>
-              </Card>
-              <Card className="kpi-card rounded-none shadow-none">
-                <div className="kpi-label">Cancelamento</div>
-                <div className="kpi-value">{tabData.metrics.cancellation_rate_pct}%</div>
-              </Card>
+            <section className="ad-hero" aria-labelledby="ad-hero-title">
+              <div>
+                <span className="ad-hero-kicker">Painel da farmácia · {brandHelpers.cityUfDash}</span>
+                <h1 className="ad-hero-title" id="ad-hero-title">
+                  Visão geral <em>{brand.name}</em>
+                </h1>
+                <p className="ad-hero-sub">
+                  Receitas, pedidos e vendas num só lugar. O que precisa de ação aparece em "O que fazer agora".
+                </p>
+              </div>
+              <div className="ad-hero-actions">
+                <button type="button" className="ad-hero-cta" onClick={() => setCurrentTab('prescriptions')}>
+                  Ver receitas recebidas
+                </button>
+              </div>
+            </section>
+
+            <p className="ad-section-label">Quanto vendeu</p>
+            <div className="ad-kpi-grid">
+              {[
+                { label: 'Vendas hoje', value: formatBRL(tabData.metrics.sales_today_cents), glyph: 'R$', tone: 'green' },
+                { label: 'Vendas no mês', value: formatBRL(tabData.metrics.sales_month_cents), glyph: '▦', tone: 'blue' },
+                { label: 'Ticket médio', value: formatBRL(tabData.metrics.ticket_avg_cents), glyph: '≈', tone: 'violet' },
+                ...(canSeeMargin ? [{ label: 'Margem bruta est.', value: formatBRL(tabData.metrics.gross_margin_cents), glyph: '↗', tone: 'amber' }] : []),
+                { label: 'Cancelamento', value: `${tabData.metrics.cancellation_rate_pct}%`, glyph: '✕', tone: 'red' },
+              ].map((kpi) => (
+                <Card key={kpi.label} className={`ad-kpi ad-kpi--${kpi.tone} rounded-none shadow-none`}>
+                  <Card.Content className="ad-kpi-body">
+                    <span className="ad-kpi-icon" aria-hidden="true">{kpi.glyph}</span>
+                    <Card.Description className="ad-kpi-label">{kpi.label}</Card.Description>
+                    <Card.Title className="ad-kpi-value">{kpi.value}</Card.Title>
+                  </Card.Content>
+                </Card>
+              ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1rem' }}>
-              <Card className="admin-panel rounded-none shadow-none">
-                <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
+            <div className="ad-todo-wrap">
+              <section className="ad-todo" aria-labelledby="ad-todo-title">
+                <h2 className="ad-block-title" id="ad-todo-title">O que fazer agora</h2>
+                <ul className="ad-todo-list">
+                  {[
+                    { label: 'Receitas aguardando orçamento', count: tabData.alerts.pending_prescriptions_count ?? 0, tab: 'prescriptions' },
+                    { label: 'Pedidos em bancada de manipulação', count: tabData.alerts.in_manipulation_count ?? 0, tab: 'orders' },
+                    { label: 'Pedidos pagos aguardando despacho', count: tabData.alerts.awaiting_dispatch_count ?? 0, tab: 'logistics' },
+                    { label: 'Trocas e ocorrências pendentes', count: tabData.alerts.pending_returns_count ?? 0, tab: 'orders' },
+                    { label: 'Variações com estoque baixo ou esgotado', count: tabData.alerts.low_stock_count ?? 0, tab: 'products' },
+                    { label: 'Insumos e frascos abaixo do mínimo', count: tabData.alerts.low_raw_materials_count ?? 0, tab: null },
+                  ].map((item) => (
+                    <li key={item.label} className="ad-todo-row">
+                      <span>{item.label}</span>
+                      <span className={`ad-todo-count ${item.count > 0 ? 'is-hot' : ''}`}>{item.count}</span>
+                      {item.tab ? (
+                        <button type="button" className="ad-todo-go" onClick={() => setCurrentTab(item.tab)}>Abrir</button>
+                      ) : (
+                        <span aria-hidden="true" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="ad-region" aria-labelledby="ad-region-title">
+                <h2 className="ad-block-title" id="ad-region-title">
                   {brandHelpers.cityUfDash} vs. outras localidades
                 </h2>
-                <p style={{ margin: '0.35rem 0' }}>
-                  <strong>{brandHelpers.cityUfDash}:</strong> {tabData.metrics.region_comparison.unai.count} pedidos aprovados (
-                  {formatBRL(tabData.metrics.region_comparison.unai.revenue_cents)})
+                <p className="ad-region-row">
+                  <span>{brandHelpers.cityUfDash}</span>
+                  <strong>{tabData.metrics.region_comparison.unai.count} pedidos aprovados</strong>
+                  <em>{formatBRL(tabData.metrics.region_comparison.unai.revenue_cents)}</em>
                 </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  <strong>Brasil:</strong> {tabData.metrics.region_comparison.brasil.count} pedidos aprovados (
-                  {formatBRL(tabData.metrics.region_comparison.brasil.revenue_cents)})
+                <p className="ad-region-row">
+                  <span>Brasil</span>
+                  <strong>{tabData.metrics.region_comparison.brasil.count} pedidos aprovados</strong>
+                  <em>{formatBRL(tabData.metrics.region_comparison.brasil.revenue_cents)}</em>
                 </p>
-              </Card>
-              <Card className="admin-panel rounded-none shadow-none">
-                <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.6rem' }}>
-                  Alertas Operacionais &amp; Bancada
-                </h2>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Receitas aguardando orçamento:{' '}
-                  <strong>{tabData.alerts.pending_prescriptions_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos em bancada de manipulação:{' '}
-                  <strong>{tabData.alerts.in_manipulation_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Pedidos pagos aguardando despacho: <strong>{tabData.alerts.awaiting_dispatch_count}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Insumos/frascos abaixo do mínimo:{' '}
-                  <strong>{tabData.alerts.low_raw_materials_count ?? 0}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Variações com estoque baixo / esgotado: <strong>{tabData.alerts.low_stock_count}</strong>
-                </p>
-                <p style={{ margin: '0.35rem 0' }}>
-                  • Trocas / ocorrências pendentes: <strong>{tabData.alerts.pending_returns_count}</strong>
-                </p>
-              </Card>
+                {tabData.metrics.region_comparison.brasil.count === 0 ? (
+                  <p className="ad-region-empty">
+                    Ainda não há pedidos aprovados. Quando o primeiro pagamento for confirmado, os números aparecem aqui.
+                  </p>
+                ) : null}
+              </section>
             </div>
+
+            {tabData.sales_detail ? <SalesDetail detail={tabData.sales_detail} /> : null}
 
             {tabData.alerts.low_raw_materials?.length ? (
               <Card className="admin-panel rounded-none shadow-none">
@@ -1187,30 +1343,39 @@ export function AdminApp() {
         ) : null}
 
         {/* ORDERS */}
-        {currentTab === 'orders' && tabData ? (
+        {(currentTab === 'orders' || currentTab === 'logistics') && tabData ? (
           <>
             <div className="admin-orders-head">
               <div>
-                <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.15rem' }}>
-                  Central de Pedidos
-                </h1>
+                <AdminPageHero
+                  kicker={currentTab === 'logistics' ? 'Entrega' : 'Operação'}
+                  title={currentTab === 'logistics' ? 'Logística & Entregas' : 'Central de Pedidos'}
+                  id="hero-orders"
+                />
                 <p className="admin-orders-sub">
-                  Fila organizada por etapa. Avance com um clique e fale com o cliente na hora.
+                  {currentTab === 'logistics'
+                    ? 'Pedidos prontos para despacho, em rota e entregues. O romaneio do motoboy fica aqui.'
+                    : 'Pedidos da entrada até a manipulação. Avance com um clique e fale com o cliente na hora.'}
                 </p>
               </div>
               <div className="admin-orders-kpis">
-                <div className="admin-orders-kpi">
-                  <span>Na fila</span>
-                  <strong>{orderStageCounts.fila}</strong>
-                </div>
-                <div className="admin-orders-kpi">
-                  <span>Em produção</span>
-                  <strong>{orderStageCounts.producao}</strong>
-                </div>
-                <div className="admin-orders-kpi">
-                  <span>Prontos</span>
-                  <strong>{orderStageCounts.prontos}</strong>
-                </div>
+                {(currentTab === 'logistics'
+                  ? [
+                      { label: 'Prontos', value: orderStageCounts.prontos },
+                      { label: 'Em entrega', value: orderStageCounts.entrega },
+                      { label: 'Concluídos', value: ordersForBoard.filter((o) => orderGroup(o.order_status) === 'concluidos').length },
+                    ]
+                  : [
+                      { label: 'Na fila', value: orderStageCounts.fila },
+                      { label: 'Em produção', value: orderStageCounts.producao },
+                      { label: 'Cancelados', value: ordersForBoard.filter((o) => orderGroup(o.order_status) === 'cancelados').length },
+                    ]
+                ).map((kpi) => (
+                  <div key={kpi.label} className="admin-orders-kpi">
+                    <span>{kpi.label}</span>
+                    <strong>{kpi.value}</strong>
+                  </div>
+                ))}
                 <div className={`admin-orders-kpi${lateOrders ? ' is-alert' : ''}`}>
                   <span>+24 h</span>
                   <strong>{lateOrders}</strong>
@@ -1218,7 +1383,7 @@ export function AdminApp() {
               </div>
             </div>
 
-            {tabData.motoboy_manifest?.length ? (
+            {currentTab === 'logistics' && tabData.motoboy_manifest?.length ? (
               <details className="admin-orders-manifest">
                 <summary>
                   Romaneio motoboy {brandHelpers.cityUfDash} · {tabData.motoboy_manifest.length} entrega(s)
@@ -1278,7 +1443,7 @@ export function AdminApp() {
                 aria-label="Buscar pedidos"
               />
               <div className="admin-orders-filters" role="group" aria-label="Filtrar por etapa">
-                {ORDER_FILTERS.map((filter) => {
+                {(currentTab === 'logistics' ? LOGISTICS_TAB_FILTERS : ORDERS_TAB_FILTERS).map((filter) => {
                   const count = filter.id
                     ? ordersForBoard.filter((o) => orderGroup(o.order_status) === filter.id).length
                     : ordersForBoard.length;
@@ -1510,203 +1675,116 @@ export function AdminApp() {
         {/* PRODUCTS */}
         {currentTab === 'products' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Produtos &amp; Estoque ({tabData.products.length})
-            </h1>
-            <Card className="admin-panel rounded-none shadow-none">
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>
-                Cadastro dos produtos da farmácia
-              </h2>
-              <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Aplica o nome do modelo e o NCM (classificação fiscal) a cada produto da vitrine. Não altera preço, estoque nem fotos.
-                O NCM deve ser conferido com o contador antes da primeira NF-e em produção.
-              </p>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                onPress={async () => {
-                  try {
-                    const res = await adminFetch('/api/admin/products', {
-                      method: 'POST',
-                      body: JSON.stringify({ action: 'apply_catalog' }),
-                    });
-                    showToast(`Cadastro aplicado em ${res.updated} produto(s).${res.missing?.length ? ` Não encontrados: ${res.missing.join(', ')}` : ''}`, { variant: 'success' });
-                    loadTabData('products');
-                  } catch (err) {
-                    showToast(err.message, { variant: 'danger' });
-                  }
-                }}
-              >
-                Aplicar modelo e NCM a todos
-              </Button>
-            </Card>
-            <PhotoBulkUpload />
-            <Card className="admin-panel rounded-none shadow-none">
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
-                Novo Produto Rápido
-              </h2>
-              <form
-                id="adm-new-product"
-                onSubmit={handleCreateProduct}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0.65rem' }}
-              >
-                <AdminTextField name="name" label="Nome do produto" required placeholder="Nome do produto" />
-                <AdminTextField name="sku" label="SKU" required placeholder="SKU (ex.: CS-NOV-01-M)" />
-                <AdminSelect
-                  name="category_id"
-                  label="Categoria"
-                  defaultSelectedKey={
-                    tabData.categories[0] ? String(tabData.categories[0].id) : undefined
-                  }
-                >
-                  {tabData.categories.map((c) => (
-                    <ListBox.Item key={c.id} id={String(c.id)} textValue={c.name}>
-                      {c.name}
-                    </ListBox.Item>
-                  ))}
-                </AdminSelect>
-                <AdminSelect name="default_stock_mode" label="Modalidade" defaultSelectedKey="pronta_entrega_unai">
-                  <ListBox.Item id="pronta_entrega_unai" textValue={`Pronta Entrega ${brand.address.city}`}>
-                    Pronta Entrega {brand.address.city}
-                  </ListBox.Item>
-                  <ListBox.Item id="dropshipping" textValue="Dropshipping Fornecedor">
-                    Dropshipping Fornecedor
-                  </ListBox.Item>
-                </AdminSelect>
-                <AdminTextField name="color_name" label="Embalagem" required placeholder="Embalagem (ex.: Frasco)" />
-                <AdminTextField name="size" label="Apresentação" required placeholder="Apresentação (ex.: 60 cápsulas)" />
-                <AdminTextField name="stock_qty" type="number" label="Estoque" required placeholder="Estoque" defaultValue={5} />
-                <AdminTextField name="cost_cents" type="number" label="Custo (centavos)" required placeholder="Custo em centavos" defaultValue={5000} />
-                <AdminTextField name="price_cents" type="number" label="Preço (centavos)" required placeholder="Preço venda centavos" defaultValue={12990} />
-                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
-                  Cadastrar Produto
-                </Button>
-              </form>
-            </Card>
-
-            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Produto</th>
-                    <th>Modalidade</th>
-                    <th>Variações &amp; Estoque</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tabData.products.length ? (
-                    tabData.products.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <strong>{p.name}</strong>
-                        <br />
-                        <small>{p.slug}</small>
-                      </td>
-                      <td>{p.default_stock_mode}</td>
-                      <td>
-                        {(p.variants || []).map((v) => (
-                          <div key={v.id} style={{ fontSize: '0.78rem', marginBottom: '0.2rem' }}>
-                            <code>{v.sku}</code> ({v.color_name}/{v.size}) — Qtd: <strong>{v.stock_qty}</strong> • Venda:{' '}
-                            {formatBRL(v.price_cents)} • Custo: {formatBRL(v.cost_cents)}
-                          </div>
-                        ))}
-                      </td>
-                      <td>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="rounded-sm"
-                          onPress={() => handleToggleProduct(p)}
-                        >
-                          {p.active ? 'Ativo (Desativar)' : 'Inativo (Ativar)'}
-                        </Button>
-                      </td>
-                    </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} style={{ color: 'var(--text-secondary)' }}>
-                        Nenhum produto cadastrado.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </Card>
-            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
-              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
-                Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})
-              </h2>
-              <form
-                id="adm-raw-material"
-                onSubmit={handleSaveRawMaterial}
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
-              >
-                <AdminTextField name="code" label="Código" required placeholder="Código (ex.: MP-ZN-01)" />
-                <AdminTextField name="name" label="Ativo / insumo" required placeholder="Nome do ativo / insumo" />
-                <AdminSelect name="kind" label="Tipo" defaultSelectedKey="ativo">
-                  <ListBox.Item id="ativo" textValue="Ativo">Ativo</ListBox.Item>
-                  <ListBox.Item id="excipiente" textValue="Excipiente">Excipiente</ListBox.Item>
-                  <ListBox.Item id="capsula" textValue="Cápsula">Cápsula</ListBox.Item>
-                  <ListBox.Item id="embalagem" textValue="Embalagem / Frasco">Embalagem / Frasco</ListBox.Item>
-                </AdminSelect>
-                <AdminSelect name="unit" label="Unidade" defaultSelectedKey="g">
-                  <ListBox.Item id="g" textValue="g (gramas)">g (gramas)</ListBox.Item>
-                  <ListBox.Item id="mg" textValue="mg">mg</ListBox.Item>
-                  <ListBox.Item id="ml" textValue="ml">ml</ListBox.Item>
-                  <ListBox.Item id="un" textValue="un (unidades)">un (unidades)</ListBox.Item>
-                </AdminSelect>
-                <AdminTextField name="stock_qty" type="number" label="Estoque atual" required placeholder="Estoque atual" defaultValue={500} />
-                <AdminTextField name="min_stock_qty" type="number" label="Estoque mínimo" required placeholder="Estoque mínimo" defaultValue={100} />
-                <AdminTextField name="supplier_lot" label="Lote do fornecedor" placeholder="Lote fornecedor" />
-                <AdminTextField name="expires_at" type="date" label="Validade do lote" />
-                <AdminTextField name="equivalence_factor" type="number" step="0.01" label="Fator de equivalência" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
-                <AdminTextField name="cost_per_unit_cents" type="number" label="Custo por unidade (centavos)" placeholder="Custo/un (centavos)" defaultValue={15} />
-                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
-                  Salvar Insumo
-                </Button>
-              </form>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Insumo</th>
-                    <th>Tipo</th>
-                    <th>Estoque / Mín.</th>
-                    <th>Lote &amp; Validade</th>
-                    <th>Fator Eq.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(tabData.raw_materials || []).length ? (
-                    (tabData.raw_materials || []).map((rm) => (
-                    <tr key={rm.code}>
-                      <td><code>{rm.code}</code></td>
-                      <td><strong>{rm.name}</strong></td>
-                      <td>{rm.kind}</td>
-                      <td>
-                        <strong style={{ color: Number(rm.stock_qty) <= Number(rm.min_stock_qty) ? 'var(--color-danger)' : 'inherit' }}>
-                          {rm.stock_qty} {rm.unit}
-                        </strong>{' '}
-                        / {rm.min_stock_qty} {rm.unit}
-                      </td>
-                      <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
-                      <td>{rm.equivalence_factor || 1}</td>
-                    </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
-                        Nenhum insumo cadastrado.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </Card>
+            <AdminPageHero kicker="Catálogo" title={`Produtos & Estoque (${tabData.products.length})`} id="hero-products" />
+            <ProductsWorkspace
+              view={productsView}
+              onViewChange={setProductsView}
+              productCount={tabData.products.length}
+              products={tabData.products}
+              onSetStock={handleSetVariantStock}
+              catalog={
+                  <ProductCatalogBrowser
+                                products={tabData.products}
+                                categories={tabData.categories}
+                                storeAreas={STORE_AREAS}
+                                resolveStoreArea={resolveStoreArea}
+                                onSetArea={handleSetProductArea}
+                                onToggle={handleToggleProduct}
+                                onSetModel={handleSetProductModel}
+                                formatBRL={formatBRL}
+                              />
+              }
+              newProduct={
+                <ProductRegisterForm
+                  categories={tabData.categories}
+                  storeAreas={STORE_AREAS}
+                  onUpload={uploadMedia}
+                  onSave={handleCreateProduct}
+                />
+              }
+              rawMaterials={
+                            <Card className="admin-panel rounded-none shadow-none" style={{ overflowX: 'auto' }}>
+                              <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>
+                                Matérias-Primas, Excipientes &amp; Embalagens ({(tabData.raw_materials || []).length})
+                              </h2>
+                              <form
+                                id="adm-raw-material"
+                                onSubmit={handleSaveRawMaterial}
+                                style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '0.55rem', marginBottom: '1rem' }}
+                              >
+                                <AdminTextField name="code" label="Código" required placeholder="Código (ex.: MP-ZN-01)" />
+                                <AdminTextField name="name" label="Ativo / insumo" required placeholder="Nome do ativo / insumo" />
+                                <AdminSelect name="kind" label="Tipo" defaultSelectedKey="ativo">
+                                  <ListBox.Item id="ativo" textValue="Ativo">Ativo</ListBox.Item>
+                                  <ListBox.Item id="excipiente" textValue="Excipiente">Excipiente</ListBox.Item>
+                                  <ListBox.Item id="capsula" textValue="Cápsula">Cápsula</ListBox.Item>
+                                  <ListBox.Item id="embalagem" textValue="Embalagem / Frasco">Embalagem / Frasco</ListBox.Item>
+                                </AdminSelect>
+                                <AdminSelect name="unit" label="Unidade" defaultSelectedKey="g">
+                                  <ListBox.Item id="g" textValue="g (gramas)">g (gramas)</ListBox.Item>
+                                  <ListBox.Item id="mg" textValue="mg">mg</ListBox.Item>
+                                  <ListBox.Item id="ml" textValue="ml">ml</ListBox.Item>
+                                  <ListBox.Item id="un" textValue="un (unidades)">un (unidades)</ListBox.Item>
+                                </AdminSelect>
+                                <AdminTextField name="stock_qty" type="number" label="Estoque atual" required placeholder="Estoque atual" defaultValue={500} />
+                                <AdminTextField name="min_stock_qty" type="number" label="Estoque mínimo" required placeholder="Estoque mínimo" defaultValue={100} />
+                                <AdminTextField name="supplier_lot" label="Lote do fornecedor" placeholder="Lote fornecedor" />
+                                <AdminTextField name="expires_at" type="date" label="Validade do lote" />
+                                <AdminTextField name="equivalence_factor" type="number" step="0.01" label="Fator de equivalência" placeholder="Fator equiv. (1.0)" defaultValue="1.0" />
+                                <AdminTextField name="cost_per_unit_cents" type="number" label="Custo por unidade (centavos)" placeholder="Custo/un (centavos)" defaultValue={15} />
+                                <Button type="submit" variant="primary" className="self-end rounded-sm font-semibold">
+                                  Salvar Insumo
+                                </Button>
+                              </form>
+                              <table className="admin-table">
+                                <thead>
+                                  <tr>
+                                    <th>Código</th>
+                                    <th>Insumo</th>
+                                    <th>Tipo</th>
+                                    <th>Estoque / Mín.</th>
+                                    <th>Lote &amp; Validade</th>
+                                    <th>Fator Eq.</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(tabData.raw_materials || []).length ? (
+                                    (tabData.raw_materials || []).map((rm) => (
+                                    <tr key={rm.code}>
+                                      <td><code>{rm.code}</code></td>
+                                      <td><strong>{rm.name}</strong></td>
+                                      <td>{rm.kind}</td>
+                                      <td>
+                                        <strong style={{ color: Number(rm.stock_qty) <= Number(rm.min_stock_qty) ? 'var(--color-danger)' : 'inherit' }}>
+                                          {rm.stock_qty} {rm.unit}
+                                        </strong>{' '}
+                                        / {rm.min_stock_qty} {rm.unit}
+                                      </td>
+                                      <td>{rm.supplier_lot || '—'} · {rm.expires_at ? String(rm.expires_at).slice(0, 10) : '—'}</td>
+                                      <td>{rm.equivalence_factor || 1}</td>
+                                    </tr>
+                                    ))
+                                  ) : (
+                                    <tr>
+                                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                                        Nenhum insumo cadastrado.
+                                      </td>
+                                    </tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            </Card>
+              }
+              models3d={
+                <ProductModelsPanel
+                  products={tabData.products}
+                  onUpload={handleUploadModel3d}
+                  onRemove={handleRemoveModel3d}
+                />
+              }
+              photos={<PhotoBulkUpload />}
+              featured={<HomeFeaturedPicker products={tabData.products} />}
+            />
           </>
         ) : null}
 
@@ -1714,14 +1792,13 @@ export function AdminApp() {
         {currentTab === 'prescriptions' ? <PrescriptionPanel /> : null}
         {currentTab === 'fiscal' ? <FiscalPanel /> : null}
         {currentTab === 'integrations' ? <IntegrationsPanel /> : null}
+        {currentTab === 'staff' ? <StaffPanel /> : null}
         {currentTab === 'pdv' ? <PdvPanel /> : null}
         {currentTab === 'abc' ? <AbcPanel /> : null}
         {currentTab === 'ajuda' ? <HelpPanel /> : null}
         {currentTab === 'import' ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Importação CSV / Planilha &amp; Sincronização
-            </h1>
+            <AdminPageHero kicker="Catálogo" title="Importação CSV / Planilha & Sincronização" id="hero-import" />
             <Card className="admin-panel rounded-none shadow-none">
               <p style={{ marginTop: 0, color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
                 Cole linhas CSV ou diretamente do Excel/Google Sheets (separado por vírgula, ponto e vírgula ou tabulação). Clique em{' '}
@@ -1797,176 +1874,18 @@ export function AdminApp() {
 
         {/* SHIPPING SETTINGS */}
         {currentTab === 'shipping' && tabData ? (
-          <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Logística {brandHelpers.cityUfDash} &amp; Frete
-            </h1>
-            <Card className="admin-panel rounded-none shadow-none">
-              <form id="adm-store-settings" onSubmit={handleSaveStoreSettings} style={{ display: 'grid', gap: '0.75rem' }}>
-                <div>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                    Faixa superior do site (Announcement Bar)
-                  </label>
-                  <input name="announcement_text" className="admin-input" defaultValue={tabData.settings.announcement_text || ''} />
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '0.75rem' }}>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Frete Grátis {brand.address.city} (centavos)</label>
-                    <input
-                      name="free_shipping_unai_cents"
-                      type="number"
-                      className="admin-input"
-                      defaultValue={Number(tabData.settings.free_shipping_unai_cents || 19900)}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Frete Grátis Brasil (centavos)</label>
-                    <input
-                      name="free_shipping_national_cents"
-                      type="number"
-                      className="admin-input"
-                      defaultValue={Number(tabData.settings.free_shipping_national_cents || 39900)}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Desconto Pix (bps, ex 500 = 5%)</label>
-                    <input
-                      name="pix_discount_bps"
-                      type="number"
-                      className="admin-input"
-                      defaultValue={Number(tabData.settings.pix_discount_bps || 0)}
-                    />
-                  </div>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '0.75rem' }}>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Responsável Técnico (Nome Completo)</label>
-                    <input
-                      name="pharmacist_name"
-                      className="admin-input"
-                      defaultValue={tabData.settings.pharmacist_name || brand.pharmacist.name}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>CRF-MG (ANVISA RDC 67/2007)</label>
-                    <input
-                      name="pharmacist_crf"
-                      className="admin-input"
-                      defaultValue={tabData.settings.pharmacist_crf || brand.pharmacist.crf}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Telefone Principal</label>
-                    <input
-                      name="phone_primary"
-                      className="admin-input"
-                      defaultValue={tabData.settings.phone_primary || brand.phones[0]}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Telefone Secundário</label>
-                    <input
-                      name="phone_secondary"
-                      className="admin-input"
-                      defaultValue={tabData.settings.phone_secondary || brand.phones[1]}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Horário de Atendimento</label>
-                    <input
-                      name="support_hours"
-                      className="admin-input"
-                      defaultValue={tabData.settings.support_hours || brand.hours.full}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Validade do Orçamento (dias)</label>
-                    <input
-                      name="quote_validity_days"
-                      type="number"
-                      className="admin-input"
-                      defaultValue={Number(tabData.settings.quote_validity_days || 7)}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Aviso Padrão ANVISA (Rodapé)</label>
-                  <input
-                    name="anvisa_notice"
-                    className="admin-input"
-                    defaultValue={tabData.settings.anvisa_notice || ''}
-                  />
-                </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem' }}>
-                  <input
-                    type="checkbox"
-                    name="local_pickup_enabled"
-                    defaultChecked={Boolean(tabData.settings.local_pickup_enabled)}
-                  />
-                  Retirada Local na {brand.name} ({brand.address.street}, {brand.address.number} — {brand.address.district}, {brandHelpers.cityUfDash})
-                </label>
-                <Button type="submit" variant="primary" className="justify-self-start rounded-sm font-semibold">
-                  Salvar Configurações
-                </Button>
-              </form>
-            </Card>
-
-            <Card className="admin-panel rounded-none shadow-none">
-              <h2 className="display-heading" style={{ fontSize: '1.35rem', marginBottom: '0.75rem' }}>
-                Taxas por Bairro de {brandHelpers.cityUfDash}
-              </h2>
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Bairro</th>
-                    <th>Zona</th>
-                    <th>Taxa Motoboy</th>
-                    <th>Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tabData.neighborhoods.map((nb) => (
-                    <tr key={nb.id}>
-                      <td>
-                        <strong>{nb.name}</strong>
-                      </td>
-                      <td>{nb.zone}</td>
-                      <td>
-                        <input
-                          id={`nb-fee-${nb.id}`}
-                          type="number"
-                          className="admin-input"
-                          defaultValue={nb.fee_cents}
-                          style={{ maxWidth: '120px' }}
-                        />
-                      </td>
-                      <td>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onPress={() => {
-                            const val = document.getElementById(`nb-fee-${nb.id}`)?.value;
-                            handleSaveNeighborhood(nb.id, val);
-                          }}
-                        >
-                          Salvar
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          </>
+          <ShippingPanel
+            settings={tabData.settings}
+            neighborhoods={tabData.neighborhoods}
+            onSaveSettings={handleSaveStoreSettings}
+            onSaveNeighborhood={handleSaveNeighborhood}
+          />
         ) : null}
 
         {/* MARKETING & RETURNS */}
         {currentTab === 'marketing' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Cupons, Perguntas &amp; Trocas
-            </h1>
+            <AdminPageHero kicker="Atendimento" title="Cupons, Perguntas & Trocas" id="hero-coupons" />
             <Card className="admin-panel rounded-none shadow-none">
               <h2 className="display-heading" style={{ fontSize: '1.3rem', marginBottom: '0.65rem' }}>
                 Novo Cupom
@@ -1978,8 +1897,8 @@ export function AdminApp() {
               >
                 <AdminTextField name="code" label="Código do cupom" required placeholder={`Código (ex.: ${brand.copy.localCoupon})`} />
                 <AdminSelect name="discount_type" label="Tipo de desconto" defaultSelectedKey="percent">
-                  <ListBox.Item id="percent" textValue="Percentual (bps)">Percentual (bps)</ListBox.Item>
-                  <ListBox.Item id="fixed" textValue="Valor fixo (centavos)">Valor fixo (centavos)</ListBox.Item>
+                  <ListBox.Item id="percent" textValue="Percentual">Percentual (1500 = 15%)</ListBox.Item>
+                  <ListBox.Item id="fixed" textValue="Valor fixo">Valor fixo (1500 = R$ 15,00)</ListBox.Item>
                 </AdminSelect>
                 <AdminTextField name="discount_value" type="number" label="Valor do desconto" required placeholder="1500 = 15% ou R$15" />
                 <AdminTextField name="min_order_cents" type="number" label="Pedido mínimo (centavos)" placeholder="Mínimo centavos" defaultValue={10000} />
@@ -1994,7 +1913,7 @@ export function AdminApp() {
                 {tabData.coupons.length ? (
                   tabData.coupons.map((c) => (
                     <div key={c.code}>
-                      <code>{c.code}</code> — {c.discount_type} ({c.discount_value}) • usos: {c.uses_count}
+                      <code>{c.code}</code> — {c.discount_type === 'fixed' ? `R$ ${(c.discount_value / 100).toFixed(2).replace('.', ',')} de desconto` : `${(c.discount_value / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% de desconto`} • usos: {c.uses_count}
                       {c.unai_only ? ` • ${brandHelpers.cityUfDash}` : ''}
                     </div>
                   ))
@@ -2060,9 +1979,7 @@ export function AdminApp() {
         {/* PLANTÃO */}
         {currentTab === 'duty' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Escala de plantão
-            </h1>
+            <AdminPageHero kicker="Atendimento" title="Escala de plantão" id="hero-duty" />
             <Card className="admin-panel rounded-none shadow-none">
               <p style={{ margin: '0 0 0.85rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                 Cadastre os dias em que a farmácia está de plantão. O aviso aparece sozinho no site no dia do plantão e some no dia seguinte.
@@ -2178,9 +2095,7 @@ export function AdminApp() {
         {/* AUDIT */}
         {currentTab === 'audit' && tabData ? (
           <>
-            <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '1rem' }}>
-              Auditoria, Webhooks &amp; Logs
-            </h1>
+            <AdminPageHero kicker="Sistema" title="Auditoria, Webhooks & Logs" id="hero-audit" />
             <Card className="admin-panel rounded-none shadow-none" ref={auditStreamRef}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
                 <h2 className="display-heading" style={{ fontSize: '1.3rem', margin: 0 }}>
@@ -2252,6 +2167,7 @@ export function AdminApp() {
             </Card>
           </>
         ) : null}
+        </Suspense>
       </main>
     </div>
   );

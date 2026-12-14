@@ -14,10 +14,10 @@ export const HELP_SECTIONS = {
       'Em "Alertas Operacionais & Bancada" aparecem receitas aguardando orçamento, pedidos em manipulação e insumos abaixo do estoque mínimo.',
       'Os números são calculados sobre os pedidos aprovados. Pedidos cancelados não entram.',
     ],
-    tips: ['Se um número parecer errado, confira primeiro a aba Pedidos & Bancada e Receitas & Orçamentos.'],
+    tips: ['Se um número parecer errado, confira primeiro as abas Pedidos e Receitas.'],
   },
   prescriptions: {
-    title: 'Receitas & Orçamentos',
+    title: 'Receitas',
     what: 'Fila de receitas enviadas pelos clientes em /enviar-receita, com análise farmacêutica, orçamento linha a linha e link de pagamento.',
     how: [
       'Clique em uma receita da fila para visualizar os anexos (cada visualização é registrada na auditoria).',
@@ -29,21 +29,32 @@ export const HELP_SECTIONS = {
   },
   orders: {
     title: 'Pedidos & Bancada Magistral',
-    what: 'Acompanhe pedidos por etapa magistral, imprima a Ficha de Pesagem e o Romaneio de Motoboy.',
+    what: 'Acompanhe os pedidos da entrada até a manipulação e imprima a Ficha de Pesagem.',
     how: [
-      'Use os botões de etapa para filtrar entre conferência farmacêutica, manipulação, controle de qualidade, pronto para retirada e postado.',
+      'Use os botões de etapa para filtrar entre na fila, em produção e cancelados.',
       'Use "Imprimir Ficha de Pesagem" para gerar a Ordem de Manipulação com espaços de lote e validade dos insumos.',
-      `Em ${brandHelpers.cityUfDash}, use "Imprimir Romaneio" e "Confirmar pagamento presencial" quando o recebimento for na entrega/retirada.`,
+      'Quando o pedido estiver pronto, ele passa para a aba Logística & Entregas.',
     ],
     tips: ['O sistema confere a versão do pedido antes de salvar. Se aparecer "conflito de versão", recarregue a lista.'],
+  },
+  logistics: {
+    title: 'Logística & Entregas',
+    what: 'Acompanhe os pedidos prontos para despacho, em rota e entregues. Aqui também fica o Romaneio de Motoboy.',
+    how: [
+      'Use os botões de etapa para filtrar entre prontos para despacho, em entrega e concluídos.',
+      `Em ${brandHelpers.cityUfDash}, use "Imprimir Romaneio" para o motoboy e "Confirmar pagamento presencial" quando o recebimento for na entrega ou retirada.`,
+    ],
+    tips: ['Pedido pago aguardando despacho aparece primeiro na lista. Confira o endereço antes de sair com a rota.'],
   },
   products: {
     title: 'Produtos, Fórmulas & Insumos',
     what: 'Cadastro de fórmulas padronizadas, apresentações, estoque e controle de matérias-primas/embalagens.',
     how: [
-      '"Novo Produto Rápido" cria uma fórmula ou dermocosmético com SKU, embalagem, apresentação, estoque, custo e preço.',
-      '"Aplicar modelo e NCM a todos" grava a linha e o NCM fiscal de cada produto da vitrine, sem mexer em preço ou estoque.',
+      '"Novo produto" cria um item com SKU, embalagem, apresentação, estoque, custo e preço.',
+      'Em "Fotos em lote por SKU", envie as fotos nomeadas pelo SKU (ex.: CS-CAM-BOX-TER-P_frente.webp). Sem a vista no nome, a foto vira "frente".',
       '"Matérias-Primas, Excipientes & Embalagens" controla lote, validade, fator de equivalência e estoque mínimo em g/mg/ml/un.',
+      'Na aba Produtos, filtre por categoria ou busque por nome, modelo, SKU ou forma. Cada produto mostra a foto, o estoque e o menor preço.',
+      'Modelo é o nome comercial que o cliente reconhece (ex.: "Metabolismo Ativo 60"). SKU é o código de estoque. Os dois têm funções diferentes, veja o glossário.',
     ],
     tips: [
       'O SKU precisa ser único (ex.: FC-VITD3-60). Fotos em lote usam o SKU no nome do arquivo: FC-VITD3-60_frente.webp.',
@@ -77,6 +88,18 @@ export const HELP_SECTIONS = {
       'Depois de salvas, as chaves secretas mostram apenas os últimos 4 caracteres.',
     ],
     tips: ['A URL de redirecionamento precisa ser idêntica à cadastrada no aplicativo externo.'],
+  },
+  staff: {
+    title: 'Equipe & Acessos',
+    what: 'Cria o login de farmacêuticos que conferem as receitas. Só o dono vê esta aba.',
+    how: [
+      'Preencha nome, e-mail de acesso e CRF e clique em Criar acesso.',
+      'Copie a senha provisória mostrada na hora e envie ao farmacêutico. Ela aparece uma única vez.',
+      'Peça ao farmacêutico para ativar o 2FA no primeiro acesso. A troca de senha ainda é manual (o dono redefine a senha).',
+    ],
+    tips: [
+      'Farmacêutico vê só Receitas e Pedidos. Para tirar o acesso, use Desativar: as sessões dele são encerradas na hora.',
+    ],
   },
   pdv: {
     title: 'PDV (Balcão da Farmácia)',
@@ -137,6 +160,24 @@ export const HELP_SECTIONS = {
     ],
     tips: ['Toda visualização e edição de receita médica no painel gera registro automático na auditoria (LGPD).'],
   },
+  tutorial: {
+    title: 'Tutorial: como usar o sistema no dia a dia',
+    what: 'Passo a passo para quem cuida da loja: entrar, cadastrar produtos com foto, controlar o estoque e atender pedidos.',
+    how: [
+      '1. Entrar: use o e-mail e a senha que você recebeu. Depois ative o 2FA no botão "Ativar 2FA agora" (o aplicativo de autenticação no celular gera o código).',
+      '2. Cadastrar um produto: em "Produtos & Estoque", preencha nome, SKU (código único, ex.: FC-VITD3-60), embalagem, apresentação, estoque, custo e preço, e clique em "Cadastrar Produto".',
+      '3. Colocar a foto: em "Fotos em lote por SKU", nomeie cada arquivo com o SKU e a vista (ex.: FC-VITD3-60_frente.webp) e envie. A foto aparece na vitrine do produto.',
+      '4. Controlar o estoque: a coluna "Estoque" mostra a quantidade de cada produto. Ao vender, o estoque baixa sozinho. Quando estiver baixo, o Dashboard mostra um alerta.',
+      '5. Atender pedidos: em "Pedidos" você vê os pagamentos aprovados e muda a etapa de cada pedido. Quando o pagamento for aprovado, use o botão para enviar a confirmação pelo WhatsApp.',
+      '6. Receitas: em "Receitas", a farmacêutica confere a receita e monta o orçamento. Você acompanha o status de cada uma na fila.',
+      '7. Equipe: em "Equipe & Acessos", crie um acesso para cada funcionário, escolhendo o papel (farmacêutico, vendedor, gerente ou mantenedor). Desative quando alguém sair.',
+      '8. Conferir o dia: o Dashboard mostra vendas de hoje, quanto entrou e o que ainda está a receber.',
+    ],
+    tips: [
+      'Sempre confira o SKU antes de salvar: ele não pode se repetir.',
+      'Em caso de dúvida, peça ajuda a quem instalou o sistema antes de mexer em preço ou estoque em lote.',
+    ],
+  },
   ajuda: {
     title: 'Ajuda & Glossário',
     what: 'Manual rápido de cada aba do painel e glossário magistral/fiscal.',
@@ -154,7 +195,10 @@ export const GLOSSARY = [
   { term: 'Portaria 344/98', def: 'Norma da ANVISA para medicamentos sujeitos a controle especial; exige retenção da receita física original ou ICP-Brasil.' },
   { term: 'Fator de Equivalência', def: 'Multiplicador usado para ajustar a pesagem de um ativo conforme sal/hidratação/teor do lote.' },
   { term: 'Ficha de Pesagem', def: 'Ordem de manipulação impressa com fórmulas, excipiente, lote de insumos, validade e conferência.' },
-  { term: 'SKU', def: 'Código interno único da apresentação do produto (ex.: FC-VITD3-60).' },
+  { term: 'SKU', def: 'Código de controle de estoque (Stock Keeping Unit). Identifica uma variação exata do produto, com cor, tamanho e apresentação (ex.: FC-VITD3-60). Serve para dar baixa no estoque, organizar mercadorias e separar pedidos. Cada variação tem o seu, e não pode se repetir.' },
+  { term: 'Modelo', def: 'Nome comercial do produto que o cliente reconhece e pesquisa (ex.: "Metabolismo Ativo 60"). Um mesmo modelo pode ter vários SKUs, um por apresentação ou variação. Não serve para controlar estoque.' },
+  { term: 'SKU ou modelo?', def: 'Regra prática: o cliente procura pelo modelo; o estoque, a venda no caixa e a nota fiscal usam o SKU. Nunca use o SKU como nome na vitrine.' },
+  { term: 'Categoria', def: 'Grupo que organiza a vitrine e o catálogo (ex.: Emagrecimento & Metabolismo). Um produto pertence a uma categoria só.' },
   { term: 'EAN', def: 'Código de barras (EAN-13) impresso no rótulo ou embalagem para leitura rápida no PDV.' },
   { term: 'NCM', def: 'Classificação fiscal de 8 dígitos da mercadoria, obrigatória na emissão de NF-e.' },
   { term: 'CFOP', def: 'Código da operação fiscal (ex.: 5102 venda dentro de MG, 6102 fora do estado).' },

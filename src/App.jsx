@@ -11,6 +11,7 @@ import { CartDrawer } from './components/CartDrawer.jsx';
 import { PageTransition } from './components/PageTransition.jsx';
 import { WhatsAppSupportWidget } from './components/WhatsAppSupportWidget.jsx';
 import { HomePage } from './pages/HomePage.jsx';
+import { ModelsPage } from './pages/ModelsPage.jsx';
 import { MegaHome } from './pages/MegaHome.jsx';
 import { MatrixLoader } from './components/PageLoaders.jsx';
 import { brand } from './config/brand.js';
@@ -28,6 +29,7 @@ const ProfilePage = lazyPage(() => import('./pages/ProfilePage.jsx'), 'ProfilePa
 const PrescriptionPage = lazyPage(() => import('./pages/PrescriptionPage.jsx'), 'PrescriptionPage');
 const DutyPage = lazyPage(() => import('./pages/DutyPage.jsx'), 'DutyPage');
 const AboutPage = lazyPage(() => import('./pages/AboutPage.jsx'), 'AboutPage');
+const ContactPage = lazyPage(() => import('./pages/ContactPage.jsx'), 'ContactPage');
 
 function PageFallback() {
   return (
@@ -126,6 +128,12 @@ export function App() {
       });
     } else if (pathname === '/receita') {
       applySeo({ title: `Acompanhar Receita — ${brand.name}`, settings });
+    } else if (pathname === '/contato') {
+      applySeo({
+        title: `Fale conosco — ${brand.name}`,
+        description: `Fale com a ${brand.name} pelo WhatsApp, telefone ou e-mail. Endereço, horário e mapa.`,
+        settings,
+      });
     } else if (pathname === '/perfil') {
       applySeo({ title: `Perfil & Tema do Site — ${brand.name}`, settings });
     } else if (pathname.startsWith('/categoria/')) {
@@ -167,12 +175,16 @@ export function App() {
     pageNode = (
       <CategoryPage currentUrl={fullPath} settings={settings} onOpenCart={() => setCartOpen(true)} />
     );
+  } else if (pathname === '/modelos-3d') {
+    pageNode = <ModelsPage />;
   } else if (pathname === '/perfil') {
     pageNode = <ProfilePage />;
   } else if (pathname === '/plantao') {
     pageNode = <DutyPage settings={settings} />;
   } else if (pathname === '/sobre') {
     pageNode = <AboutPage />;
+  } else if (pathname === '/contato') {
+    pageNode = <ContactPage />;
   } else if (pathname === '/enviar-receita' || pathname === '/receita') {
     pageNode = <PrescriptionPage defaultView={pathname === '/receita' ? 'track' : 'submit'} />;
   } else if (pathname.startsWith('/categoria/')) {

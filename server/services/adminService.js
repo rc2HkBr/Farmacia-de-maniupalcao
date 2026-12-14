@@ -3,7 +3,7 @@ import { sendTransactionalEmail } from './email.js';
 import { issueNfeForOrder } from './nfeProvider.js';
 import { releaseReservedStock } from './orders.js';
 import { expirePendingOrders } from './expiration.js';
-import { calculatePriceFromMargin, slugify, formatCentsToBRL, formatCashLine } from '../utils/formatters.js';
+import { calculatePriceFromMargin, slugify, formatCentsToBRL, formatCashLine, STORE_AREAS } from '../utils/formatters.js';
 import { brand } from '../config/brand.js';
 
 export function isInPersonOrder(order) {
@@ -40,6 +40,80 @@ export async function logAudit({ admin, action, entityType, entityId = '', befor
     [row.admin_user_id, row.admin_email, row.action, row.entity_type, row.entity_id, JSON.stringify(beforeData), JSON.stringify(afterData), row.ip_address]
   );
   return saved;
+}
+
+/** Monta o detalhe de vendas e entradas a partir da lista de pedidos. Função pura, testável. */
+export function buildSalesDetail(orders = [], now = Date.now(), dayMs = 24 * 60 * 60 * 1000) {
+  const cents = (v) => Number(v || 0);
+  const isCancelled = (o) =>
+    o.order_status === 'cancelado' || ['expired', 'cancelled', 'refunded', 'rejected'].includes(o.payment_status);
+  const isPaid = (o) => o.payment_status === 'approved';
+
+  const paid = orders.filter(isPaid);
+  const open = orders.filter((o) => !isPaid(o) && !isCancelled(o));
+
+  const entered = paid.reduce((s, o) => s + cents(o.total_cents), 0);
+  const toCollect = open.reduce((s, o) => s + cents(o.total_cents), 0);
+  const cancelledCents = orders.filter(isCancelled).reduce((s, o) => s + cents(o.total_cents), 0);
+
+  // Últimos 14 dias (inclui hoje), do mais antigo para o mais novo.
+  const days = [];
+  for (let i = 13; i >= 0; i -= 1) {
+    const start = new Date(now - i * dayMs);
+    const key = start.toISOString().slice(0, 10);
+    days.push({ date: key, count: 0, cents: 0 });
+  }
+  const dayIndex = Object.fromEntries(days.map((d, idx) => [d.date, idx]));
+  for (const o of paid) {
+    const key = new Date(o.created_at).toISOString().slice(0, 10);
+    const idx = dayIndex[key];
+    if (idx === undefined) continue;
+    days[idx].count += 1;
+    days[idx].cents += cents(o.total_cents);
+  }
+
+  const byMethod = {};
+  const byMode = { online: { count: 0, cents: 0 }, in_person: { count: 0, cents: 0 } };
+  for (const o of paid) {
+    const method = o.payment_method || 'outro';
+    if (!byMethod[method]) byMethod[method] = { count: 0, cents: 0 };
+    byMethod[method].count += 1;
+    byMethod[method].cents += cents(o.total_cents);
+    const mode = o.payment_mode === 'in_person' ? 'in_person' : 'online';
+    byMode[mode].count += 1;
+    byMode[mode].cents += cents(o.total_cents);
+  }
+
+  const recent = [...orders]
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, 40)
+    .map((o) => ({
+      order_number: o.order_number,
+      customer_name: o.customer_name || '',
+      total_cents: cents(o.total_cents),
+      payment_method: o.payment_method || '',
+      payment_mode: o.payment_mode || 'online',
+      payment_status: o.payment_status || '',
+      order_status: o.order_status || '',
+      is_unai: Boolean(o.is_unai),
+      created_at: o.created_at,
+    }));
+
+  return {
+    totals: {
+      sold_cents: entered + toCollect,
+      entered_cents: entered,
+      to_collect_cents: toCollect,
+      cancelled_cents: cancelledCents,
+      paid_count: paid.length,
+      open_count: open.length,
+      total_count: orders.length,
+    },
+    by_day: days,
+    by_method: byMethod,
+    by_mode: byMode,
+    recent_orders: recent,
+  };
 }
 
 export async function getAdminDashboardData() {
@@ -150,7 +224,11 @@ export async function getAdminDashboardData() {
   );
   const pendingReturns = returns.filter((r) => r.status === 'aberta' || r.status === 'em_analise');
 
+  // Detalhe de vendas e entradas: quanto vendeu, quanto entrou, por dia, por forma e lista de atendimentos.
+  const salesDetail = buildSalesDetail(orders, now, dayMs);
+
   return {
+    sales_detail: salesDetail,
     metrics: {
       sales_today_cents: salesTodayCents,
       sales_week_cents: salesWeekCents,
@@ -681,10 +759,15 @@ export async function saveRawMaterial(payload, admin) {
 
 export async function saveAdminProduct(payload, admin) {
   const isUpdate = Boolean(payload.id);
-  if (!payload.name || String(payload.name).trim().length < 2) {
+  // Na edição o nome é opcional (ativar/desativar ou trocar a área não reenviam o nome).
+  const hasName = payload.name !== undefined && payload.name !== null;
+  if ((!isUpdate || hasName) && (!payload.name || String(payload.name).trim().length < 2)) {
     throw new Error('Nome do produto é obrigatório.');
   }
-  const slug = slugify(payload.slug || payload.name);
+  if (payload.store_area !== undefined && payload.store_area !== '' && !STORE_AREAS.includes(payload.store_area)) {
+    throw new Error('Área da loja inválida.');
+  }
+  const slug = isUpdate && !hasName ? '' : slugify(payload.slug || payload.name);
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();
@@ -693,11 +776,13 @@ export async function saveAdminProduct(payload, admin) {
       if (!p) throw new Error('Produto não encontrado.');
       const before = { name: p.name, active: p.active, default_stock_mode: p.default_stock_mode };
       Object.assign(p, {
-        name: payload.name,
+        name: hasName ? String(payload.name).trim() : p.name,
+        store_area: payload.store_area !== undefined ? payload.store_area : p.store_area || '',
         category_id: Number(payload.category_id || p.category_id),
         supplier_id: Number(payload.supplier_id || p.supplier_id),
         description: payload.description ?? p.description,
         model: payload.model ?? p.model ?? '',
+        model_3d_url: payload.model_3d_url ?? p.model_3d_url ?? '',
         ncm: payload.ncm ?? p.ncm ?? '',
         gender: payload.gender || p.gender,
         fabric_composition: payload.fabric_composition ?? p.fabric_composition,
@@ -755,6 +840,8 @@ export async function saveAdminProduct(payload, admin) {
       manipulation_days: Number(payload.manipulation_days ?? 1),
       prescription_required: Boolean(payload.prescription_required),
       product_kind: payload.product_kind || 'formula',
+      store_area: payload.store_area || '',
+      model_3d_url: String(payload.model_3d_url || ''),
       size_chart: [{ tamanho: payload.size || '60 cápsulas', observacao: 'Apresentação padrão' }],
       weight_grams: Number(payload.weight_grams || 180),
       height_cm: Number(payload.height_cm || 10),
@@ -811,10 +898,22 @@ export async function saveAdminProduct(payload, admin) {
         featured = COALESCE($3, featured),
         default_stock_mode = COALESCE($4, default_stock_mode),
         model = COALESCE($6, model),
+        model_3d_url = COALESCE($9, model_3d_url),
         ncm = COALESCE($7, ncm),
+        store_area = COALESCE($8, store_area),
         updated_at = NOW()
        WHERE id = $5 RETURNING *`,
-      [payload.name, payload.active, payload.featured, payload.default_stock_mode, payload.id, payload.model ?? null, payload.ncm ?? null]
+      [
+        hasName ? String(payload.name).trim() : null,
+        payload.active ?? null,
+        payload.featured ?? null,
+        payload.default_stock_mode ?? null,
+        payload.id,
+        payload.model ?? null,
+        payload.ncm ?? null,
+        payload.store_area ?? null,
+        payload.model_3d_url ?? null,
+      ]
     );
     if (Array.isArray(payload.variants)) {
       for (const v of payload.variants) {
@@ -836,8 +935,8 @@ export async function saveAdminProduct(payload, admin) {
   }
 
   const [created] = await query(
-    `INSERT INTO products (category_id, supplier_id, name, slug, description, gender, fabric_composition, care_instructions, active_ingredients, pharmaceutical_form, dosage, posology, contraindications, manipulation_days, prescription_required, product_kind, weight_grams, height_cm, width_cm, length_cm, default_stock_mode, active, featured, is_new, model, ncm)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,10,6,6,$18,TRUE,$19,TRUE,$20,$21) RETURNING *`,
+    `INSERT INTO products (category_id, supplier_id, name, slug, description, gender, fabric_composition, care_instructions, active_ingredients, pharmaceutical_form, dosage, posology, contraindications, manipulation_days, prescription_required, product_kind, weight_grams, height_cm, width_cm, length_cm, default_stock_mode, active, featured, is_new, model, ncm, store_area)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,10,6,6,$18,TRUE,$19,TRUE,$20,$21,$22) RETURNING *`,
     [
       Number(payload.category_id || 1),
       Number(payload.supplier_id || 1),
@@ -860,8 +959,13 @@ export async function saveAdminProduct(payload, admin) {
       Boolean(payload.featured),
       String(payload.model || ''),
       String(payload.ncm || ''),
+      String(payload.store_area || ''),
     ]
   );
+
+  if (payload.model_3d_url) {
+    await query('UPDATE products SET model_3d_url = $1 WHERE id = $2', [String(payload.model_3d_url), created.id]);
+  }
 
   await query(
     `INSERT INTO product_variants (product_id, sku, supplier_sku, color_name, color_hex, size, stock_mode, stock_qty, status, cost_cents, price_cents, lead_time_min_days, lead_time_max_days, ean)
@@ -927,6 +1031,19 @@ export async function getAdminSettingsAndMarketing() {
 
 export async function updateAdminSettingsAction(payload, admin) {
   const { action } = payload;
+
+  if (action === 'update_home_featured') {
+    const { parseFeaturedIds } = await import('../db/catalogRepo.js');
+    const list = parseFeaturedIds(payload.product_ids);
+    const ids = JSON.stringify(list);
+    if (!hasDatabaseUrl()) {
+      getLocalStore().store_settings.home_featured_product_ids = ids;
+    } else {
+      await query('UPDATE store_settings SET home_featured_product_ids = $1 WHERE id = 1', [ids]);
+    }
+    await logAudit({ admin, action, entityType: 'settings', afterData: { product_ids: list } });
+    return getAdminSettingsAndMarketing();
+  }
 
   if (!hasDatabaseUrl()) {
     const store = getLocalStore();

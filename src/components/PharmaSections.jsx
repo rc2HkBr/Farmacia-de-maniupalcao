@@ -283,29 +283,16 @@ export function SocialHighlights({ content }) {
   );
 }
 
-// Vídeo da própria loja: começa sozinho (mudo, em loop) quando aparece na
-// tela e pausa quando sai. Os controles ficam visíveis para ligar o som.
+// Vídeo da própria loja: começa sozinho (mudo, em loop) e segue tocando
+// continuamente, sem pausar ao rolar a página. Os controles ficam visíveis para ligar o som.
 function LocalVideo({ item, onPlay }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return undefined;
+    if (!video) return;
     video.muted = true;
-    const play = () => video.play?.().catch(() => {});
-    if (typeof IntersectionObserver === 'undefined') {
-      play();
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) play();
-        else video.pause?.();
-      },
-      { threshold: 0.35 }
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
+    video.play?.().catch(() => {});
   }, [item.video]);
 
   return (

@@ -1,3 +1,4 @@
+import { canAccess } from '../../server/services/adminPermissions.js';
 import { authenticateAdminRequest } from '../../server/services/adminAuth.js';
 import { previewSupplierCsvImport, applySupplierCsvImport } from '../../server/services/supplierSync.js';
 import { logAudit } from '../../server/services/adminService.js';
@@ -8,6 +9,7 @@ export default async function handler(req, res) {
 
   const admin = await authenticateAdminRequest(req);
   if (!admin) return sendJson(res, 401, { error: 'Não autorizado.' });
+  if (!canAccess(admin, 'import')) return sendJson(res, 403, { error: 'Sem permissão para esta área.' });
 
   try {
     const body = readJsonBody(req);

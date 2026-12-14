@@ -1,5 +1,5 @@
 import { hasDatabaseUrl, query, getLocalStore } from './client.js';
-import { calculateKitDiscountCents, normalizeText, sanitizeProductForPublic, versionAssetUrl } from '../utils/formatters.js';
+import { calculateKitDiscountCents, normalizeText, sanitizeProductForPublic, STORE_AREAS, versionAssetUrl } from '../utils/formatters.js';
 import { brand, brandHelpers, digits } from '../config/brand.js';
 
 function sortProducts(list, sortKey = 'relevancia') {
@@ -31,6 +31,7 @@ function applyCatalogFilters(publicProducts, filters = {}) {
     size,
     color,
     stockMode,
+    area,
     minPriceCents,
     maxPriceCents,
     q,
@@ -45,6 +46,7 @@ function applyCatalogFilters(publicProducts, filters = {}) {
 
   const filtered = publicProducts.filter((product) => {
     if (category && product.category_slug !== category) return false;
+    if (area && STORE_AREAS.includes(area) && product.store_area !== area) return false;
     if (gender && product.gender !== gender && product.gender !== 'unissex') return false;
     if (featured === true && !product.featured) return false;
     if (isNew === true && !product.is_new) return false;
@@ -104,6 +106,29 @@ export async function getPublicSettings() {
   return sanitizeSettings(rows[0]);
 }
 
+/** Lista ordenada de IDs de produtos em destaque na home (aceita JSON ou array). */
+export function parseFeaturedIds(raw) {
+  let list = raw;
+  if (typeof raw === 'string') {
+    try {
+      list = JSON.parse(raw || '[]');
+    } catch {
+      list = [];
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const ids = [];
+  for (const v of list) {
+    const n = Number(v);
+    if (Number.isInteger(n) && n > 0 && !seen.has(n)) {
+      seen.add(n);
+      ids.push(n);
+    }
+  }
+  return ids.slice(0, 24);
+}
+
 function sanitizeSettings(s) {
   return {
     store_name: s.store_name || brand.name,
@@ -123,6 +148,7 @@ function sanitizeSettings(s) {
     support_hours: s.support_hours || brand.hours.full,
     announcement_text: s.announcement_text || '',
     pix_discount_bps: Number(s.pix_discount_bps ?? 0),
+    home_featured_product_ids: parseFeaturedIds(s.home_featured_product_ids),
     max_installments: Number(s.max_installments ?? 3),
     no_interest_installments: Number(s.no_interest_installments ?? 3),
     min_installment_cents: Number(s.min_installment_cents ?? 3000),

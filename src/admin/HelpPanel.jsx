@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { HELP_SECTIONS, GLOSSARY } from './helpContent.js';
+import { AdminPageHero } from './AdminPageHero.jsx';
 
 function normalize(text) {
   return String(text || '')
@@ -28,15 +29,13 @@ export function HelpPanel() {
 
   return (
     <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <AdminPageHero
+        kicker="Suporte"
+        title="Ajuda & Glossário do Painel"
+        sub={`${sections.length} guias · ${glossary.length} termos`}
+        id="hero-help"
+      />
       <div className="admin-panel" style={{ display: 'grid', gap: '0.65rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <h1 className="display-heading" style={{ fontSize: '1.6rem', margin: 0 }}>
-            Ajuda &amp; Glossário do Painel
-          </h1>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {sections.length} guias · {glossary.length} termos
-          </span>
-        </div>
         <label htmlFor="admin-help-search" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
           Buscar no manual ou glossário
         </label>

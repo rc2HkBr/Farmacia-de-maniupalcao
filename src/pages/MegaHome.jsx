@@ -207,7 +207,7 @@ function HeroCarousel({ slides }) {
           <div className="mega-slide__media">
             {s.video && i === index ? (
               <>
-                <video src={s.video} poster={s.image} autoPlay={!prefersReducedMotion} muted playsInline />
+                <video src={s.video} poster={s.image} autoPlay={!prefersReducedMotion} muted loop playsInline />
               </>
             ) : (
               <img src={s.image} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} />
@@ -290,6 +290,16 @@ export function MegaHome({ onOpenCart }) {
   const mapsQuery = encodeURIComponent(`${brand.name}, ${brandHelpers.streetLine}, ${brand.address.city} - ${brand.address.uf}`);
 
   const bySales = [...catalog].sort((a, b) => Number(b.sales_count || 0) - Number(a.sales_count || 0));
+  // Destaques escolhidos no admin (na ordem definida lá). Sem escolha, usa os mais vendidos.
+  const featuredIds = Array.isArray(settings.home_featured_product_ids) ? settings.home_featured_product_ids : [];
+  const featuredProducts = featuredIds.map((id) => catalog.find((p) => Number(p.id) === Number(id))).filter(Boolean);
+  // Com poucos escolhidos, completa até 5 com os mais vendidos para a prateleira não ficar vazia.
+  const SHELF_MIN = 5;
+  const salesShelf = featuredProducts.length
+    ? featuredProducts.length >= SHELF_MIN
+      ? featuredProducts
+      : [...featuredProducts, ...bySales.filter((p) => !featuredProducts.includes(p))].slice(0, SHELF_MIN)
+    : bySales.slice(0, 10);
   const deals = catalog.filter((p) => Number(p.compare_at_price_cents) > Number(p.min_price_cents));
   const inCats = (...slugs) => catalog.filter((p) => slugs.includes(p.category_slug));
   const beauty = inCats('dermocosmeticos', 'queda-capilar');
@@ -400,7 +410,7 @@ export function MegaHome({ onOpenCart }) {
         </div>
       </section>
 
-      <Shelf id="mais-vendidos" eyebrow={`Os favoritos de ${brand.address.city}`} title="Mais vendidos" href="/catalogo?ordenar=mais_vendidos" products={bySales.slice(0, 10)} cardProps={cardProps} />
+      <Shelf id="mais-vendidos" eyebrow={`Os favoritos de ${brand.address.city}`} title="Mais vendidos" href="/catalogo?ordenar=mais_vendidos" products={salesShelf} cardProps={cardProps} />
 
       {brand.copy.preparation?.steps?.length ? (
         <PreparationFlow preparation={brand.copy.preparation} compact aboutHref="/sobre#sobre-videos" />

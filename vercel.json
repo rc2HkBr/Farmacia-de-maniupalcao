@@ -110,5 +110,9 @@
       "source": "/((?!api/|assets/|manifest\\.webmanifest|sw\\.js|offline\\.html|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
 }

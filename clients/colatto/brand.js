@@ -20,7 +20,7 @@ export default {
   wordmark: 'COLATTO', // texto do logo tipográfico (header, footer, admin, favicon)
   legalName: 'Floriano Antonio Ratkiewicz Ltda – ME',
   cnpj: '15.515.874/0001-59',
-  segment: 'Manipulação, homeopatia e drogaria',
+  segment: 'Manipulação e homeopatia',
   foundedYear: 2012,
 
   // Web
@@ -74,24 +74,24 @@ export default {
     heroTitle: { lead: 'Sua farmácia de', emphasis: 'manipulação em Unaí.' },
     metaTitle: 'Farmácia Colatto — Manipulação em Unaí-MG',
     metaDescription:
-      'Farmácia Colatto: qualidade, respeito e segurança em manipulação, homeopatia e drogaria em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
+      'Farmácia Colatto: qualidade, respeito e segurança em manipulação e homeopatia em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
     ogTitle: 'Farmácia Colatto — Fórmulas feitas para o seu corpo',
     ogDescription:
       'Manipulação sob medida, controle de qualidade e acompanhamento farmacêutico em Unaí-MG.',
     // Linha acima do título da home
-    kicker: 'Manipulação, homeopatia e drogaria · Unaí-MG',
+    kicker: 'Manipulação e homeopatia · Unaí-MG',
     // Parágrafo do hero da home
     heroIntro:
       'Envie uma foto ou PDF da receita. A equipe farmacêutica confere seu pedido e envia o orçamento pelo WhatsApp para você aprovar.',
     // Texto curto do rodapé
     footerBlurb:
-      'Qualidade, respeito e segurança em manipulação, homeopatia e drogaria em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
+      'Qualidade, respeito e segurança em manipulação e homeopatia em Unaí-MG. Fórmulas personalizadas, atendimento especializado e entrega rápida.',
     // Seção "Sobre" da home (opcional: remova `about` para esconder a seção)
     about: {
       eyebrow: 'Desde 2012',
       title: 'Referência regional em manipulação',
       paragraphs: [
-        'Localizada no coração de Unaí-MG, na Rua São José, a Farmácia Colatto é referência regional em manipulação, homeopatia e drogaria. Desde 2012, atuamos com o compromisso de oferecer soluções personalizadas para a saúde e o bem-estar de cada cliente, unindo rigor técnico, respeito e segurança em cada fórmula desenvolvida.',
+        'Localizada no coração de Unaí-MG, na Rua São José, a Farmácia Colatto é referência regional em manipulação e homeopatia. Desde 2012, atuamos com o compromisso de oferecer soluções personalizadas para a saúde e o bem-estar de cada cliente, unindo rigor técnico, respeito e segurança em cada fórmula desenvolvida.',
         'Nossa equipe altamente qualificada garante um atendimento próximo e humanizado. Além de medicamentos manipulados, homeopáticos, suplementos e dermocosméticos, oferecemos praticidade com estacionamento próprio e serviço de entrega. Na Farmácia Colatto, sua saúde é tratada com a qualidade e a confiança que você merece.',
       ],
       highlights: [

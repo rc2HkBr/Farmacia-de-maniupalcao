@@ -1,8 +1,37 @@
 import crypto from 'node:crypto';
 import { brand, brandHelpers } from '../config/brand.js';
+import { readIntegrationSecret } from './integrationSecrets.js';
 
-function getAccessToken() {
+/** Token do painel (Integrações) tem prioridade; a variável de ambiente do deploy é reserva. */
+async function getAccessToken() {
+  const fromPanel = (await readIntegrationSecret('mercadopago', 'access_token')).trim();
+  if (fromPanel) return fromPanel;
   return process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() || '';
+}
+
+/** Usado pelo webhook: assinatura do painel ou, na falta, a variável de ambiente. */
+export async function getWebhookSecret() {
+  const fromPanel = (await readIntegrationSecret('mercadopago', 'webhook_secret')).trim();
+  if (fromPanel) return fromPanel;
+  return process.env.MERCADOPAGO_WEBHOOK_SECRET?.trim() || '';
+}
+
+/** Testa o token chamando a API do Mercado Pago. Não grava nada. */
+export async function testMercadoPagoConnection() {
+  const token = await getAccessToken();
+  if (!token) return { ok: false, error: 'Cole o Access Token antes de testar.' };
+  const res = await fetch('https://api.mercadopago.com/users/me', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return { ok: false, error: data?.message || 'Token recusado pelo Mercado Pago.' };
+  }
+  return {
+    ok: true,
+    nickname: data.nickname || '',
+    environment: token.startsWith('TEST-') ? 'teste' : 'produção',
+  };
 }
 
 function getWebhookBaseUrl() {
@@ -35,8 +64,8 @@ export async function createMercadoPagoPayment({
   paymentMethodId = '',
   issuerId = '',
 }) {
-  const token = getAccessToken();
-  const amount = Number((order.total_cents / 100).toFixed(2));
+  const token = await getAccessToken();
+  const amount =Number((order.total_cents / 100).toFixed(2));
   const pixExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
   const boletoExpiresAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
 
@@ -190,7 +219,7 @@ export async function createMercadoPagoPayment({
 }
 
 export async function fetchMercadoPagoPaymentStatus(mpPaymentId) {
-  const token = getAccessToken();
+  const token = await getAccessToken();
   if (!token) {
     return null;
   }

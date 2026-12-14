@@ -1,11 +1,15 @@
+import { canAccess } from '../../server/services/adminPermissions.js';
 import { authenticateAdminRequest } from '../../server/services/adminAuth.js';
 import { getIntegrationStatus, saveIntegrationValues } from '../../server/services/integrationSecrets.js';
+import { testMercadoPagoConnection } from '../../server/services/mercadoPago.js';
+import { testMelhorEnvioConnection } from '../../server/services/melhorEnvio.js';
 import { sendJson, methodNotAllowed, getQuery, readJsonBody } from '../../server/utils/http.js';
 
 // Painel de integrações. Nunca devolve chaves em texto: só se estão configuradas e os últimos 4 caracteres.
 export default async function handler(req, res) {
   const admin = await authenticateAdminRequest(req);
   if (!admin) return sendJson(res, 401, { error: 'Não autorizado.' });
+  if (!canAccess(admin, 'integrations')) return sendJson(res, 403, { error: 'Sem permissão para esta área.' });
 
   try {
     if (req.method === 'GET') {
@@ -14,6 +18,14 @@ export default async function handler(req, res) {
     }
     if (req.method === 'POST') {
       const body = readJsonBody(req);
+      if (body.action === 'test_mercadopago') {
+        const result = await testMercadoPagoConnection();
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (body.action === 'test_melhorenvio') {
+        const result = await testMelhorEnvioConnection();
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
       const provider = body.provider || 'mercadolivre';
       const changed = await saveIntegrationValues(provider, body.values || {}, admin);
       return sendJson(res, 200, { ok: true, changed, keys: await getIntegrationStatus(provider) });

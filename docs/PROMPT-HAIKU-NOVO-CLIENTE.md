@@ -1,7 +1,7 @@
-# Prompt master — cadastrar um cliente novo (para o Claude Haiku)
+# Prompt master — cadastrar um cliente novo (para o modelo Haiku)
 
 Copie **tudo** que está entre as linhas `=====` abaixo, troque o bloco
-**DADOS DO CLIENTE** pelos dados reais e cole numa sessão do Claude Code
+**DADOS DO CLIENTE** pelos dados reais e cole numa sessão do assistente de código
 aberta nesta pasta, com o modelo Haiku. Um cliente por sessão.
 
 =====================================================================

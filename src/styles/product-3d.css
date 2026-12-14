@@ -167,3 +167,149 @@
     transition: none;
   }
 }
+
+/* Modelo 3D cadastrado no produto (.glb) */
+.glb-viewer {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(circle at 50% 40%, var(--surface) 0%, var(--surface-secondary) 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.glb-viewer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.glb-viewer-stage {
+  position: relative;
+  min-height: 0;
+}
+
+.glb-viewer-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.glb-viewer-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.glb-viewer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+
+
+/* Página pública Modelos 3D */
+.models-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.models-head {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.models-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.models-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  color: var(--accent);
+}
+
+.models-head p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.models-msg {
+  color: var(--muted);
+}
+
+.models-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.models-card {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.models-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.models-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.5rem;
+}
+
+.models-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.15rem 0.45rem;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.models-card strong {
+  font-size: 0.95rem;
+}
+
+.models-cta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.models-card:hover .models-cta {
+  color: var(--accent);
+}

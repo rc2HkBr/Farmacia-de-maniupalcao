@@ -18,9 +18,11 @@
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
+    "@gravity-ui/icons": "^2.24.1",
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/blob": "^2.9.0",
     "@vitejs/plugin-react": "^4.7.0",
     "motion": "^14.14.0",
     "pg": "^8.23.1",

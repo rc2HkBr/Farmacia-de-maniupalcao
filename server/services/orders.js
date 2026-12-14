@@ -139,10 +139,18 @@ export async function createOrderAndPayment(payload) {
   const cleanPhone = onlyDigits(customer.phone);
   const cleanCpf = onlyDigits(customer.cpf);
 
+  // Pedido combinado pelo WhatsApp (sacola rápida): só nome e WhatsApp são obrigatórios.
+  // E-mail e CPF continuam validados quando informados.
+  const isWhatsAppArranged = String(payment.method || '').trim() === 'whatsapp_arrange';
+
   if (cleanName.length < 3) throw new Error('Informe seu nome completo.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Informe um e-mail válido.');
+  if ((cleanEmail || !isWhatsAppArranged) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Informe um e-mail válido.');
+  }
   if (cleanPhone.length < 10 || cleanPhone.length > 11) throw new Error('Informe um celular/WhatsApp com DDD.');
-  if (!validateCPF(cleanCpf)) throw new Error('CPF inválido. Verifique os dígitos.');
+  if ((cleanCpf || !isWhatsAppArranged) && !validateCPF(cleanCpf)) {
+    throw new Error('CPF inválido. Verifique os dígitos.');
+  }
 
   const cleanCep = onlyDigits(shipping.cep);
   if (cleanCep.length !== 8) throw new Error('CEP de entrega inválido.');
@@ -327,8 +335,9 @@ export async function createOrderAndPayment(payload) {
     customer_name: cleanName,
     customer_email: cleanEmail,
     customer_phone: cleanPhone,
-    customer_cpf_encrypted: encryptSensitive(cleanCpf),
-    customer_cpf_hash: hashSensitive(cleanCpf),
+    // Sem CPF, os campos ficam vazios: um hash de texto vazio juntaria pedidos de clientes diferentes.
+    customer_cpf_encrypted: cleanCpf ? encryptSensitive(cleanCpf) : '',
+    customer_cpf_hash: cleanCpf ? hashSensitive(cleanCpf) : '',
     customer_cpf_last4: cleanCpf.slice(-4),
     marketing_opt_in: Boolean(customer.marketing_opt_in),
     shipping_cep: cleanCep,

@@ -12,6 +12,7 @@ export async function generateSitemapXml(baseUrl = process.env.PUBLIC_BASE_URL |
     { path: '/enviar-receita', priority: '0.9' },
     { path: '/receita', priority: '0.7' },
     { path: '/rastrear', priority: '0.6' },
+    { path: '/contato', priority: '0.6' },
     { path: '/trocas', priority: '0.6' },
     { path: '/politica-de-trocas', priority: '0.5' },
     { path: '/privacidade', priority: '0.4' },

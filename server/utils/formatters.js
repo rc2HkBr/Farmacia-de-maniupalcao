@@ -179,6 +179,18 @@ export function calculateKitDiscountCents(items = []) {
  * Converte um produto + variações para a visão pública, removendo estritamente
  * qualquer dado sensível de custo, margem ou código interno de fornecedor.
  */
+// As três áreas do cabeçalho da loja.
+export const STORE_AREAS = ['farmacia', 'manipulacao', 'homeopatia'];
+
+// Área escolhida no admin; sem escolha, deduz pelo tipo do produto.
+export function resolveStoreArea(product = {}) {
+  if (STORE_AREAS.includes(product.store_area)) return product.store_area;
+  const kind = product.product_kind || 'formula';
+  if (kind === 'homeopatia' || kind === 'floral') return 'homeopatia';
+  if (kind === 'formula' || kind === 'dermocosmetico') return 'manipulacao';
+  return 'farmacia';
+}
+
 export function sanitizeProductForPublic(product, variants = [], images = []) {
   const activeVariants = variants.filter((v) => v.active !== false);
   const availableVariants = activeVariants.filter(
@@ -217,6 +229,7 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     slug: product.slug,
     description: product.description,
     short_description: product.short_description || '',
+    model_3d_url: product.model_3d_url || '',
     gender: product.gender,
     tags: Array.isArray(product.tags) ? product.tags : [],
     fabric_composition: product.active_ingredients || product.fabric_composition,
@@ -230,6 +243,7 @@ export function sanitizeProductForPublic(product, variants = [], images = []) {
     manipulation_days: Number(product.manipulation_days || 0),
     prescription_required: Boolean(product.prescription_required),
     product_kind: product.product_kind || 'formula',
+    store_area: resolveStoreArea(product),
     ean: product.ean || '',
     regulatory_note:
       product.regulatory_note || 'Produto manipulado. Uso sob orientação de profissional habilitado.',

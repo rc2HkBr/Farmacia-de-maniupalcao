@@ -2,6 +2,7 @@ import { getPublicSettings } from '../db/catalogRepo.js';
 import { hasDatabaseUrl, query, getLocalStore } from '../db/client.js';
 import { onlyDigits, formatCep } from '../utils/formatters.js';
 import { brand, brandHelpers, digits } from '../config/brand.js';
+import { getMelhorEnvioToken } from './melhorEnvio.js';
 
 const STATE_ZONE_RATES = {
   // Tabela de contingência quando provedor externo (Melhor Envio / SuperFrete / Correios) estiver indisponível
@@ -164,10 +165,11 @@ function consolidatePackage(items = []) {
 }
 
 async function queryExternalCorreiosProvider({ originCep, destCep, pkg }) {
-  const token = process.env.MELHOR_ENVIO_TOKEN || process.env.SUPERFRETE_TOKEN;
+  const melhorToken = await getMelhorEnvioToken();
+  const token = melhorToken || process.env.SUPERFRETE_TOKEN;
   if (!token) return null;
 
-  const isSuperFrete = Boolean(process.env.SUPERFRETE_TOKEN && !process.env.MELHOR_ENVIO_TOKEN);
+  const isSuperFrete = Boolean(!melhorToken && process.env.SUPERFRETE_TOKEN);
   const endpoint = isSuperFrete
     ? 'https://api.superfrete.com/api/v0/calculator'
     : 'https://melhorenvio.com.br/api/v2/me/shipment/calculate';

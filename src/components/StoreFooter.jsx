@@ -77,6 +77,7 @@ export function StoreFooter({ settings = {} }) {
               <h3>Receita & Ajuda</h3>
               <ul>
                 <li><a href="/sobre">Sobre nós</a></li>
+                <li><a href="/contato">Fale conosco</a></li>
                 <li><a href="/enviar-receita">Enviar receita</a></li>
                 <li><a href="/rastrear">Acompanhar orçamento</a></li>
                 <li><a href="/trocas">Trocas e devoluções</a></li>
@@ -111,11 +112,11 @@ export function StoreFooter({ settings = {} }) {
                 href="https://rc2kakui.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Desenvolvido por RC2. Conheça nosso trabalho, abre em nova aba"
+                aria-label="Desenvolvido por Rc2 GameStudio. Conheça nosso trabalho, abre em nova aba"
               >
-                <span className="t-shimmer" data-text="Desenvolvido por RC2">Desenvolvido por RC2</span>
+                <span className="t-shimmer" data-text="Desenvolvido por Rc2 GameStudio">Desenvolvido por Rc2 GameStudio</span>
                 <span className="studio-logo-shimmer">
-                  <img src="/brand/rc2-logo.png" alt="RC2" width="150" height="84" loading="lazy" />
+                  <img src="/brand/rc2-logo.png" alt="Rc2 GameStudio" width="150" height="84" loading="lazy" />
                 </span>
                 <small className="t-shimmer" data-text="Conheça nosso trabalho">Conheça nosso trabalho</small>
               </a>

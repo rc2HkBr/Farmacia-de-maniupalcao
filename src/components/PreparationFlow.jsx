@@ -70,8 +70,7 @@ export function PreparationFlow({ preparation, compact = false, aboutHref }) {
             frameClassName="prep-video-frame"
             preload={preparation.autoplay === true ? 'metadata' : 'none'}
             autoPlay={preparation.autoplay === true}
-            playInView
-            onEnded={() => setActive((i) => (i + 1) % steps.length)}
+            loop
             soundToggle={preparation.sound === true}
             ariaLabel={`${current.number}. ${current.title}`}
           />

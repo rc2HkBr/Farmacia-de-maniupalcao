@@ -9,6 +9,15 @@
         "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; CLIENT=colatto npx vite --port 5241"
       ],
       "port": 5241
+    },
+    {
+      "name": "nutrishop-ref",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-lc",
+        "export NVM_DIR=\"$HOME/.nvm\"; . \"$NVM_DIR/nvm.sh\"; cd \"$HOME/Documents/clientes/nutrishop-unai\" && npx vite --host 127.0.0.1 --port 5260 --strictPort"
+      ],
+      "port": 5260
     }
   ]
 }

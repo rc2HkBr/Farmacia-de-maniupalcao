@@ -17,6 +17,7 @@ import {
   triggerErrorShake,
 } from '../utils/format.js';
 import { Product3DViewer } from '../components/Product3DViewer.jsx';
+import { GlbModelViewer } from '../components/GlbModelViewer.jsx';
 import { hasPackaging } from '../three/packagingCatalog.js';
 import '../styles/product-3d.css';
 
@@ -132,6 +133,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
   const isUnaiVariant = selectedVariant?.stock_mode === 'pronta_entrega_unai';
   const prescriptionRequired = Boolean(product.prescription_required);
   const has3d = hasPackaging(product.slug);
+  const hasGlb = Boolean(product.model_3d_url);
 
   const handleSelectVariant = (vid) => setSelectedVariantId(Number(vid));
 
@@ -228,7 +230,16 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
             <Breadcrumbs.Item>{product.name}</Breadcrumbs.Item>
           </Breadcrumbs>
 
-          {view3d ? (
+          {view3d && hasGlb ? (
+            <GlbModelViewer
+              url={product.model_3d_url}
+              name={product.name}
+              onClose={() => {
+                setView3d(false);
+                requestAnimationFrame(() => toggle3dRef.current?.focus({ preventScroll: true }));
+              }}
+            />
+          ) : view3d ? (
             <Product3DViewer
               slug={product.slug}
               name={product.name}
@@ -266,7 +277,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
                 />
               </div>
             </PageTransitionShared>
-              {has3d ? (
+              {has3d || hasGlb ? (
                 <button
                   type="button"
                   ref={toggle3dRef}
@@ -771,8 +782,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
       </div>
 
       {/* Modal HeroUI v3 com informações da fórmula */}
-      <Modal isOpen={infoModalOpen} onOpenChange={setInfoModalOpen}>
-        <Modal.Backdrop>
+      <Modal.Backdrop isOpen={infoModalOpen} onOpenChange={setInfoModalOpen}>
           <Modal.Container size="lg" placement="center">
             <Modal.Dialog className="rounded-sm border border-[var(--border-strong)] bg-[var(--bg-primary)]">
               <Modal.Header className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -818,8 +828,7 @@ export function ProductPage({ slug, settings = {}, onOpenCart, onProductLoaded }
               </Modal.Body>
             </Modal.Dialog>
           </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      </Modal.Backdrop>
     </div>
   );
 }

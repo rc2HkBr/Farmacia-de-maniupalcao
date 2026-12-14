@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Button, Card, Chip } from '@heroui/react';
 import { formatBRL, showToast } from '../utils/format.js';
 import { brand } from '../config/brand.js';
+import { AdminPageHero } from './AdminPageHero.jsx';
 
 async function adminFetch(url, options = {}) {
   const res = await fetch(url, {
@@ -33,6 +34,19 @@ const STATUS_FILTERS = [
   { id: 'entregue', label: 'Entregues' },
   { id: 'cancelada', label: 'Canceladas' },
 ];
+
+/** "há 5 min", "há 2 h", "há 3 dias" — para a fila ficar fácil de priorizar. */
+function timeAgo(value) {
+  const diffMs = Date.now() - new Date(value).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 0) return 'agora';
+  const min = Math.round(diffMs / 60000);
+  if (min < 1) return 'agora há pouco';
+  if (min < 60) return `há ${min} min`;
+  const hours = Math.round(min / 60);
+  if (hours < 24) return `há ${hours} h`;
+  const days = Math.round(hours / 24);
+  return `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
+}
 
 function emptyQuoteLine() {
   return {
@@ -206,9 +220,7 @@ export function PrescriptionPanel() {
 
   return (
     <div>
-      <h1 className="display-heading" style={{ fontSize: '2rem', marginBottom: '0.35rem' }}>
-        Receitas &amp; Orçamentos ({counts.total || list.length})
-      </h1>
+      <AdminPageHero kicker="Farmácia" title={`Receitas (${counts.total || list.length})`} id="hero-prescriptions" />
       <p style={{ marginTop: 0, marginBottom: '1rem', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
         Fila de receitas enviadas pelo site. Confira a prescrição, monte o orçamento linha a linha
         com custo/margem, gere o link de pagamento e envie no WhatsApp antes de manipular.
@@ -259,45 +271,43 @@ export function PrescriptionPanel() {
           ) : null}
 
           {list.map((item) => (
-            <button
+            <Card
               key={item.id}
-              type="button"
-              className="rx-admin-card"
-              style={{
-                textAlign: 'left',
-                cursor: 'pointer',
-                borderColor: prescription?.id === item.id ? 'var(--accent-primary)' : undefined,
-              }}
-              onClick={() => openPrescription(item.id)}
+              className={`rx-admin-card rx-st-${item.status}${prescription?.id === item.id ? ' is-selected' : ''}`}
             >
-              <div className="rx-admin-card-head">
-                <strong>{item.protocol}</strong>
-                <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
-                  {item.is_controlled ? (
-                    <Chip size="sm" variant="soft" color="danger">
-                      Controlado
-                    </Chip>
-                  ) : null}
-                  <Chip size="sm" variant="soft" color={item.status === 'recebida' ? 'warning' : 'success'}>
-                    {item.status_label}
-                  </Chip>
-                </div>
-              </div>
-              <div className="rx-admin-card-body" style={{ paddingTop: '0.6rem' }}>
-                <div style={{ fontSize: '0.82rem' }}>
-                  <strong>{item.customer_name}</strong> · {item.customer_phone}
-                </div>
-                <div className="rx-admin-meta">
-                  <span>Paciente: <b>{item.patient_name || '—'}</b></span>
-                  <span>Cidade: <b>{item.city || '—'}</b></span>
-                  <span>Arquivos: <b>{item.files_count}</b></span>
-                  <span>Orçamento: <b>{formatBRL(item.quoted_total_cents)}</b></span>
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-                  Recebida em {new Date(item.created_at).toLocaleString('pt-BR')}
-                </div>
-              </div>
-            </button>
+              <button type="button" className="rx-card-hit" onClick={() => openPrescription(item.id)}>
+                <Card.Content className="rx-admin-card-body">
+                  <div className="rx-card-top">
+                    <span className="rx-card-protocol">{item.protocol}</span>
+                    <div className="rx-card-chips">
+                      {item.is_controlled ? (
+                        <Chip size="sm" variant="soft" color="danger">
+                          Controlado
+                        </Chip>
+                      ) : null}
+                      <Chip size="sm" variant="soft" color={item.status === 'recebida' ? 'warning' : 'success'}>
+                        {item.status_label}
+                      </Chip>
+                    </div>
+                  </div>
+                  <div className="rx-card-name">
+                    <strong>{item.customer_name}</strong>
+                    <span>{item.customer_phone}</span>
+                  </div>
+                  <div className="rx-card-facts">
+                    <span>{item.patient_name || 'Paciente não informado'}</span>
+                    {item.city ? <span>{item.city}</span> : null}
+                    <span>{item.files_count} arquivo(s)</span>
+                  </div>
+                  <div className="rx-card-foot">
+                    <span className="rx-admin-when" title={new Date(item.created_at).toLocaleString('pt-BR')}>
+                      {timeAgo(item.created_at)}
+                    </span>
+                    <strong className="rx-card-total">{formatBRL(item.quoted_total_cents)}</strong>
+                  </div>
+                </Card.Content>
+              </button>
+            </Card>
           ))}
         </div>
 
@@ -383,8 +393,9 @@ export function PrescriptionPanel() {
                         ) : (
                           <iframe src={file.file_url} title={file.filename} />
                         )}
-                        <div style={{ fontSize: '0.7rem', padding: '0.3rem 0.5rem', color: 'var(--text-secondary)' }}>
-                          {file.filename}
+                        <div className="rx-file-caption">
+                          <span>{file.filename}</span>
+                          <a href={file.file_url} download={file.filename}>Baixar arquivo</a>
                         </div>
                       </div>
                     ))}
@@ -393,9 +404,10 @@ export function PrescriptionPanel() {
               </div>
 
               <div className="rx-quote-form">
-                <strong style={{ fontSize: '0.8rem' }}>
-                  Itens do orçamento (ativo/dose · excipiente · cápsula · custo · margem bps → preço em centavos)
-                </strong>
+                <div className="rx-quote-head">
+                  <strong>Itens do orçamento</strong>
+                  <span>Informe ativo, excipiente e forma. Custo e margem definem o preço sozinhos.</span>
+                </div>
                 {form.quote_items.map((line, index) => (
                   <div
                     key={index}
@@ -588,9 +600,24 @@ export function PrescriptionPanel() {
                   <Button type="button" variant="primary" isDisabled={saving} onPress={() => handleSave()}>
                     {saving ? 'Salvando…' : 'Salvar orçamento'}
                   </Button>
+                  {selected.prescription.status === 'recebida' ? (
+                    <Button type="button" variant="secondary" isDisabled={saving} onPress={() => handleSave('em_analise')}>
+                      Iniciar checagem da receita
+                    </Button>
+                  ) : null}
                   <Button type="button" variant="secondary" isDisabled={saving} onPress={handleSendQuote}>
                     Aprovar orçamento e gerar link
                   </Button>
+                  {selected.prescription.status === 'aprovada' ? (
+                    <Button type="button" variant="primary" isDisabled={saving} onPress={() => handleSave('em_manipulacao')}>
+                      Mandar para manipulação
+                    </Button>
+                  ) : null}
+                  {selected.prescription.status === 'em_manipulacao' ? (
+                    <Button type="button" variant="primary" isDisabled={saving} onPress={() => handleSave('pronta')}>
+                      Marcar como pronta
+                    </Button>
+                  ) : null}
                   {whatsappDigits ? (
                     <a
                       href={`https://wa.me/55${whatsappDigits}?text=${whatsappText}`}

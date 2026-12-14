@@ -188,7 +188,16 @@ async function getOwnerAdmin() {
   return rows[0] || null;
 }
 
+/**
+ * Quem está logado nesta requisição. Ordem:
+ * 1) sessão válida (login de farmacêutica ou dono) — sempre vale;
+ * 2) só se não houver sessão válida e ADMIN_OPEN_ACCESS=true: acesso aberto como dono (apenas dev local).
+ * Assim, no modo de teste, a farmacêutica consegue entrar com o próprio login e ver só a área dela.
+ */
 export async function authenticateAdminRequest(req) {
+  const session = await authenticateAdminSession(req);
+  if (session) return session;
+
   // ATENÇÃO: acesso aberto ao /admin (sem login) só com ADMIN_OPEN_ACCESS=true.
   // Em produção, use apenas em janela de teste e reative a autenticação depois.
   if (process.env.ADMIN_OPEN_ACCESS === 'true') {
@@ -204,7 +213,10 @@ export async function authenticateAdminRequest(req) {
       ip: getClientIp(req),
     };
   }
+  return null;
+}
 
+async function authenticateAdminSession(req) {
   const cookies = parseCookies(req);
   const bearer = req.headers?.authorization?.startsWith('Bearer ')
     ? req.headers.authorization.slice(7).trim()

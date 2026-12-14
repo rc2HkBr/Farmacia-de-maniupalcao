@@ -96,7 +96,11 @@ export default defineConfig(({ mode }) => {
   if (fileEnv.CLIENT && !process.env.CLIENT) {
     process.env.CLIENT = fileEnv.CLIENT;
   }
-  if (fileEnv.ADMIN_OPEN_ACCESS === 'true') {
+  // Acesso aberto ao /admin (sem senha) é padrão só no modo de desenvolvimento local
+  // (`vite`, mode=development). O build de produção (mode=production) nunca ativa isso.
+  // Para forçar login no dev, defina ADMIN_OPEN_ACCESS=false no .env local.
+  const openAccess = fileEnv.ADMIN_OPEN_ACCESS ?? (mode === 'development' ? 'true' : 'false');
+  if (openAccess === 'true') {
     process.env.ADMIN_OPEN_ACCESS = 'true';
   }
 

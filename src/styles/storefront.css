@@ -1710,8 +1710,8 @@
 
 /* Botões circulares flutuantes no canto inferior direito (Sacola acima do WhatsApp) */
 .floating-circle-fab {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -2244,7 +2244,7 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
 .floating-cart-fab {
   position: fixed;
   right: 1.1rem;
-  bottom: calc(1.1rem + 52px + 0.65rem);
+  bottom: calc(1.1rem + 56px + 0.65rem);
   z-index: 59;
   background: var(--ink, #1b1714);
   color: #ffffff;
@@ -2766,16 +2766,24 @@ html[data-theme="dark"] .product-card:hover .product-card-media {
   font-size: 0.84rem;
 }
 
+/* Categorias quebram em linhas: todas aparecem em qualquer largura de tela */
 .catalog-cat-rail {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  overflow-x: auto;
+  max-width: 100%;
   padding-bottom: 0.35rem;
-  scrollbar-width: none;
 }
 
-.catalog-cat-rail::-webkit-scrollbar {
-  display: none;
+@media (max-width: 640px) {
+  .catalog-cat-rail {
+    gap: 0.35rem;
+  }
+
+  .catalog-cat-chip {
+    padding: 0.42rem 0.7rem;
+    font-size: 0.74rem;
+  }
 }
 
 .catalog-cat-chip {

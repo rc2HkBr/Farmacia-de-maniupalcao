@@ -1,7 +1,7 @@
-# Prompt master: melhorias da base (para o Claude Haiku)
+# Prompt master: melhorias da base (para o modelo Haiku)
 
 **Como usar:** cada **TAREFA** abaixo é independente e mexe em arquivos diferentes.
-Abra **uma sessão do Claude Code por tarefa**, com o modelo Haiku, nesta pasta, e cole:
+Abra **uma sessão do assistente de código por tarefa**, com o modelo Haiku, nesta pasta, e cole:
 
 1. o bloco **CONTEXTO + REGRAS** (igual para todas);
 2. **uma** tarefa.

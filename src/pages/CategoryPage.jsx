@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Label, ListBox, Select } from '@heroui/react';
+import { Alert, Button, Card, Label, ListBox, Select, Surface } from '@heroui/react';
 import { apiClient } from '../api/client.js';
 import { navigate } from '../router.js';
 import { cartStore } from '../store/cart.js';
@@ -10,6 +10,7 @@ import { CatalogPagination } from '../components/AnimatedPagination.jsx';
 import { CatalogPageSkeleton, MatrixLoader, ProductCardSkeleton } from '../components/PageLoaders.jsx';
 import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
 import { brand, brandHelpers } from '../config/brand.js';
+import { storeAreaLabel } from '../config/storeAreas.js';
 
 const PAGE_SIZE = 6;
 function FilterChips({ legend, options, value, onChange }) {
@@ -47,6 +48,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     tamanho: urlParams.get('tamanho') || '',
     cor: urlParams.get('cor') || '',
     modalidade: urlParams.get('modalidade') || '',
+    area: urlParams.get('area') || '',
     max_price: urlParams.get('max_price') || '',
     q: urlParams.get('q') || '',
     lancamento: urlParams.get('lancamento') || '',
@@ -72,6 +74,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
       tamanho: p.get('tamanho') || '',
       cor: p.get('cor') || '',
       modalidade: p.get('modalidade') || '',
+      area: p.get('area') || '',
       max_price: p.get('max_price') || '',
       q: p.get('q') || '',
       lancamento: p.get('lancamento') || '',
@@ -141,6 +144,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
       if (v && k !== 'categoria') nextParams.set(k, String(v));
     }
     if (filters.q) nextParams.set('q', filters.q);
+    if (filters.area) nextParams.set('area', filters.area);
     if (filters.ordenar && filters.ordenar !== 'relevancia') nextParams.set('ordenar', filters.ordenar);
 
     const catVal = String(fd.get('categoria') || '');
@@ -252,8 +256,11 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
 
   const categories = data.categories || [];
   const activeCategory = categories.find((c) => c.slug === filters.categoria);
+  const activeArea = storeAreaLabel(filters.area);
   const title = activeCategory
     ? activeCategory.name
+    : activeArea && !filters.q
+      ? activeArea
     : filters.modalidade === 'pronta_entrega_unai'
       ? `Manipulado em ${brand.address.city} - ${brand.address.uf}`
       : filters.q
@@ -266,6 +273,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     masculino: 'Uso masculino',
   };
   const activeChips = [
+    ...(activeArea ? [{ key: 'area', label: activeArea }] : []),
     ...(filters.modalidade
       ? [{ key: 'modalidade', label: `Manipulado em ${brand.address.city}` }]
       : []),
@@ -280,6 +288,16 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
     ...(filters.lancamento === 'true' ? [{ key: 'lancamento', label: 'Lançamentos' }] : []),
     ...(filters.q ? [{ key: 'q', label: `Busca: ${filters.q}` }] : []),
   ];
+
+  // Categoria ou área ainda sem produtos (sem outros filtros): mostra "em cadastro" em vez de "nenhum filtro combinou".
+  const COMING_SOON_CATEGORY_LABELS = {
+    suplementos: 'Suplementos',
+    'higiene-bucal': 'Higiene Bucal',
+    infantil: 'Infantil & Bebê',
+  };
+  const comingSoonLabel =
+    COMING_SOON_CATEGORY_LABELS[categorySlug] ||
+    (activeArea && activeChips.length === 1 && !filters.categoria ? activeArea : '');
 
   const colors = data.facets?.colors || [];
   const sizes = data.facets?.sizes || [];
@@ -346,7 +364,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
       </div>
 
       <section className="container catalog-layout">
-      <Card
+      <Surface
         as="aside"
         id="catalog-filters-panel"
         className={`filters-panel${filtersOpen ? ' is-open' : ''}`}
@@ -365,6 +383,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                 tamanho: '',
                 cor: '',
                 modalidade: '',
+                area: '',
                 max_price: '',
                 lancamento: '',
                 q: '',
@@ -444,7 +463,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
             Ver resultados
           </Button>
         </div>
-      </Card>
+      </Surface>
 
       <div className="catalog-results">
         <div className="catalog-toolbar" ref={toolbarRef}>
@@ -531,6 +550,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                   tamanho: '',
                   cor: '',
                   modalidade: '',
+                  area: '',
                   max_price: '',
                   lancamento: '',
                   q: '',
@@ -570,14 +590,14 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
               ) : null}
             </div>
           ) : (
-            <Card className="catalog-empty">
+            <Surface variant="secondary" className="catalog-empty">
               <span className="catalog-empty__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.2-3.2" />
                 </svg>
               </span>
-              {['suplementos', 'higiene-bucal', 'infantil'].includes(categorySlug) ? (
+              {comingSoonLabel ? (
                 <>
                   <h2 className="display-heading" style={{ fontSize: '1.4rem' }}>
                     Estamos cadastrando esta categoria
@@ -594,13 +614,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                       onPress={() =>
                         window.open(
                           brandHelpers.whatsappLink(
-                            `Olá! Quero saber sobre os produtos da categoria ${
-                              categorySlug === 'higiene-bucal'
-                                ? 'Higiene Bucal'
-                                : categorySlug === 'infantil'
-                                  ? 'Infantil & Bebê'
-                                  : 'Suplementos'
-                            }.`
+                            `Olá! Quero saber sobre os produtos de ${comingSoonLabel}.`
                           ),
                           '_blank',
                           'noopener,noreferrer'
@@ -637,7 +651,7 @@ export function CategoryPage({ categorySlug = '', currentUrl = '', settings = {}
                   </Button>
                 </>
               )}
-            </Card>
+            </Surface>
           )}
         </div>
       </div>

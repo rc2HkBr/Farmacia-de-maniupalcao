@@ -7,6 +7,7 @@ import { brand, brandHelpers } from '../config/brand.js';
 import { formatTime, resolveDutyNow, withDevDutyPreview } from '../utils/duty.js';
 import { storeOpenStatus } from '../utils/storeHours.js';
 import { DepartmentIcon } from './MegaIcons.jsx';
+import { STORE_AREAS, storeAreaHref } from '../config/storeAreas.js';
 
 /**
  * Cabeçalho "mega loja": faixa de serviço, busca grande sempre visível,
@@ -67,16 +68,12 @@ const Icon = {
   ),
 };
 
-// Atalhos da barra: só o que não aparece em outro lugar do cabeçalho.
-// Departamentos ficam só no menu; receita e WhatsApp já estão no topo.
-const QUICK_LINKS = [
-  { href: '/#ofertas', label: 'Ofertas da semana' },
-  { href: '/catalogo?ordenar=mais_vendidos', label: 'Mais vendidos' },
-  { href: '/catalogo?lancamento=true', label: 'Novidades' },
-  { href: '/sobre', label: 'A farmácia' },
-];
+// As quatro áreas da farmácia, decididas com a Colatto. Departamentos ficam só no menu;
+// receita e WhatsApp já estão no topo.
+const QUICK_LINKS = STORE_AREAS.map((a) => ({ href: storeAreaHref(a.id), label: a.label }));
 
 export function MegaHeader({ currentPath = '/', cartCount = 0, settings = {}, onOpenCart }) {
+  const currentUrl = typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : currentPath;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [deptOpen, setDeptOpen] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -350,7 +347,7 @@ export function MegaHeader({ currentPath = '/', cartCount = 0, settings = {}, on
             </div>
             <nav className="mega-dept__links" aria-label="Atalhos da loja">
               {QUICK_LINKS.map((l) => (
-                <a key={l.href} href={l.href} aria-current={currentPath === l.href ? 'page' : undefined}>
+                <a key={l.href} href={l.href} aria-current={currentUrl === l.href ? 'page' : undefined}>
                   {l.label}
                 </a>
               ))}
@@ -374,6 +371,10 @@ export function MegaHeader({ currentPath = '/', cartCount = 0, settings = {}, on
             <a href="/enviar-receita" className="mega-mobile-nav__rx">
               {Icon.rx} Enviar receita para orçamento
             </a>
+            <p className="mega-mobile-nav__title">A farmácia</p>
+            {QUICK_LINKS.map((l) => (
+              <a key={l.href} href={l.href}>{l.label}</a>
+            ))}
             <p className="mega-mobile-nav__title">Departamentos</p>
             {categories.map((cat) => (
               <a key={cat.slug} href={`/categoria/${encodeURIComponent(cat.slug)}`}>
